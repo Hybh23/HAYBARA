@@ -14,7 +14,7 @@ export const siteConfig = {
   city: "طرابلس، ليبيا",
 
   /** الدومين النهائي بدون / في الآخر، مثال: https://example.ly */
-  url: TODO as string,
+  url: "https://hybara.net.ly" as string,
 
   contact: {
     /** رقم واتساب بالصيغة الدولية بدون + ولا مسافات، مثال: 2189XXXXXXXX */
