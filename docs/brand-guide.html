@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HYBARA — الهوية البصرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#423878; --text:#1B1A1F; --sub:#6B6874;
+    --bg:#FAFAFA; --card:#FFFFFF; --border:#E7E5EA;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --accent:#6754A8; --text:#F2F1F4; --sub:#9A97A3; --bg:#141317; --card:#1E1D22; --border:#302E35; }
+  }
+  :root[data-theme="dark"]{ --accent:#6754A8; --text:#F2F1F4; --sub:#9A97A3; --bg:#141317; --card:#1E1D22; --border:#302E35; }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+  *{ box-sizing:inherit; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--text); font-family:'IBM Plex Sans Arabic','Tahoma',sans-serif; line-height:1.7; }
+  .wrap{ max-width:640px; margin:0 auto; }
+  h1,h2{ font-family:'Alexandria','Tahoma',sans-serif; }
+  .en{ font-family:'Sora',sans-serif; direction:ltr; unicode-bidi:isolate; }
+
+  .hero{ padding:52px 24px 36px; text-align:center; }
+  .mark{ width:56px; height:56px; margin:0 auto 16px; color:var(--accent); }
+  .word{ font-size:clamp(28px,8vw,38px); font-weight:700; letter-spacing:.06em; color:var(--text); }
+  .sub{ margin-top:4px; font-size:14px; color:var(--sub); font-weight:500; }
+  .tagline{ margin-top:18px; font-size:clamp(18px,5vw,23px); font-weight:800; color:var(--text); line-height:1.5; }
+  .chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:20px; }
+  .chip{ font-size:12.5px; padding:6px 14px; border-radius:999px; background:var(--accent); color:#fff; }
+
+  section{ padding:32px 20px; border-top:1px solid var(--border); }
+  h2{ font-size:19px; margin-bottom:4px; }
+  .lead{ font-size:13.5px; color:var(--sub); margin-bottom:18px; }
+
+  .swatches{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .swatch{ border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); }
+  .swatch .block{ height:48px; }
+  .swatch .info{ padding:9px 11px; }
+  .swatch .name{ font-size:13px; font-weight:600; }
+  .swatch .hex{ font-size:11px; color:var(--sub); }
+  .swatch .use{ font-size:11.5px; margin-top:3px; color:var(--sub); }
+
+  .sys-row{ display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px; background:var(--card); }
+  .sys-swatch{ width:52px; height:32px; border-radius:8px; flex-shrink:0; }
+  .sys-info .name{ font-size:13.5px; font-weight:600; }
+  .sys-info .use{ font-size:11.5px; color:var(--sub); }
+  .neutral-bar{ background:linear-gradient(90deg,#FAFAFA,#1B1A1F); border:1px solid var(--border); }
+
+  .radius-row{ display:flex; gap:10px; }
+  .radius-cell{ flex:1; text-align:center; }
+  .radius-box{ height:56px; background:var(--border); margin-bottom:6px; }
+  .radius-cell .lbl{ font-size:11px; color:var(--sub); }
+  .radius-cell .px{ font-size:11px; font-weight:600; }
+
+  .type-row{ border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; background:var(--card); }
+  .type-row .label{ font-size:11.5px; color:var(--sub); margin-bottom:6px; }
+  .type-row .h-sample{ font-size:23px; font-weight:800; color:var(--text); }
+  .type-row .b-sample{ font-size:14px; color:var(--text); }
+
+  .icon-row{ display:flex; gap:18px; margin-top:14px; }
+  .icon-row svg{ width:26px; height:26px; stroke:var(--text); }
+
+  .logo-stack{ display:flex; flex-direction:column; gap:10px; align-items:center; }
+  .logo-cell{ border-radius:12px; padding:22px 12px; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; }
+  .logo-cell.primary{ background:var(--card); border:1px solid var(--border); }
+  .logo-cell.secondary{ background:#1B1A1F; }
+  .logo-cell .lockup{ font-family:'Sora',sans-serif; font-weight:700; font-size:19px; letter-spacing:.05em; }
+  .logo-cell.primary .lockup{ color:var(--text); }
+  .logo-cell.secondary .lockup{ color:#FAFAFA; }
+  .logo-cell svg{ width:30px; height:30px; }
+  .cap{ font-size:11.5px; color:var(--sub); text-align:center; margin-top:2px; }
+  .icon-app{ width:64px; height:64px; border-radius:16px; background:var(--accent); display:flex; align-items:center; justify-content:center; }
+  .icon-app svg{ width:32px; height:32px; color:#fff; }
+
+  .rules{ list-style:none; }
+  .rules li{ display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+  .rules li:last-child{ border-bottom:none; }
+  .ok{ color:#2F8F5B; font-weight:700; }
+  .no{ color:#C1443E; font-weight:700; }
+
+  footer{ text-align:center; padding:22px; font-size:11.5px; color:var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <svg class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="30" cy="30" r="15" fill="currentColor"/>
+      <circle cx="70" cy="70" r="15" fill="currentColor"/>
+      <rect x="15" y="43" width="70" height="14" rx="7" fill="currentColor" transform="rotate(45 50 50)"/>
+    </svg>
+    <div class="word en">HYBARA</div>
+    <div class="sub">استوديو إبداعي رقمي</div>
+    <div class="tagline">نصنع حضوراً يشبهك</div>
+    <div class="chips">
+      <span class="chip">إبداعية</span>
+      <span class="chip">عصرية</span>
+      <span class="chip">مرتّبة</span>
+      <span class="chip">قريبة من أصحاب المشاريع</span>
+    </div>
+  </div>
+
+  <section>
+    <h2>الألوان الأساسية</h2>
+    <div class="lead">قاعدة محايدة (أسود/أبيض/رمادي)، ولون واحد بس — الإندكو — للوقو والأزرار والتفاصيل البارزة.</div>
+    <div class="swatches">
+      <div class="swatch"><div class="block" style="background:#423878"></div><div class="info"><div class="name">إندكو</div><div class="hex en">#423878</div><div class="use">لوقو، أزرار، تفاصيل بارزة بس</div></div></div>
+      <div class="swatch"><div class="block" style="background:#1B1A1F"></div><div class="info"><div class="name">أسود دافئ</div><div class="hex en">#1B1A1F</div><div class="use">كل النصوص والعناوين</div></div></div>
+      <div class="swatch"><div class="block" style="background:#6B6874"></div><div class="info"><div class="name">رمادي ثانوي</div><div class="hex en">#6B6874</div><div class="use">نصوص ثانوية وتلميحات</div></div></div>
+      <div class="swatch"><div class="block" style="background:#FAFAFA;border-bottom:1px solid #eee"></div><div class="info"><div class="name">أبيض</div><div class="hex en">#FAFAFA</div><div class="use">الخلفية الأساسية</div></div></div>
+      <div class="swatch" style="grid-column:1/-1"><div class="block" style="background:#E7E5EA"></div><div class="info"><div class="name">حدود فاتحة</div><div class="hex en">#E7E5EA</div><div class="use">فواصل وحدود البطاقات</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الألوان الوظيفية</h2>
+    <div class="lead">لحالات الـWorkspace — طلب اتأكد، تنبيه محتاج رد، خطأ، أو نص محايد.</div>
+    <div class="sys-row"><div class="sys-swatch" style="background:#2F8F5B"></div><div class="sys-info"><div class="name">نجاح — #2F8F5B</div><div class="use">اعتماد مرحلة، دفع ناجح</div></div></div>
+    <div class="sys-row"><div class="sys-swatch" style="background:#B8862E"></div><div class="sys-info"><div class="name">تنبيه — #B8862E</div><div class="use">بانتظار رد العميل</div></div></div>
+    <div class="sys-row"><div class="sys-swatch" style="background:#C1443E"></div><div class="sys-info"><div class="name">خطأ — #C1443E</div><div class="use">تأخر دفع، مشكلة تقنية</div></div></div>
+    <div class="sys-row"><div class="sys-swatch neutral-bar"></div><div class="sys-info"><div class="name">محايد — #FAFAFA → #1B1A1F</div><div class="use">حدود ونصوص ثانوية</div></div></div>
+  </section>
+
+  <section>
+    <h2>زوايا الانحناء</h2>
+    <div class="lead">أربع مقاسات بس، تتكرر في كل بطاقة وزر بالموقع أو الـWorkspace.</div>
+    <div class="radius-row">
+      <div class="radius-cell"><div class="radius-box" style="border-radius:8px"></div><div class="px en">8px</div><div class="lbl">sm</div></div>
+      <div class="radius-cell"><div class="radius-box" style="border-radius:12px"></div><div class="px en">12px</div><div class="lbl">md</div></div>
+      <div class="radius-cell"><div class="radius-box" style="border-radius:20px"></div><div class="px en">20px</div><div class="lbl">lg</div></div>
+      <div class="radius-cell"><div class="radius-box" style="border-radius:28px"></div><div class="px en">28px</div><div class="lbl">xl</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الخطوط</h2>
+    <div class="lead">Alexandria للعناوين، IBM Plex Sans Arabic للنصوص، Sora لاسم HYBARA. كل النصوص أسود دافئ، ما فيهاش موف.</div>
+    <div class="type-row"><div class="label">عنوان</div><div class="h-sample">نبني حضور مشروعك</div></div>
+    <div class="type-row"><div class="label">نص</div><div class="b-sample">نساعد أصحاب المشاريع يظهروا باحترافية، ونرتبولهم طريقة شغلهم مع الزبائن.</div></div>
+  </section>
+
+  <section>
+    <h2>أسلوب الأيقونات والصور</h2>
+    <div class="lead">خطوط بسيطة (outline) بلون أسود دافئ، بلا تلوين داخلي — تصوير حقيقي لمشاريع العملاء بإضاءة طبيعية، بلا فلاتر قوية.</div>
+    <div class="icon-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v11H8l-4 4z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>الشعار</h2>
+    <div class="lead">دائرتين مربوطتين بخط مايل — الفكرة والتنفيذ مربوطين، تعاون HYBARA والعميل.</div>
+    <div class="logo-stack">
+      <div class="logo-cell primary">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:#423878"><circle cx="30" cy="30" r="15" fill="currentColor"/><circle cx="70" cy="70" r="15" fill="currentColor"/><rect x="15" y="43" width="70" height="14" rx="7" fill="currentColor" transform="rotate(45 50 50)"/></svg>
+        <span class="lockup">HYBARA</span>
+      </div>
+      <div class="cap">Primary — لخلفية فاتحة</div>
+      <div class="logo-cell secondary">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:#FAFAFA"><circle cx="30" cy="30" r="15" fill="currentColor"/><circle cx="70" cy="70" r="15" fill="currentColor"/><rect x="15" y="43" width="70" height="14" rx="7" fill="currentColor" transform="rotate(45 50 50)"/></svg>
+        <span class="lockup">HYBARA</span>
+      </div>
+      <div class="cap">Secondary — لخلفية داكنة</div>
+      <div class="icon-app">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="30" cy="30" r="15" fill="#fff"/><circle cx="70" cy="70" r="15" fill="#fff"/><rect x="15" y="43" width="70" height="14" rx="7" fill="#fff" transform="rotate(45 50 50)"/></svg>
+      </div>
+      <div class="cap">Icon — أيقونة PWA وحسابات السوشيال</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>قواعد الاستخدام</h2>
+    <ul class="rules">
+      <li><span class="ok">✓</span> نص أسود دافئ أو رمادي — دايماً، بلا استثناء.</li>
+      <li><span class="ok">✓</span> الإندكو يتحط بس على اللوقو، الأزرار، والتفاصيل الصغيرة.</li>
+      <li><span class="no">✕</span> ما نستخدمش الإندكو كلون نص لجملة أو عنوان.</li>
+      <li><span class="no">✕</span> ما نرجعش لدرجات فاتحة (لافندر/وردي) كخلفيات — أبيض ورمادي فاتح بس.</li>
+    </ul>
+  </section>
+
+  <footer>HYBARA — Digital Creative Studio</footer>
+</div>
+</body>
+</html>
+
+</body></html>
