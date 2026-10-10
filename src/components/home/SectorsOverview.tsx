@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { sectors } from "@/data/sectors";
+import { Section } from "@/components/ui/Section";
+import { Icon } from "@/components/ui/Icon";
+
+export function SectorsOverview() {
+  return (
+    <Section
+      id="sectors"
+      eyebrow="القطاعات"
+      title="نبداو بالمطاعم والعيادات"
+      lead="قطاعين نعرفوا مشاكلهم كويس، وجهزنالهم حلول جاهزة. باقي المشاريع مرحب بيها برضو."
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        {sectors.map((s) => (
+          <Link
+            key={s.slug}
+            href={s.href}
+            className="group rounded-lg border border-line bg-card p-6 transition-colors hover:border-sub sm:p-8"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex size-12 items-center justify-center rounded-md border border-line">
+                <Icon icon={s.icon} className="size-6" />
+              </span>
+              <h3 className="text-xl font-bold text-ink">{s.title}</h3>
+            </div>
+            <p className="mt-4 text-[15px] text-sub">{s.short}</p>
+            <ul className="mt-5 space-y-2 border-t border-line pt-5 text-[15px] text-ink">
+              {s.solution.map((x) => (
+                <li key={x} className="flex gap-2">
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+            <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-ink">
+              شن نديرولك بالضبط
+              <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </Section>
+  );
+}
