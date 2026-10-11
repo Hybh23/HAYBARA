@@ -1,3 +1,5 @@
+// تصميم صفحة القطاع (مشترك بين المطاعم والعيادات): المشاكل، الحل، الباقة المناسبة.
+
 import { ArrowLeft } from "lucide-react";
 import type { Sector } from "@/data/sectors";
 import { currency, formatPrice, packages } from "@/data/packages";
@@ -5,11 +7,11 @@ import { pages } from "@/content/pages";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
-import { Bullets } from "@/components/ui/Bullets";
+import { BulletList } from "@/components/ui/BulletList";
 import { Button } from "@/components/ui/Button";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
-export function SectorPage({ sector }: { sector: Sector }) {
+export function SectorPageLayout({ sector }: { sector: Sector }) {
   const t = pages.sectors;
   const copy = t[sector.slug];
   const pkg = packages.find((p) => p.slug === "sector");
@@ -41,7 +43,7 @@ export function SectorPage({ sector }: { sector: Sector }) {
           </div>
           <div className="rounded-lg border border-line bg-card p-6 sm:p-8">
             <h2 className="text-xl font-bold text-ink">{t.solutionTitle}</h2>
-            <Bullets items={sector.solution} className="mt-5" />
+            <BulletList items={sector.solution} className="mt-5" />
           </div>
         </Container>
       </section>
@@ -71,7 +73,7 @@ export function SectorPage({ sector }: { sector: Sector }) {
         </section>
       )}
 
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

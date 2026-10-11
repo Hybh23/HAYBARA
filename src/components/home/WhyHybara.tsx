@@ -1,3 +1,5 @@
+// قسم «ليش HYBARA» في الرئيسية: ثلاث بطاقات للي يميزنا.
+
 import { LayoutDashboard, Settings2, Tag } from "lucide-react";
 import { home } from "@/content/home";
 import { Section } from "@/components/ui/Section";
@@ -6,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 
 const icons = [Settings2, LayoutDashboard, Tag];
 
-export function Differentiators() {
+export function WhyHybara() {
   const t = home.why;
   const items = t.items.map((it, i) => ({ ...it, icon: icons[i] ?? Tag }));
   return (

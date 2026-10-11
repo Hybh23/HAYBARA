@@ -1,15 +1,17 @@
+// صفحة الأعمال (/work). لو src/data/work.ts فاضي تظهر «أول أعمالنا قريب».
+
 import { work } from "@/data/work";
 import { pages } from "@/content/pages";
-import { pageMetadata } from "@/lib/metadata";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Section";
 import { WorkCard } from "@/components/work/WorkCard";
 import { WorkComingSoon } from "@/components/work/WorkComingSoon";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
 const t = pages.work;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/work/" });
+export const metadata = pageSeo({ ...t.meta, path: "/work/" });
 
 export default function WorkPage() {
   return (
@@ -28,7 +30,7 @@ export default function WorkPage() {
           )}
         </Container>
       </section>
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

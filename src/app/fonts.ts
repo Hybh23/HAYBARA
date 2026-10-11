@@ -1,3 +1,5 @@
+// تحميل الخطوط الثلاثة من Google Fonts عن طريق next/font (تنحفظ مع الموقع، ما تنجابش من جوجل وقت الزيارة).
+
 import { Alexandria, IBM_Plex_Sans_Arabic, Sora } from "next/font/google";
 
 export const alexandria = Alexandria({

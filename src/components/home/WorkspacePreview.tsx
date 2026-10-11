@@ -1,3 +1,5 @@
+// الكارت التوضيحي جنب العنوان في الرئيسية (مثال لمتابعة مشروع، مش عميل حقيقي).
+
 import { Check } from "lucide-react";
 import { home } from "@/content/home";
 

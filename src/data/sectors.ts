@@ -1,3 +1,5 @@
+// بيانات القطاعين: المشاكل والحلول لكل قطاع.
+
 import type { LucideIcon } from "lucide-react";
 import { Stethoscope, UtensilsCrossed } from "lucide-react";
 

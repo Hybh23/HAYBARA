@@ -1,13 +1,15 @@
+// صفحة من نحن (/about). النصوص في src/content/pages.ts تحت about.
+
 import { pages } from "@/content/pages";
-import { pageMetadata } from "@/lib/metadata";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container, Section } from "@/components/ui/Section";
 import { LogoMark } from "@/components/ui/Logo";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
 const t = pages.about;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/about/" });
+export const metadata = pageSeo({ ...t.meta, path: "/about/" });
 
 export default function AboutPage() {
   return (
@@ -40,7 +42,7 @@ export default function AboutPage() {
         </ul>
       </Section>
 
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

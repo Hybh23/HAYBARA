@@ -1,3 +1,5 @@
+// الفوتر تحت كل صفحة: الروابط، التواصل (اللي مش TODO بس)، والحقوق.
+
 import Link from "next/link";
 import { isSet, navItems, sectorLinks, siteConfig, whatsappLink } from "@/config/site";
 import { shared } from "@/content/shared";

@@ -1,3 +1,5 @@
+// قائمة الموبايل اللي تنفتح من زر ☰. تتسكر وحدها لما تتبدل الصفحة أو تضغطي Escape.
+
 "use client";
 
 import Link from "next/link";
@@ -5,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { navItems, sectorLinks } from "@/config/site";
-import { isUnder } from "@/lib/path";
+import { isCurrentPage } from "@/lib/is-current-page";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export function MobileMenu() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-current={isUnder(pathname, item.href) ? "page" : undefined}
+                  aria-current={isCurrentPage(pathname, item.href) ? "page" : undefined}
                   className="flex py-3.5 text-[17px] text-ink aria-[current=page]:font-semibold"
                 >
                   {item.label}

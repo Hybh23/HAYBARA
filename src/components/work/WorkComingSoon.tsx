@@ -1,11 +1,13 @@
-import { auditHref } from "@/lib/cta";
+// اللي يظهر بدل الأعمال لين يكون فيه مشروع حقيقي.
+
+import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
 import { shared } from "@/content/shared";
 
 /** الحالة الافتراضية لين يتوفر شغل حقيقي منشور */
 export function WorkComingSoon() {
-  const audit = auditHref();
+  const audit = getAuditLink();
   const t = shared.workComingSoon;
   return (
     <div className="grid items-center gap-8 rounded-lg border border-dashed border-line p-6 sm:p-10 md:grid-cols-[1fr_auto]">

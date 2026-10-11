@@ -1,6 +1,8 @@
+// أول قسم في الرئيسية: العنوان الكبير، السطر الشارح، وزري واتساب والتدقيق.
+
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/config/site";
-import { auditHref } from "@/lib/cta";
+import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Section";
 import { WorkspacePreview } from "./WorkspacePreview";
@@ -8,7 +10,7 @@ import { home } from "@/content/home";
 
 export function Hero() {
   const wa = whatsappLink();
-  const audit = auditHref();
+  const audit = getAuditLink();
   const t = home.hero;
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">

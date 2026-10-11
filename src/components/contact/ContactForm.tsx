@@ -1,3 +1,5 @@
+// نموذج التواصل. ما يبعتش لسيرفر: يجمع البيانات ويفتح واتساب والرسالة مكتوبة جاهزة.
+
 "use client";
 
 import { useId, useState, type FormEvent } from "react";

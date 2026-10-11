@@ -1,3 +1,5 @@
+// زر تبديل الوضع الفاتح/الداكن. يحفظ الاختيار في المتصفح (localStorage).
+
 "use client";
 
 import { Moon, Sun } from "lucide-react";

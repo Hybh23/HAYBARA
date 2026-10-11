@@ -1,3 +1,5 @@
+// قسم الخدمات المختصر في الرئيسية. كل بطاقة توديك لنفس الخدمة في صفحة /services.
+
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { services } from "@/data/services";

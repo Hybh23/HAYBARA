@@ -1,8 +1,10 @@
+// بيانات منظمة (JSON-LD) لجوجل: اسم النشاط، المدينة، الخدمات. ما تظهرش للزائر.
+
 import { isSet, siteConfig } from "@/config/site";
 import { services } from "@/data/services";
 
 /** structured data من نوع ProfessionalService. القيم الناقصة (TODO) ما تنزلش. */
-export function JsonLd() {
+export function BusinessInfoForGoogle() {
   const { contact, social } = siteConfig;
   const url = isSet(siteConfig.url) ? siteConfig.url : undefined;
   const sameAs = [social.instagram, social.facebook, social.tiktok].filter(isSet);

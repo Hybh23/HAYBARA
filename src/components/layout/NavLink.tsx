@@ -1,13 +1,15 @@
+// رابط في قائمة الهيدر، يتعلّم بخط تحته لما تكوني في نفس الصفحة.
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { isUnder } from "@/lib/path";
+import { isCurrentPage } from "@/lib/is-current-page";
 
 export function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const pathname = usePathname();
-  const active = isUnder(pathname, href);
+  const active = isCurrentPage(pathname, href);
   return (
     <Link
       href={href}

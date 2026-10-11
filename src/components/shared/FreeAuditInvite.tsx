@@ -1,13 +1,15 @@
+// الدعوة للتدقيق المجاني اللي في آخر أغلب الصفحات. نصوصها في src/content/shared.ts.
+
 import { Check, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/config/site";
-import { auditHref } from "@/lib/cta";
+import { getAuditLink } from "@/lib/audit-link";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { shared } from "@/content/shared";
 
-export function FinalCta() {
+export function FreeAuditInvite() {
   const wa = whatsappLink();
-  const audit = auditHref();
+  const audit = getAuditLink();
   const t = shared.finalCta;
   return (
     <section aria-labelledby="cta-title" className="border-t border-line py-16 sm:py-24">

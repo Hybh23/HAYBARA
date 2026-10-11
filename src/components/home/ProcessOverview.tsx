@@ -1,3 +1,5 @@
+// قسم طريقة الشغل المختصر في الرئيسية (الخطوات السبعة).
+
 import { processSteps } from "@/data/process";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";

@@ -1,3 +1,5 @@
+// يولّد robots.txt: يقول لجوجل يقدر يأرشف كل الموقع، ووين الـsitemap.
+
 import type { MetadataRoute } from "next";
 import { isSet, siteConfig } from "@/config/site";
 

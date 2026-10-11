@@ -1,3 +1,5 @@
+// غلاف لأيقونات lucide-react باش كلهم يطلعوا بنفس السُمك (1.75) ونفس اللون.
+
 import type { LucideIcon } from "lucide-react";
 
 /** أيقونات outline موحدة: stroke 1.75، لون النص. */

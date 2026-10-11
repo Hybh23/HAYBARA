@@ -1,3 +1,5 @@
+// صفحة 404: تظهر لما الرابط مش موجود.
+
 import { pages } from "@/content/pages";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";

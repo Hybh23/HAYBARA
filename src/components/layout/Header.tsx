@@ -1,3 +1,5 @@
+// الشريط اللي فوق في كل صفحة: اللوقو، القائمة، زر الوضع الداكن، وزر واتساب (على الشاشات الكبيرة).
+
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { navItems, whatsappLink } from "@/config/site";

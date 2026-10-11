@@ -1,14 +1,16 @@
+// صفحة طريقة الشغل (/process): الخطوات السبعة، مساحة Notion، وقواعد العمل.
+
 import { Check } from "lucide-react";
 import { processSteps, workRules } from "@/data/process";
 import { pages } from "@/content/pages";
-import { pageMetadata } from "@/lib/metadata";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container, Section } from "@/components/ui/Section";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
 const t = pages.process;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/process/" });
+export const metadata = pageSeo({ ...t.meta, path: "/process/" });
 
 export default function ProcessPage() {
   return (
@@ -58,7 +60,7 @@ export default function ProcessPage() {
         </ul>
       </Section>
 
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

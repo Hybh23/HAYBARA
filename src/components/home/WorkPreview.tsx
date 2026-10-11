@@ -1,3 +1,5 @@
+// قسم الأعمال في الرئيسية: أول 3 مشاريع، أو «أول أعمالنا قريب» لو ما فيش.
+
 import { work } from "@/data/work";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";

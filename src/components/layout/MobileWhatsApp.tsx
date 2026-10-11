@@ -1,3 +1,5 @@
+// زر واتساب الثابت تحت على الموبايل. ما يظهرش لين يتحط الرقم في site.ts.
+
 import { MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/config/site";
 

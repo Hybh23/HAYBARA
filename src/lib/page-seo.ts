@@ -1,3 +1,5 @@
+// دالة تجهز العنوان والوصف ومعاينة الرابط (Open Graph) لكل صفحة.
+
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 
@@ -12,7 +14,7 @@ const ogImage = {
  * title + description + Open Graph لكل صفحة.
  * Next يستبدل openGraph متاع الـlayout كامل لما الصفحة تعرّفه، فنعاودوا كل الحقول هنا.
  */
-export function pageMetadata({
+export function pageSeo({
   title,
   description,
   path,

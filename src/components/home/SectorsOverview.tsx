@@ -1,3 +1,5 @@
+// قسم القطاعين (مطاعم وعيادات) في الرئيسية.
+
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { sectors } from "@/data/sectors";

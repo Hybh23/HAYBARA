@@ -1,3 +1,5 @@
+// يولّد sitemap.xml: قائمة بكل صفحات الموقع لجوجل. لو زدتي صفحة جديدة، زيديها في القائمة هني.
+
 import type { MetadataRoute } from "next";
 import { isSet, siteConfig } from "@/config/site";
 

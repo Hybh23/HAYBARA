@@ -1,7 +1,10 @@
+// صفحة التواصل (/contact): زر واتساب، النموذج، والتدقيق المجاني.
+// أي معلومة قيمتها TODO في src/config/site.ts ما تظهرش.
+
 import { MapPin, MessageCircle } from "lucide-react";
 import { isSet, siteConfig, whatsappLink } from "@/config/site";
 import { pages } from "@/content/pages";
-import { pageMetadata } from "@/lib/metadata";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +13,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 
 const t = pages.contact;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/contact/" });
+export const metadata = pageSeo({ ...t.meta, path: "/contact/" });
 
 export default function ContactPage() {
   const { contact, social } = siteConfig;

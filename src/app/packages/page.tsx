@@ -1,17 +1,19 @@
+// صفحة الباقات والأسعار (/packages). الأسعار من src/data/packages.ts.
+
 import { Check } from "lucide-react";
 import { currency, formatPrice, packages, pricingNotes, subscriptions } from "@/data/packages";
 import { pages } from "@/content/pages";
 import { whatsappLink } from "@/config/site";
-import { auditHref } from "@/lib/cta";
-import { pageMetadata } from "@/lib/metadata";
+import { getAuditLink } from "@/lib/audit-link";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container, Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
 const t = pages.packages;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/packages/" });
+export const metadata = pageSeo({ ...t.meta, path: "/packages/" });
 
 function Price({ value, suffix }: { value: number; suffix?: string }) {
   return (
@@ -39,7 +41,7 @@ function Includes({ items }: { items: string[] }) {
 }
 
 export default function PackagesPage() {
-  const cta = (name: string) => whatsappLink(t.whatsappMessage(name)) ?? auditHref();
+  const cta = (name: string) => whatsappLink(t.whatsappMessage(name)) ?? getAuditLink();
 
   return (
     <>
@@ -111,7 +113,7 @@ export default function PackagesPage() {
         </ul>
       </Section>
 
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

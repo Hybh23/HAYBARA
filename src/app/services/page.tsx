@@ -1,17 +1,19 @@
+// صفحة الخدمات (/services). البيانات من src/data/services.ts والعناوين من src/content/pages.ts.
+
 import { ArrowLeft } from "lucide-react";
 import { services } from "@/data/services";
 import { pages } from "@/content/pages";
-import { pageMetadata } from "@/lib/metadata";
+import { pageSeo } from "@/lib/page-seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
-import { Bullets } from "@/components/ui/Bullets";
+import { BulletList } from "@/components/ui/BulletList";
 import { Button } from "@/components/ui/Button";
-import { FinalCta } from "@/components/home/FinalCta";
+import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
 const t = pages.services;
 
-export const metadata = pageMetadata({ ...t.meta, path: "/services/" });
+export const metadata = pageSeo({ ...t.meta, path: "/services/" });
 
 export default function ServicesPage() {
   return (
@@ -61,7 +63,7 @@ export default function ServicesPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-line bg-card p-6 sm:col-span-2">
                 <h3 className="mb-4 text-sm font-bold text-sub">{t.includesTitle}</h3>
-                <Bullets items={s.includes} className="sm:columns-2 sm:gap-8 sm:space-y-0 [&>li]:mb-2.5 [&>li]:break-inside-avoid" />
+                <BulletList items={s.includes} className="sm:columns-2 sm:gap-8 sm:space-y-0 [&>li]:mb-2.5 [&>li]:break-inside-avoid" />
               </div>
               <div className="rounded-lg border border-line bg-card p-6">
                 <h3 className="mb-2 text-sm font-bold text-sub">{t.forWhomTitle}</h3>
@@ -83,7 +85,7 @@ export default function ServicesPage() {
         </Button>
       </Container>
 
-      <FinalCta />
+      <FreeAuditInvite />
     </>
   );
 }

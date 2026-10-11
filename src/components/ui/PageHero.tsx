@@ -1,3 +1,5 @@
+// رأس الصفحات الداخلية (كل صفحة غير الرئيسية): عنوان h1 وسطر شارح.
+
 import type { ReactNode } from "react";
 import { Container } from "./Section";
 

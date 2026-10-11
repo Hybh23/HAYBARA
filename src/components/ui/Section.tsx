@@ -1,3 +1,5 @@
+// Container = العرض الأقصى والهوامش. Section = قسم بعنوان وسطر شارح وخط فاصل فوقه.
+
 import type { ReactNode } from "react";
 
 export function Container({

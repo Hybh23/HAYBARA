@@ -1,3 +1,5 @@
+// الشعار بحالاته الثلاثة: primary، secondary، icon. دايماً dir=ltr باش ما يتقلبش.
+
 type LogoVariant = "primary" | "secondary" | "icon";
 
 /** العلامة: دايرتين مربوطتين بخط مايل. ما تتقلبش في RTL. */

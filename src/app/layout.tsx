@@ -1,9 +1,12 @@
+// الهيكل الثابت لكل صفحات الموقع: <html dir=rtl>، الخطوط، الهيدر، الفوتر، زر واتساب الثابت.
+// أي حاجة تحطيها هني تظهر في كل صفحة. العنوان والوصف الافتراضي لجوجل هني كمان.
+
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { alexandria, plexArabic, sora } from "./fonts";
-import { themeScript } from "@/lib/theme-script";
+import { themeScript } from "@/lib/dark-mode-script";
 import { isSet, siteConfig } from "@/config/site";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { BusinessInfoForGoogle } from "@/components/seo/BusinessInfoForGoogle";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileWhatsApp } from "@/components/layout/MobileWhatsApp";
@@ -60,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <MobileWhatsApp />
-        <JsonLd />
+        <BusinessInfoForGoogle />
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
+// قائمة نقاط صغيرة بلون الإندكو.
+
 /** قائمة بنقاط صغيرة بالإندكو */
-export function Bullets({ items, className = "" }: { items: string[]; className?: string }) {
+export function BulletList({ items, className = "" }: { items: string[]; className?: string }) {
   return (
     <ul className={`space-y-2.5 text-[15px] text-ink ${className}`}>
       {items.map((x) => (
