@@ -1,0 +1,77 @@
+import { ArrowLeft } from "lucide-react";
+import type { Sector } from "@/data/sectors";
+import { currency, formatPrice, packages } from "@/data/packages";
+import { pages } from "@/content/pages";
+import { PageHero } from "@/components/ui/PageHero";
+import { Container } from "@/components/ui/Section";
+import { Icon } from "@/components/ui/Icon";
+import { Bullets } from "@/components/ui/Bullets";
+import { Button } from "@/components/ui/Button";
+import { FinalCta } from "@/components/home/FinalCta";
+
+export function SectorPage({ sector }: { sector: Sector }) {
+  const t = pages.sectors;
+  const copy = t[sector.slug];
+  const pkg = packages.find((p) => p.slug === "sector");
+
+  return (
+    <>
+      <PageHero eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead}>
+        <span className="mt-8 flex size-14 items-center justify-center rounded-md border border-line bg-card">
+          <Icon icon={sector.icon} className="size-7" />
+        </span>
+      </PageHero>
+
+      <section aria-labelledby="problems-title" className="border-t border-line py-14 sm:py-20">
+        <Container className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-lg border border-line bg-card p-6 sm:p-8">
+            <h2 id="problems-title" className="text-xl font-bold text-ink">
+              {t.problemsTitle}
+            </h2>
+            <ol className="mt-5 space-y-4">
+              {sector.problems.map((p, i) => (
+                <li key={p} className="flex gap-3 text-[15px] text-ink">
+                  <span aria-hidden="true" className="en w-5 shrink-0 text-sm font-semibold text-sub">
+                    {i + 1}
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-lg border border-line bg-card p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-ink">{t.solutionTitle}</h2>
+            <Bullets items={sector.solution} className="mt-5" />
+          </div>
+        </Container>
+      </section>
+
+      {pkg && (
+        <section aria-labelledby="pkg-title" className="border-t border-line py-14 sm:py-20">
+          <Container>
+            <div className="flex flex-col gap-6 rounded-lg border border-line bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div>
+                <p className="text-sm text-sub">{t.packageTitle}</p>
+                <h2 id="pkg-title" className="mt-1 text-2xl font-bold text-ink">
+                  {pkg.name}
+                </h2>
+                <p className="mt-2 max-w-xl text-[15px] text-sub">{t.packageText}</p>
+                <p className="mt-3 text-ink">
+                  {pages.packages.from}{" "}
+                  <bdi className="font-heading text-xl font-bold">{formatPrice(pkg.priceFrom)}</bdi>{" "}
+                  {currency} · {pkg.duration}
+                </p>
+              </div>
+              <Button href="/packages/" variant="secondary" className="shrink-0">
+                {t.packageButton}
+                <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </div>
+          </Container>
+        </section>
+      )}
+
+      <FinalCta />
+    </>
+  );
+}

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { isSet, navItems, sectorLinks, siteConfig, whatsappLink } from "@/config/site";
+import { shared } from "@/content/shared";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Section";
 
 export function Footer() {
   const { contact, social } = siteConfig;
+  const t = shared.footer;
   const wa = whatsappLink();
   const contactItems = [
     wa && { label: "واتساب", href: wa, external: true },
@@ -30,7 +32,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="روابط الموقع">
-            <h2 className="mb-3 text-sm font-bold text-ink">الموقع</h2>
+            <h2 className="mb-3 text-sm font-bold text-ink">{t.siteTitle}</h2>
             <ul className="space-y-2 text-[15px]">
               {navItems.map((i) => (
                 <li key={i.href}>
@@ -43,7 +45,7 @@ export function Footer() {
           </nav>
 
           <nav aria-label="القطاعات">
-            <h2 className="mb-3 text-sm font-bold text-ink">القطاعات</h2>
+            <h2 className="mb-3 text-sm font-bold text-ink">{t.sectorsTitle}</h2>
             <ul className="space-y-2 text-[15px]">
               {sectorLinks.map((i) => (
                 <li key={i.href}>
@@ -56,7 +58,7 @@ export function Footer() {
           </nav>
 
           <div>
-            <h2 className="mb-3 text-sm font-bold text-ink">تواصل</h2>
+            <h2 className="mb-3 text-sm font-bold text-ink">{t.contactTitle}</h2>
             <ul className="space-y-2 text-[15px]">
               {contactItems.map((c) => (
                 <li key={c.href}>
@@ -79,7 +81,7 @@ export function Footer() {
               ))}
               <li>
                 <Link href="/contact/" className="text-sub hover:text-ink">
-                  صفحة التواصل
+                  {t.contactPage}
                 </Link>
               </li>
             </ul>
@@ -87,7 +89,7 @@ export function Footer() {
         </div>
 
         <p className="mt-12 border-t border-line pt-6 text-sm text-sub">
-          © {new Date().getFullYear()} <bdi className="en">HYBARA</bdi>. كل الحقوق محفوظة.
+          © {new Date().getFullYear()} <bdi className="en">HYBARA</bdi>. {t.rights}
         </p>
       </Container>
     </footer>

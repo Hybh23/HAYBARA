@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { navItems, whatsappLink } from "@/config/site";
+import { shared } from "@/content/shared";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "./ThemeToggle";
@@ -29,10 +30,12 @@ export function Header() {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           {wa && (
-            <Button href={wa} external className="hidden h-10 px-4 text-sm sm:inline-flex">
-              <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              واتساب
-            </Button>
+            <span className="hidden sm:block">
+              <Button href={wa} external className="h-10 px-4 text-sm">
+                <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                {shared.header.whatsappButton}
+              </Button>
+            </span>
           )}
           <MobileMenu />
         </div>

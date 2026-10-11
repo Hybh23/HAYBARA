@@ -1,24 +1,24 @@
 import { auditHref } from "@/lib/cta";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
+import { shared } from "@/content/shared";
 
 /** الحالة الافتراضية لين يتوفر شغل حقيقي منشور */
 export function WorkComingSoon() {
   const audit = auditHref();
+  const t = shared.workComingSoon;
   return (
     <div className="grid items-center gap-8 rounded-lg border border-dashed border-line p-6 sm:p-10 md:grid-cols-[1fr_auto]">
       <div>
-        <h3 className="text-xl font-bold text-ink sm:text-2xl">أول أعمالنا قريب</h3>
+        <h3 className="text-xl font-bold text-ink sm:text-2xl">{t.title}</h3>
         <p className="mt-3 max-w-xl text-[15px] text-sub">
-          ما نبوش نحطولك صور منقولة ونقولولك هذا شغلنا. أول المشاريع قاعدة تنبني
-          توا، وأول ما تنطلق تلقاها هنا بالأرقام الحقيقية.
+          {t.text}
         </p>
         <p className="mt-3 max-w-xl text-[15px] text-ink">
-          تبي مشروعك يكون من الأوائل؟ أول العملاء ياخذوا اهتمام كامل، وأسعار
-          الإطلاق المبدئية.
+          {t.invite}
         </p>
         <Button href={audit} external={audit.startsWith("http")} className="mt-6">
-          اطلب تدقيقك الرقمي المجاني
+          {t.button}
         </Button>
       </div>
       <div aria-hidden="true" className="hidden grid-cols-3 gap-3 md:grid">

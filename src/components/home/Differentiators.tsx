@@ -1,33 +1,20 @@
 import { LayoutDashboard, Settings2, Tag } from "lucide-react";
+import { home } from "@/content/home";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 
-const items = [
-  {
-    icon: Settings2,
-    title: "نرتبوا ونشغّلوا، مش بس نصمموا",
-    text: "أغلب الناس يسلموك لوجو ويمشوا. احنا نرتبولك كمان كيف توصلك الطلبات، كيف تردّ، كيف تاخذ الحجز، وكيف يدفعلك الزبون.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "تتابع مشروعك مرحلة بمرحلة",
-    text: "عندك مساحة خاصة تشوف فيها وين وصلنا، شن نحتاجوا منك، والملفات. وما نكملوا مرحلة لين تعتمدها.",
-  },
-  {
-    icon: Tag,
-    title: "أسعار معلنة من البداية",
-    text: "الباقات وأسعارها منشورة هنا في الموقع. تعرف شن تاخذ وبقداش قبل ما تحكي معانا.",
-  },
-];
+const icons = [Settings2, LayoutDashboard, Tag];
 
 export function Differentiators() {
+  const t = home.why;
+  const items = t.items.map((it, i) => ({ ...it, icon: icons[i] ?? Tag }));
   return (
     <Section
       id="why"
-      eyebrow="ليش HYBARA"
-      title="الشكل الحلو بروحه ما يجيبش زبائن"
-      lead="نبنيلك شكل يليق بمشروعك، ونظام يخلي الزبون يوصلك ويطلب ويدفع بسهولة."
+      eyebrow={t.eyebrow}
+      title={t.title}
+      lead={t.lead}
     >
       <ul className="grid gap-4 md:grid-cols-3">
         {items.map((it, i) => (

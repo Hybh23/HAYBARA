@@ -3,14 +3,16 @@ import { ArrowLeft } from "lucide-react";
 import { sectors } from "@/data/sectors";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
+import { home } from "@/content/home";
 
 export function SectorsOverview() {
+  const t = home.sectors;
   return (
     <Section
       id="sectors"
-      eyebrow="القطاعات"
-      title="نبداو بالمطاعم والعيادات"
-      lead="قطاعين نعرفوا مشاكلهم كويس، وجهزنالهم حلول جاهزة. باقي المشاريع مرحب بيها برضو."
+      eyebrow={t.eyebrow}
+      title={t.title}
+      lead={t.lead}
     >
       <div className="grid gap-4 md:grid-cols-2">
         {sectors.map((s) => (
@@ -35,7 +37,7 @@ export function SectorsOverview() {
               ))}
             </ul>
             <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-ink">
-              شن نديرولك بالضبط
+              {t.link}
               <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </Link>

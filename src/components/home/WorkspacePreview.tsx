@@ -1,19 +1,16 @@
 import { Check } from "lucide-react";
+import { home } from "@/content/home";
 
 /**
  * رسم توضيحي لفكرة المتابعة مرحلة بمرحلة. مش لقطة من عميل حقيقي، ومكتوب عليه "مثال".
  */
-const phases = [
-  { name: "التدقيق والاتفاق", state: "done" },
-  { name: "الهوية", state: "done" },
-  { name: "الموقع والمنيو", state: "review" },
-  { name: "واتساب والخرائط", state: "todo" },
-  { name: "الإطلاق", state: "todo" },
-] as const;
 
 export function WorkspacePreview() {
+  const t = home.workspacePreview;
+  const phases = t.phases;
+  const done = phases.filter((p) => p.state === "done").length;
   return (
-    <figure className="rise rise-3 relative mx-auto w-full max-w-md lg:max-w-none">
+    <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
       <div
         aria-hidden="true"
         className="absolute -inset-x-6 -inset-y-8 -z-10 rounded-xl border border-dashed border-line"
@@ -22,22 +19,22 @@ export function WorkspacePreview() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs text-sub">
-              مساحة المشروع — <bdi className="en">Workspace</bdi>
+              {t.label} — <bdi className="en">Workspace</bdi>
             </p>
-            <p className="mt-1 font-heading text-lg font-bold text-ink">مقهى على البحر</p>
+            <p className="mt-1 font-heading text-lg font-bold text-ink">{t.projectName}</p>
           </div>
-          <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-sub">مثال</span>
+          <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-sub">{t.exampleBadge}</span>
         </div>
 
         <div className="mt-5">
           <div className="flex justify-between text-xs text-sub">
-            <span>التقدم</span>
+            <span>{t.progressLabel}</span>
             <span>
-              <bdi>2</bdi> من <bdi>5</bdi> مراحل
+              <bdi>{done}</bdi> من <bdi>{phases.length}</bdi> مراحل
             </span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-            <div className="h-full w-2/5 rounded-full bg-accent" />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${(done / phases.length) * 100}%` }} />
           </div>
         </div>
 
@@ -63,16 +60,16 @@ export function WorkspacePreview() {
               </span>
               <span className={p.state === "todo" ? "text-sub" : "text-ink"}>{p.name}</span>
               {p.state === "review" && (
-                <span className="ms-auto text-xs font-medium text-ink">بانتظار اعتمادك</span>
+                <span className="ms-auto text-xs font-medium text-ink">{t.reviewLabel}</span>
               )}
             </li>
           ))}
         </ol>
 
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-sm text-sub">نسخة المنيو جاهزة للمراجعة</p>
+          <p className="text-sm text-sub">{t.footerText}</p>
           <span className="rounded-sm bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
-            اعتماد
+            {t.approveButton}
           </span>
         </div>
       </div>
