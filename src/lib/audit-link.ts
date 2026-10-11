@@ -1,8 +1,9 @@
-// يرجّع رابط زر «التدقيق المجاني»: واتساب لو الرقم موجود، وإلا صفحة التواصل.
+// يرجّع رابط زر «التدقيق المجاني»: واتساب برسالة جاهزة لو الرقم موجود، وإلا صفحة التواصل بنفس اللغة.
 
-import { siteConfig, whatsappLink } from "@/config/site";
+import { whatsappLink } from "@/config/site";
+import { getContent } from "@/content";
+import { localizePath, type Lang } from "@/lib/i18n";
 
-/** التدقيق المجاني: واتساب برسالة جاهزة لو الرقم موجود، وإلا صفحة التواصل */
-export function getAuditLink() {
-  return whatsappLink(siteConfig.auditMessage) ?? "/contact/#audit";
+export function getAuditLink(lang: Lang) {
+  return whatsappLink(getContent(lang).site.auditMessage) ?? localizePath("/contact/#audit", lang);
 }

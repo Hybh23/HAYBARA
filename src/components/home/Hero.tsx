@@ -6,11 +6,13 @@ import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Section";
 import { WorkspacePreview } from "./WorkspacePreview";
-import { home } from "@/content/home";
+import { getContent } from "@/content";
+import type { Lang } from "@/lib/i18n";
 
-export function Hero() {
-  const wa = whatsappLink();
-  const audit = getAuditLink();
+export function Hero({ lang }: { lang: Lang }) {
+  const { home, site } = getContent(lang);
+  const wa = whatsappLink(site.whatsappMessage);
+  const audit = getAuditLink(lang);
   const t = home.hero;
   return (
     <section aria-labelledby="hero-title" className="overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
@@ -43,7 +45,7 @@ export function Hero() {
               variant={wa ? "secondary" : "primary"}
             >
               {t.auditButton}
-              <ArrowLeft className="size-5" strokeWidth={1.75} aria-hidden="true" />
+              <ArrowLeft className="size-5 ltr:rotate-180" strokeWidth={1.75} aria-hidden="true" />
             </Button>
           </div>
           <p className="mt-4 text-sm text-sub">
@@ -51,7 +53,7 @@ export function Hero() {
           </p>
         </div>
 
-        <WorkspacePreview />
+        <WorkspacePreview lang={lang} />
       </Container>
     </section>
   );

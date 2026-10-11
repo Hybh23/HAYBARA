@@ -7,39 +7,64 @@
 الموقع **Next.js** يتحول وقت البناء لملفات HTML ثابتة (مجلد `out/`)، بلا سيرفر ولا قاعدة بيانات.
 **Cloudflare Workers** ياخذ المجلد هذا ويعرضه على `hybara.net.ly`. كل ما يندمج شي في `main`، يتعاود البناء والنشر وحده.
 
+## اللغتين
+
+- **العربي** على الروابط العادية: `/services/`
+- **الإنجليزي** نفس الرابط تحت `/en`: `/en/services/`
+- زر اللغة فوق في الهيدر (`LanguageSwitch.tsx`) يودّي لنفس الصفحة باللغة الثانية.
+
+كل صفحة عندها **قالب واحد** في `src/page-templates/` ياخذ اللغة (`lang="ar"` أو `lang="en"`)، وملفين صغار في `src/app/` (واحد لكل لغة) يقولوا للقالب أي لغة.
+
 ## المجلدات
 
 ```
 src/
-├── app/            ← الصفحات. كل مجلد = رابط. مثلاً app/packages/page.tsx = /packages
-├── content/        ← نصوص الصفحات (العناوين، الأزرار، الفقرات). أكثر مكان حنعدّل فيه
-├── data/           ← بيانات منظمة: الخدمات، الأسعار، القطاعات، الخطوات، الأعمال
-├── config/site.ts  ← واتساب، الهاتف، الإيميل، السوشيال، الدومين
-├── components/     ← قطع التصميم
-│   ├── ui/         ← قطع صغيرة تتكرر: Button, Card, Logo, Section ...
-│   ├── layout/     ← الهيدر، الفوتر، القائمة، زر الوضع الداكن
-│   ├── home/       ← أقسام الصفحة الرئيسية بس
-│   ├── shared/     ← أقسام تتكرر في أكثر من صفحة (دعوة التدقيق المجاني)
-│   ├── sectors/    ← تصميم صفحة القطاع
-│   ├── work/       ← بطاقة المشروع، و«أول أعمالنا قريب»
-│   ├── contact/    ← نموذج التواصل
-│   └── seo/        ← بيانات لجوجل ما تظهرش للزائر
-└── lib/            ← دوال مساعدة صغيرة (رابط التدقيق، SEO لكل صفحة ...)
+├── app/                ← الروابط. كل مجلد = رابط
+│   ├── (ar)/           ← صفحات العربي. القوسين يعني المجلد ما يدخلش في الرابط: (ar)/services = /services
+│   │   ├── layout.tsx  ← <html lang="ar" dir="rtl">
+│   │   └── services/page.tsx ... (كل ملف 3 أسطر: يختار القالب واللغة)
+│   ├── en/             ← صفحات الإنجليزي: en/services = /en/services
+│   │   ├── layout.tsx  ← <html lang="en" dir="ltr">
+│   │   └── services/page.tsx ...
+│   ├── global-not-found.tsx ← صفحة 404 (فيها اللغتين)
+│   ├── globals.css     ← الألوان والخطوط والزوايا
+│   ├── fonts.ts, sitemap.ts, robots.ts, صور الأيقونة والمعاينة
+├── page-templates/     ← شكل كل صفحة (مرة وحدة للغتين): HomePage, ServicesPage, ...
+├── content/            ← كل النصوص
+│   ├── ar/             ← العربي
+│   ├── en/             ← الإنجليزي (نفس الملفات ونفس الشكل)
+│   └── index.ts        ← getContent(lang): يرجّع نصوص اللغة المطلوبة
+├── data/               ← حاجات ما تتترجمش: الأسعار (prices.ts)، الأيقونات (icons.ts)
+├── config/site.ts      ← واتساب، الهاتف، الإيميل، السوشيال، الدومين، روابط القائمة
+├── components/         ← قطع التصميم
+│   ├── ui/             ← قطع صغيرة تتكرر: Button, Card, Logo, Section ...
+│   ├── layout/         ← SiteShell (الهيكل)، الهيدر، الفوتر، القائمة، زر اللغة، زر الوضع الداكن
+│   ├── home/           ← أقسام الصفحة الرئيسية
+│   ├── shared/         ← أقسام تتكرر في أكثر من صفحة (دعوة التدقيق المجاني)
+│   ├── work/           ← بطاقة المشروع، و«أول أعمالنا قريب»
+│   ├── contact/        ← نموذج التواصل
+│   └── seo/            ← بيانات لجوجل ما تظهرش للزائر
+└── lib/                ← دوال مساعدة: i18n.ts (اللغات والروابط)، page-seo.ts، audit-link.ts ...
 
-docs/               ← الشرح: هذا الملف، دليل تعديل النصوص، دليل الهوية
-wrangler.jsonc      ← إعداد Cloudflare: يقوله ينشر مجلد out/
-CLAUDE.md           ← المواصفات الكاملة للموقع وطريقة الشغل
+docs/                   ← الشرح: هذا الملف، دليل تعديل النصوص، دليل الهوية
+wrangler.jsonc          ← إعداد Cloudflare: يقوله ينشر مجلد out/
+CLAUDE.md               ← المواصفات الكاملة للموقع وطريقة الشغل
 ```
 
-## كيف تنبني صفحة (مثال: /packages)
+## كيف تنبني صفحة (مثال: /en/packages)
 
-1. `src/app/packages/page.tsx` هو الصفحة.
-2. ياخذ النصوص من `src/content/pages.ts` (تحت `packages`).
-3. وياخذ الأسعار من `src/data/packages.ts`.
-4. ويركّبهم بقطع من `src/components/ui/` زي `PageHero` و`Button`.
-5. وفي الآخر يحط `FreeAuditInvite` من `src/components/shared/`.
+1. `src/app/en/packages/page.tsx` يقول: القالب `PackagesPage` واللغة `en`.
+2. `src/page-templates/PackagesPage.tsx` ياخذ النصوص بـ`getContent("en")` من `src/content/en/packages.ts` و`pages.ts`.
+3. وياخذ الأرقام من `src/data/prices.ts` (نفس الأرقام للعربي).
+4. ويركّبهم بقطع من `src/components/`.
 
-نفس الشي لكل صفحة: **صفحة ← نصوص + بيانات ← قطع تصميم**.
+نفس الشي لكل صفحة: **رابط ← قالب + لغة ← نصوص اللغة + قطع تصميم**.
+
+## الاتجاه (يمين/يسار)
+
+- الكود يستعمل خصائص منطقية: `ps-4` (بداية السطر)، `me-2` (نهاية السطر)، `text-start`... هذي تتقلب وحدها حسب `dir`.
+- الأسهم: `ArrowLeft` مع `ltr:rotate-180`، يعني تشاور لليسار في العربي ولليمين في الإنجليزي.
+- العناوين الإنجليزية بخط Sora (القاعدة في `globals.css` تحت `:root[lang="en"]`).
 
 ## الألوان والتصميم
 
@@ -59,10 +84,11 @@ CLAUDE.md           ← المواصفات الكاملة للموقع وطري�
 
 ## كيف نزيد صفحة جديدة
 
-1. نعمل مجلد في `src/app/` باسم الرابط، وداخله `page.tsx`. ننسخ صفحة بسيطة زي `src/app/about/page.tsx` ونعدّل عليها.
-2. نحط نصوصها في `src/content/pages.ts`.
-3. نزيدها في القائمة: `navItems` في `src/config/site.ts`.
-4. نزيدها في `src/app/sitemap.ts` باش جوجل يلقاها.
+1. نعمل قالبها في `src/page-templates/` (ننسخ قالب بسيط زي `AboutPage.tsx`).
+2. نحط نصوصها في `src/content/ar/pages.ts` **و** `src/content/en/pages.ts`.
+3. نعمل ملفين للرابط: `src/app/(ar)/اسم-الصفحة/page.tsx` و `src/app/en/اسم-الصفحة/page.tsx` (ننسخ ملف صفحة موجودة ونبدّل اسم القالب).
+4. لو نبيها في القائمة: نزيدها في `navItems` في `src/config/site.ts`، واسمها في `nav` داخل `site.ts` للغتين.
+5. نزيدها في `src/app/sitemap.ts` باش جوجل يلقاها.
 
 ## الأوامر
 
@@ -71,7 +97,7 @@ npm install          # أول مرة بس
 npm run dev          # تشغيل محلي على http://localhost:3000، يتحدث مع كل حفظ
 npm run build        # بناء الموقع في out/ (نفس اللي يديره Cloudflare)
 npm run lint         # فحص أخطاء الكود
-npm run typecheck    # فحص أنواع TypeScript
+npm run typecheck    # فحص أنواع TypeScript (يمسك نص ناقص في الإنجليزي)
 ```
 
 ## النشر

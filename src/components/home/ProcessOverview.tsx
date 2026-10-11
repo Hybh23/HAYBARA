@@ -1,11 +1,12 @@
 // قسم طريقة الشغل المختصر في الرئيسية (الخطوات السبعة).
 
-import { processSteps } from "@/data/process";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { home } from "@/content/home";
+import { getContent } from "@/content";
+import { localizePath, type Lang } from "@/lib/i18n";
 
-export function ProcessOverview() {
+export function ProcessOverview({ lang }: { lang: Lang }) {
+  const { home, processSteps } = getContent(lang);
   const t = home.process;
   return (
     <Section
@@ -30,7 +31,7 @@ export function ProcessOverview() {
         ))}
       </ol>
       <div className="mt-8">
-        <Button href="/process/" variant="secondary">
+        <Button href={localizePath("/process/", lang)} variant="secondary">
           {t.button}
         </Button>
       </div>

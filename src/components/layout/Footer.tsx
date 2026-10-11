@@ -2,16 +2,20 @@
 
 import Link from "next/link";
 import { isSet, navItems, sectorLinks, siteConfig, whatsappLink } from "@/config/site";
-import { shared } from "@/content/shared";
+import { getContent } from "@/content";
+import { localizePath, type Lang } from "@/lib/i18n";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Section";
 
-export function Footer() {
-  const { contact, social } = siteConfig;
+export function Footer({ lang }: { lang: Lang }) {
+  const { site, shared } = getContent(lang);
   const t = shared.footer;
-  const wa = whatsappLink();
+  const { contact, social } = siteConfig;
+  const wa = whatsappLink(site.whatsappMessage);
+
+  // نعرضوا بس المعلومات اللي مش TODO
   const contactItems = [
-    wa && { label: "واتساب", href: wa, external: true },
+    wa && { label: site.ui.whatsapp, href: wa, external: true },
     isSet(contact.phone) && { label: contact.phone, href: `tel:${contact.phone}`, ltr: true },
     isSet(contact.email) && { label: contact.email, href: `mailto:${contact.email}`, ltr: true },
   ].filter(Boolean) as { label: string; href: string; external?: boolean; ltr?: boolean }[];
@@ -29,30 +33,30 @@ export function Footer() {
           <div className="lg:col-span-1">
             <Logo />
             <p className="mt-4 max-w-xs text-[15px] text-sub">
-              {siteConfig.descriptor} في {siteConfig.city}. {siteConfig.tagline}.
+              {site.descriptor} — {site.city}. {site.tagline}.
             </p>
           </div>
 
-          <nav aria-label="روابط الموقع">
+          <nav aria-label={t.siteTitle}>
             <h2 className="mb-3 text-sm font-bold text-ink">{t.siteTitle}</h2>
             <ul className="space-y-2 text-[15px]">
               {navItems.map((i) => (
-                <li key={i.href}>
-                  <Link href={i.href} className="text-sub hover:text-ink">
-                    {i.label}
+                <li key={i.path}>
+                  <Link href={localizePath(i.path, lang)} className="text-sub hover:text-ink">
+                    {site.nav[i.key]}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="القطاعات">
+          <nav aria-label={t.sectorsTitle}>
             <h2 className="mb-3 text-sm font-bold text-ink">{t.sectorsTitle}</h2>
             <ul className="space-y-2 text-[15px]">
               {sectorLinks.map((i) => (
-                <li key={i.href}>
-                  <Link href={i.href} className="text-sub hover:text-ink">
-                    {i.label}
+                <li key={i.path}>
+                  <Link href={localizePath(i.path, lang)} className="text-sub hover:text-ink">
+                    {site.sectorNav[i.key]}
                   </Link>
                 </li>
               ))}
@@ -82,7 +86,7 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <Link href="/contact/" className="text-sub hover:text-ink">
+                <Link href={localizePath("/contact/", lang)} className="text-sub hover:text-ink">
                   {t.contactPage}
                 </Link>
               </li>
