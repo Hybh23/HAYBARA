@@ -1,13 +1,17 @@
+// قسم طريقة الشغل المختصر في الرئيسية (الخطوات السبعة).
+
 import { processSteps } from "@/data/process";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { home } from "@/content/home";
 
 export function ProcessOverview() {
+  const t = home.process;
   return (
     <Section
       id="process"
-      eyebrow="طريقة الشغل"
-      title="سبع خطوات، وانت معانا في كل وحدة"
+      eyebrow={t.eyebrow}
+      title={t.title}
     >
       <ol className="grid gap-x-8 gap-y-2 md:grid-cols-2 lg:grid-cols-4">
         {processSteps.map((s, i) => (
@@ -27,7 +31,7 @@ export function ProcessOverview() {
       </ol>
       <div className="mt-8">
         <Button href="/process/" variant="secondary">
-          تفاصيل طريقة الشغل
+          {t.button}
         </Button>
       </div>
     </Section>

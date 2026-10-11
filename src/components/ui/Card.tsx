@@ -1,3 +1,5 @@
+// بطاقة بسيطة: خلفية بيضاء، إطار رمادي، زوايا lg.
+
 import type { ReactNode } from "react";
 
 export function Card({

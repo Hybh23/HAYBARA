@@ -1,19 +1,16 @@
+// الدعوة للتدقيق المجاني اللي في آخر أغلب الصفحات. نصوصها في src/content/shared.ts.
+
 import { Check, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/config/site";
-import { auditHref } from "@/lib/cta";
+import { getAuditLink } from "@/lib/audit-link";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { shared } from "@/content/shared";
 
-const checks = [
-  "صفحاتك على السوشيال",
-  "ظهورك في خرائط جوجل",
-  "واتساب والردود",
-  "كيف توصلك الطلبات والحجوزات",
-];
-
-export function FinalCta() {
+export function FreeAuditInvite() {
   const wa = whatsappLink();
-  const audit = auditHref();
+  const audit = getAuditLink();
+  const t = shared.finalCta;
   return (
     <section aria-labelledby="cta-title" className="border-t border-line py-16 sm:py-24">
       <Container>
@@ -21,27 +18,26 @@ export function FinalCta() {
           <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
               <h2 id="cta-title" className="text-[28px] font-bold text-ink sm:text-4xl">
-                خلينا نشوفوا وضعك الرقمي، مجاناً
+                {t.title}
               </h2>
               <p className="mt-4 max-w-xl text-[17px] text-sub">
-                نراجعوا حضور مشروعك ونبعتولك شن ناقص وشن الأولوية. لو حبيت
-                نكملوا مع بعض، عندك أساس واضح. ولو لا، خوذ الملاحظات واستعملها.
+                {t.text}
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button href={audit} external={audit.startsWith("http")} size="lg">
-                  اطلب تدقيقك الرقمي المجاني
+                  {t.auditButton}
                 </Button>
                 {wa && (
                   <Button href={wa} external size="lg" variant="secondary">
                     <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                    ابعتلنا على واتساب
+                    {t.whatsappButton}
                   </Button>
                 )}
               </div>
             </div>
             <ul className="space-y-3 rounded-lg border border-line bg-bg p-6">
-              <li className="text-sm font-medium text-sub">شن نراجعوا في التدقيق</li>
-              {checks.map((c) => (
+              <li className="text-sm font-medium text-sub">{t.checksTitle}</li>
+              {t.checks.map((c) => (
                 <li key={c} className="flex items-center gap-3 text-[15px] text-ink">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-line">
                     <Check className="size-3.5" strokeWidth={2} aria-hidden="true" />

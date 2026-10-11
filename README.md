@@ -7,7 +7,7 @@
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # تصدير ثابت في out/
+npm run build      # تصدير ثابت في out/، وCloudflare Workers يخدمه (wrangler.jsonc)
 npm run lint
 npm run typecheck
 ```
@@ -16,6 +16,7 @@ npm run typecheck
 
 | الشي | الملف |
 |---|---|
+| نصوص الصفحات | `src/content/*.ts` — الدليل الكامل في [`docs/EDITING.md`](./docs/EDITING.md) |
 | واتساب، هاتف، إيميل، سوشيال، الدومين (`TODO` = مخفي) | `src/config/site.ts` |
 | الأسعار والباقات | `src/data/packages.ts` |
 | الخدمات | `src/data/services.ts` |

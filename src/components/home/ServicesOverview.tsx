@@ -1,18 +1,22 @@
+// قسم الخدمات المختصر في الرئيسية. كل بطاقة توديك لنفس الخدمة في صفحة /services.
+
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { services } from "@/data/services";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { home } from "@/content/home";
 
 export function ServicesOverview() {
   const [first, ...rest] = services;
+  const t = home.services;
   return (
     <Section
       id="services"
-      eyebrow="الخدمات"
-      title="خمس خدمات، تبدا من اللي يخلي مشروعك يشتغل"
-      lead="تقدر تاخذ خدمة وحدة، أو باقة تجمع اللي يناسبك."
+      eyebrow={t.eyebrow}
+      title={t.title}
+      lead={t.lead}
     >
       <div className="grid gap-4 lg:grid-cols-3">
         <Link
@@ -20,7 +24,7 @@ export function ServicesOverview() {
           className="group flex flex-col rounded-lg border border-line bg-card p-6 transition-colors hover:border-sub sm:p-8 lg:row-span-2"
         >
           <span className="w-fit rounded-full bg-accent px-3 py-1 text-xs font-medium text-on-accent">
-            اللي يميزنا
+            {t.featuredBadge}
           </span>
           <Icon icon={first.icon} className="mt-6 size-7" />
           <h3 className="mt-4 text-2xl font-bold text-ink">{first.title}</h3>
@@ -34,7 +38,7 @@ export function ServicesOverview() {
             ))}
           </ul>
           <span className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-medium text-ink">
-            شن تشمل بالتفصيل
+            {t.featuredLink}
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" strokeWidth={1.75} aria-hidden="true" />
           </span>
         </Link>
@@ -58,7 +62,7 @@ export function ServicesOverview() {
       </div>
       <div className="mt-8">
         <Button href="/packages/" variant="secondary">
-          شوف الباقات والأسعار
+          {t.button}
         </Button>
       </div>
     </Section>

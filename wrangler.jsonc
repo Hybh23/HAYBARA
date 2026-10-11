@@ -7,5 +7,7 @@
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // نسخ معاينة للفروع غير main (Cloudflare يشغّل wrangler preview عليها)
+  "previews": {}
 }

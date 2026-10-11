@@ -1,3 +1,5 @@
+// بيانات الخدمات الخمس. تستعمل في الرئيسية وفي صفحة /services.
+
 import type { LucideIcon } from "lucide-react";
 import { Camera, Monitor, Palette, Settings2, TrendingUp } from "lucide-react";
 

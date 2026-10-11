@@ -1,3 +1,5 @@
+// الزر الموحد في كل الموقع. ثلاث أنواع: primary (إندكو)، secondary (بإطار)، ghost (شفاف).
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 

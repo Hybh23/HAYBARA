@@ -1,13 +1,27 @@
+// الهيكل الثابت لكل صفحات الموقع: <html dir=rtl>، الخطوط، الهيدر، الفوتر، زر واتساب الثابت.
+// أي حاجة تحطيها هني تظهر في كل صفحة. العنوان والوصف الافتراضي لجوجل هني كمان.
+
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { alexandria, plexArabic, sora } from "./fonts";
-import { themeScript } from "@/lib/theme-script";
-import { siteConfig } from "@/config/site";
+import { themeScript } from "@/lib/dark-mode-script";
+import { isSet, siteConfig } from "@/config/site";
+import { BusinessInfoForGoogle } from "@/components/seo/BusinessInfoForGoogle";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileWhatsApp } from "@/components/layout/MobileWhatsApp";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(isSet(siteConfig.url) ? siteConfig.url : "http://localhost:3000"),
+  applicationName: siteConfig.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "ar_LY",
+    siteName: siteConfig.name,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
   title: {
     default: `${siteConfig.name} — ${siteConfig.descriptor} في طرابلس`,
     template: `%s — ${siteConfig.name}`,
@@ -49,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <MobileWhatsApp />
+        <BusinessInfoForGoogle />
       </body>
     </html>
   );
