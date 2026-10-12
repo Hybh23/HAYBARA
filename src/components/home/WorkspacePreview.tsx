@@ -1,13 +1,15 @@
 // الكارت التوضيحي جنب العنوان في الرئيسية (مثال لمتابعة مشروع، مش عميل حقيقي).
 
 import { Check } from "lucide-react";
-import { home } from "@/content/home";
+import { getContent } from "@/content";
+import type { Lang } from "@/lib/i18n";
 
 /**
  * رسم توضيحي لفكرة المتابعة مرحلة بمرحلة. مش لقطة من عميل حقيقي، ومكتوب عليه "مثال".
  */
 
-export function WorkspacePreview() {
+export function WorkspacePreview({ lang }: { lang: Lang }) {
+  const { home, site } = getContent(lang);
   const t = home.workspacePreview;
   const phases = t.phases;
   const done = phases.filter((p) => p.state === "done").length;
@@ -32,7 +34,7 @@ export function WorkspacePreview() {
           <div className="flex justify-between text-xs text-sub">
             <span>{t.progressLabel}</span>
             <span>
-              <bdi>{done}</bdi> من <bdi>{phases.length}</bdi> مراحل
+              {site.ui.phasesOf(done, phases.length)}
             </span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
@@ -76,7 +78,7 @@ export function WorkspacePreview() {
         </div>
       </div>
       <figcaption className="sr-only">
-        مثال توضيحي لمتابعة مشروع مرحلة بمرحلة في مساحة العميل.
+        {site.ui.workspaceCaption}
       </figcaption>
     </figure>
   );

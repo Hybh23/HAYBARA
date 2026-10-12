@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { sectors } from "@/data/sectors";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
-import { home } from "@/content/home";
+import { getContent } from "@/content";
+import { localizePath, type Lang } from "@/lib/i18n";
+import { sectorIcons } from "@/data/icons";
 
-export function SectorsOverview() {
+export function SectorsOverview({ lang }: { lang: Lang }) {
+  const { home, sectors } = getContent(lang);
   const t = home.sectors;
   return (
     <Section
@@ -20,12 +22,12 @@ export function SectorsOverview() {
         {sectors.map((s) => (
           <Link
             key={s.slug}
-            href={s.href}
+            href={localizePath(`/sectors/${s.slug}/`, lang)}
             className="group rounded-lg border border-line bg-card p-6 transition-colors hover:border-sub sm:p-8"
           >
             <div className="flex items-center gap-3">
               <span className="flex size-12 items-center justify-center rounded-md border border-line">
-                <Icon icon={s.icon} className="size-6" />
+                <Icon icon={sectorIcons[s.slug]} className="size-6" />
               </span>
               <h3 className="text-xl font-bold text-ink">{s.title}</h3>
             </div>
@@ -40,7 +42,7 @@ export function SectorsOverview() {
             </ul>
             <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-ink">
               {t.link}
-              <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" strokeWidth={1.75} aria-hidden="true" />
+              <ArrowLeft className="size-4 transition-transform rtl:group-hover:-translate-x-1 ltr:rotate-180 ltr:group-hover:translate-x-1" strokeWidth={1.75} aria-hidden="true" />
             </span>
           </Link>
         ))}

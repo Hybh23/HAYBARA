@@ -1,15 +1,17 @@
-// الدعوة للتدقيق المجاني اللي في آخر أغلب الصفحات. نصوصها في src/content/shared.ts.
+// الدعوة للتدقيق المجاني اللي في آخر أغلب الصفحات. نصوصها في src/content/ar/shared.ts و src/content/en/shared.ts.
 
 import { Check, MessageCircle } from "lucide-react";
 import { whatsappLink } from "@/config/site";
 import { getAuditLink } from "@/lib/audit-link";
 import { Container } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { shared } from "@/content/shared";
+import { getContent } from "@/content";
+import type { Lang } from "@/lib/i18n";
 
-export function FreeAuditInvite() {
-  const wa = whatsappLink();
-  const audit = getAuditLink();
+export function FreeAuditInvite({ lang }: { lang: Lang }) {
+  const { shared, site } = getContent(lang);
+  const wa = whatsappLink(site.whatsappMessage);
+  const audit = getAuditLink(lang);
   const t = shared.finalCta;
   return (
     <section aria-labelledby="cta-title" className="border-t border-line py-16 sm:py-24">

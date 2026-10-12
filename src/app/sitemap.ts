@@ -1,7 +1,9 @@
-// يولّد sitemap.xml: قائمة بكل صفحات الموقع لجوجل. لو زدت صفحة جديدة، نزيدها في القائمة هني.
+// يولّد sitemap.xml: قائمة بكل صفحات الموقع لجوجل، بالعربي والإنجليزي.
+// لو زدت صفحة جديدة، نزيدها في القائمة هني (بالرابط العربي، والإنجليزي يتحسب وحده).
 
 import type { MetadataRoute } from "next";
 import { isSet, siteConfig } from "@/config/site";
+import { languages, localizePath } from "@/lib/i18n";
 
 export const dynamic = "force-static";
 
@@ -19,9 +21,18 @@ const routes = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = isSet(siteConfig.url) ? siteConfig.url : "";
-  return routes.map((r) => ({
-    url: `${base}${r.path}`,
-    changeFrequency: "monthly",
-    priority: r.priority,
-  }));
+  // كل صفحة تطلع مرتين (عربي وإنجليزي)، وكل وحدة تشاور على أختها باللغة الثانية
+  return routes.flatMap((r) =>
+    languages.map((lang) => ({
+      url: `${base}${localizePath(r.path, lang)}`,
+      changeFrequency: "monthly" as const,
+      priority: r.priority,
+      alternates: {
+        languages: {
+          ar: `${base}${localizePath(r.path, "ar")}`,
+          en: `${base}${localizePath(r.path, "en")}`,
+        },
+      },
+    })),
+  );
 }

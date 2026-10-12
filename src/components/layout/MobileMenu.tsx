@@ -1,4 +1,5 @@
 // قائمة الموبايل اللي تنفتح من زر ☰. تتسكر وحدها لما تتبدل الصفحة أو نضغط Escape.
+// الروابط والنصوص تجيها جاهزة من الهيدر (باللغة الصحيحة).
 
 "use client";
 
@@ -6,10 +7,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { navItems, sectorLinks } from "@/config/site";
 import { isCurrentPage } from "@/lib/is-current-page";
 
-export function MobileMenu() {
+type MenuLink = { href: string; label: string };
+
+export function MobileMenu({
+  links,
+  labels,
+}: {
+  links: MenuLink[];
+  labels: { open: string; close: string; menu: string };
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
@@ -28,15 +36,13 @@ export function MobileMenu() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const links = [...navItems.slice(0, 2), ...sectorLinks, ...navItems.slice(2)];
-
   return (
     <div className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={open ? "سكّر القائمة" : "افتح القائمة"}
+        aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((v) => !v)}
         className="inline-flex size-11 items-center justify-center rounded-md text-ink hover:bg-line/60"
       >
@@ -52,7 +58,7 @@ export function MobileMenu() {
         hidden={!open}
         className="absolute inset-x-0 top-full border-b border-line bg-bg shadow-[0_12px_24px_-16px_rgb(0_0_0/.25)]"
       >
-        <nav aria-label="القائمة الرئيسية للموبايل" className="mx-auto max-w-6xl px-5 py-3">
+        <nav aria-label={labels.menu} className="mx-auto max-w-6xl px-5 py-3">
           <ul className="divide-y divide-line">
             {links.map((item) => (
               <li key={item.href}>

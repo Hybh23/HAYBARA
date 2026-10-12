@@ -3,12 +3,13 @@
 import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
-import { shared } from "@/content/shared";
+import { getContent } from "@/content";
+import type { Lang } from "@/lib/i18n";
 
 /** الحالة الافتراضية لين يتوفر شغل حقيقي منشور */
-export function WorkComingSoon() {
-  const audit = getAuditLink();
-  const t = shared.workComingSoon;
+export function WorkComingSoon({ lang }: { lang: Lang }) {
+  const audit = getAuditLink(lang);
+  const t = getContent(lang).shared.workComingSoon;
   return (
     <div className="grid items-center gap-8 rounded-lg border border-dashed border-line p-6 sm:p-10 md:grid-cols-[1fr_auto]">
       <div>

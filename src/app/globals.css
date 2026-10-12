@@ -122,6 +122,19 @@ p {
   border-radius: 8px;
 }
 
+/*
+ * النسخة الإنجليزية: العناوين بخط Sora (خط العلامة)، حسب دليل الهوية.
+ * <html lang="en"> يتحط في src/app/en/layout.tsx
+ */
+:root[lang="en"] {
+  --font-heading: var(--font-sora), Tahoma, sans-serif;
+}
+:root[lang="en"] h1,
+:root[lang="en"] h2,
+:root[lang="en"] h3 {
+  letter-spacing: -0.01em;
+}
+
 /* أي إنجليزي داخل جملة عربية */
 .en {
   font-family: var(--font-brand);

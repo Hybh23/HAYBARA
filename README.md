@@ -16,12 +16,11 @@ npm run typecheck
 
 | الشي | الملف |
 |---|---|
-| نصوص الصفحات | `src/content/*.ts` — الدليل الكامل في [`docs/EDITING.md`](./docs/EDITING.md) |
+| النصوص (عربي وإنجليزي) | `src/content/ar/` و `src/content/en/`. الدليل الكامل في [`docs/EDITING.md`](./docs/EDITING.md) |
+| الأسعار | `src/data/prices.ts` |
 | واتساب، هاتف، إيميل، سوشيال، الدومين (`TODO` = مخفي) | `src/config/site.ts` |
-| الأسعار والباقات | `src/data/packages.ts` |
-| الخدمات | `src/data/services.ts` |
-| الأعمال (فاضية لين يتوفر شغل حقيقي) | `src/data/work.ts` |
 | الألوان والخطوط والزوايا (design tokens) | `src/app/globals.css` |
+| خريطة المشروع كامل | [`docs/PROJECT-MAP.md`](./docs/PROJECT-MAP.md) |
 
 ## التقنية
 

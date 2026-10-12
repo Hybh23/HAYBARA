@@ -3,22 +3,26 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { pages } from "@/content/pages";
+import type { pages } from "@/content/ar/pages";
+
+/** نصوص النموذج: تجي من الصفحة باللغة الصحيحة */
+type FormText = typeof pages.contact.form;
 
 /**
  * نموذج تواصل بلا سيرفر: يجمع البيانات ويفتح واتساب برسالة جاهزة.
  * لو رقم واتساب مش موجود ويوجد إيميل، يفتح الإيميل بدله.
  */
 export function ContactForm({
+  text: t,
   whatsappNumber,
   email,
   defaultAudit = false,
 }: {
+  text: FormText;
   whatsappNumber: string | null;
   email: string | null;
   defaultAudit?: boolean;
 }) {
-  const t = pages.contact.form;
   const id = useId();
   const [audit, setAudit] = useState(defaultAudit);
 
@@ -26,7 +30,7 @@ export function ContactForm({
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const lines = [
-      audit ? "السلام عليكم، نبي التدقيق الرقمي المجاني." : "السلام عليكم،",
+      audit ? t.auditGreeting : t.greeting,
       `${t.name}: ${data.get("name")}`,
       `${t.phone}: ${data.get("phone")}`,
       `${t.projectType}: ${data.get("type")}`,
@@ -41,7 +45,7 @@ export function ContactForm({
         "noopener,noreferrer",
       );
     } else if (email) {
-      window.location.href = `mailto:${email}?subject=${encodeURIComponent("طلب من موقع HYBARA")}&body=${encodeURIComponent(text)}`;
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(text)}`;
     }
   }
 
