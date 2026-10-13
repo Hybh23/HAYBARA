@@ -19,7 +19,8 @@ export function ProcessOverview({ lang }: { lang: Lang }) {
           <li key={s.title} className="flex gap-4 border-t border-line py-5">
             <span
               aria-hidden="true"
-              className="en w-6 shrink-0 text-sm font-semibold text-accent"
+              // ‏--accent في الوضع الداكن تباينه 3:1 بس على الخلفية، فالرقم ياخذ --sub (القاعدة: الإندكو مش لون نص)
+              className="en w-6 shrink-0 text-sm font-semibold text-sub"
             >
               0{i + 1}
             </span>

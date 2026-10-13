@@ -100,6 +100,13 @@ npm run lint         # فحص أخطاء الكود
 npm run typecheck    # فحص أنواع TypeScript (يمسك نص ناقص في الإنجليزي)
 ```
 
+## سكيلز التصميم (`.claude/skills/`)
+
+- `impeccable` (من pbakaus/impeccable، رخصة Apache-2.0): فحص وتحسين الواجهة (التباين، المسافات، اللمس، النصوص).
+- `taste-skill` (من Leonxlnx/taste-skill، رخصة MIT): نستعملوه بإعدادات منخفضة بس (`DESIGN_VARIANCE` و`MOTION_INTENSITY` من 3 وتحت)، لأن الهوية هادية ومرتبة.
+- لو أي سكيل قالت حاجة تخالف `CLAUDE.md` (الألوان، الشعار، الزوايا، النبرة)، `CLAUDE.md` يغلب.
+- الفولدر في تجاهل `eslint.config.mjs` لأنه ملفات خارجية.
+
 ## النشر
 
 1. التعديل يندمج في `main`، يا من GitHub مباشرة يا عن طريق Pull Request.

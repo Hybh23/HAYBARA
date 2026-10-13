@@ -26,6 +26,7 @@ export function Footer({ lang }: { lang: Lang }) {
     { label: "TikTok", href: social.tiktok },
   ].filter((s) => isSet(s.href));
 
+  // روابط الفوتر بـ py-[11px]: النص 22px والمساحة اللي تنلمس 44
   return (
     <footer className="border-t border-line pb-24 pt-14 sm:pb-10">
       <Container>
@@ -39,10 +40,10 @@ export function Footer({ lang }: { lang: Lang }) {
 
           <nav aria-label={t.siteTitle}>
             <h2 className="mb-3 text-sm font-bold text-ink">{t.siteTitle}</h2>
-            <ul className="space-y-2 text-[15px]">
+            <ul className="text-[15px]">
               {navItems.map((i) => (
                 <li key={i.path}>
-                  <Link href={localizePath(i.path, lang)} className="text-sub hover:text-ink">
+                  <Link href={localizePath(i.path, lang)} className="inline-block py-[11px] text-sub hover:text-ink">
                     {site.nav[i.key]}
                   </Link>
                 </li>
@@ -52,10 +53,10 @@ export function Footer({ lang }: { lang: Lang }) {
 
           <nav aria-label={t.sectorsTitle}>
             <h2 className="mb-3 text-sm font-bold text-ink">{t.sectorsTitle}</h2>
-            <ul className="space-y-2 text-[15px]">
+            <ul className="text-[15px]">
               {sectorLinks.map((i) => (
                 <li key={i.path}>
-                  <Link href={localizePath(i.path, lang)} className="text-sub hover:text-ink">
+                  <Link href={localizePath(i.path, lang)} className="inline-block py-[11px] text-sub hover:text-ink">
                     {site.sectorNav[i.key]}
                   </Link>
                 </li>
@@ -65,12 +66,12 @@ export function Footer({ lang }: { lang: Lang }) {
 
           <div>
             <h2 className="mb-3 text-sm font-bold text-ink">{t.contactTitle}</h2>
-            <ul className="space-y-2 text-[15px]">
+            <ul className="text-[15px]">
               {contactItems.map((c) => (
                 <li key={c.href}>
                   <a
                     href={c.href}
-                    className="text-sub hover:text-ink"
+                    className="inline-block py-[11px] text-sub hover:text-ink"
                     {...(c.ltr ? { dir: "ltr" } : {})}
                     {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   >
@@ -80,13 +81,13 @@ export function Footer({ lang }: { lang: Lang }) {
               ))}
               {socialItems.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} className="en text-sub hover:text-ink" target="_blank" rel="noopener noreferrer">
+                  <a href={s.href} className="inline-block py-[11px] en text-sub hover:text-ink" target="_blank" rel="noopener noreferrer">
                     {s.label}
                   </a>
                 </li>
               ))}
               <li>
-                <Link href={localizePath("/contact/", lang)} className="text-sub hover:text-ink">
+                <Link href={localizePath("/contact/", lang)} className="inline-block py-[11px] text-sub hover:text-ink">
                   {t.contactPage}
                 </Link>
               </li>
