@@ -18,10 +18,7 @@ export function Hero({ lang }: { lang: Lang }) {
     <section aria-labelledby="hero-title" className="overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20">
       <Container className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm text-sub">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-            {t.badge}
-          </p>
+          {/* الشارة اللي كانت فوق العنوان (t.badge) شلناها: العنوان يكفي بروحه */}
           <h1
             id="hero-title"
             className="text-[34px] font-extrabold leading-[1.3] text-ink sm:text-5xl sm:leading-[1.25] lg:text-[56px]"
