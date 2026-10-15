@@ -18,7 +18,6 @@ export function Container({
 
 export function Section({
   id,
-  eyebrow,
   title,
   lead,
   children,
@@ -26,6 +25,7 @@ export function Section({
   bordered = true,
 }: {
   id?: string;
+  /** ما يتعرضش توا (شوف التعليق تحت)، بس نخلوه باش الصفحات ما تتغيرش */
   eyebrow?: string;
   title?: ReactNode;
   lead?: ReactNode;
@@ -41,14 +41,10 @@ export function Section({
       className={`py-16 sm:py-24 ${bordered ? "border-t border-line" : ""} ${className}`}
     >
       <Container>
-        {(eyebrow || title || lead) && (
+        {/* السطر الصغير فوق العنوان (eyebrow) ما نعرضوهش: يخلي كل قسم يبان قالب جاهز.
+            النص يقعد في المحتوى، ولو نبوا نرجّعوه نرجّعوا الـ <p> هني */}
+        {(title || lead) && (
           <header className="mb-10 max-w-2xl sm:mb-14">
-            {eyebrow && (
-              <p className="mb-3 flex items-center gap-2 text-sm font-medium text-sub">
-                <span aria-hidden="true" className="inline-block h-px w-6 bg-accent" />
-                {eyebrow}
-              </p>
-            )}
             {title && (
               <h2
                 id={headingId}
