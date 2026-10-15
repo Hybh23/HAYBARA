@@ -11,7 +11,7 @@ import { NotFoundPage } from "@/page-templates/NotFoundPage";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: "404 — HYBARA",
+  title: "404 | HYBARA",
   robots: { index: false },
 };
 

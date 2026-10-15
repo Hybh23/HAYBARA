@@ -28,19 +28,19 @@ export function Footer({ lang }: { lang: Lang }) {
 
   // روابط الفوتر بـ py-[11px]: النص 22px والمساحة اللي تنلمس 44
   return (
-    <footer className="border-t border-line pb-24 pt-14 sm:pb-10">
+    <footer className="bg-card pb-24 pt-16 sm:pb-12">
       <Container>
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+          <div className="col-span-2 lg:col-span-1">
             <Logo />
-            <p className="mt-4 max-w-xs text-[15px] text-sub">
-              {site.descriptor} — {site.city}. {site.tagline}.
+            <p className="mt-4 max-w-xs text-[17px] text-sub">
+              {site.descriptor}. {site.city}. {site.tagline}.
             </p>
           </div>
 
           <nav aria-label={t.siteTitle}>
-            <h2 className="mb-3 text-sm font-bold text-ink">{t.siteTitle}</h2>
-            <ul className="text-[15px]">
+            <h2 className="mb-4 text-[17px] font-bold text-ink">{t.siteTitle}</h2>
+            <ul className="text-[17px]">
               {navItems.map((i) => (
                 <li key={i.path}>
                   <Link href={localizePath(i.path, lang)} className="inline-block py-[11px] text-sub hover:text-ink">
@@ -52,8 +52,8 @@ export function Footer({ lang }: { lang: Lang }) {
           </nav>
 
           <nav aria-label={t.sectorsTitle}>
-            <h2 className="mb-3 text-sm font-bold text-ink">{t.sectorsTitle}</h2>
-            <ul className="text-[15px]">
+            <h2 className="mb-4 text-[17px] font-bold text-ink">{t.sectorsTitle}</h2>
+            <ul className="text-[17px]">
               {sectorLinks.map((i) => (
                 <li key={i.path}>
                   <Link href={localizePath(i.path, lang)} className="inline-block py-[11px] text-sub hover:text-ink">
@@ -65,8 +65,8 @@ export function Footer({ lang }: { lang: Lang }) {
           </nav>
 
           <div>
-            <h2 className="mb-3 text-sm font-bold text-ink">{t.contactTitle}</h2>
-            <ul className="text-[15px]">
+            <h2 className="mb-4 text-[17px] font-bold text-ink">{t.contactTitle}</h2>
+            <ul className="text-[17px]">
               {contactItems.map((c) => (
                 <li key={c.href}>
                   <a
@@ -95,7 +95,7 @@ export function Footer({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        <p className="mt-12 border-t border-line pt-6 text-sm text-sub">
+        <p className="mt-14 text-sm text-sub">
           © {new Date().getFullYear()} <bdi className="en">HYBARA</bdi>. {t.rights}
         </p>
       </Container>

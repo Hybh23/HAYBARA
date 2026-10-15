@@ -11,7 +11,7 @@ export const shared: typeof sharedAr = {
 
   /** الدعوة الختامية اللي في آخر كل صفحة */
   finalCta: {
-    title: "Let us look at your digital presence, for free",
+    title: "Your free digital audit",
     text: "We review your business online and send you what's missing and what to fix first. If you want to work together, you have a clear starting point. If not, keep the notes and use them.",
     auditButton: "Get your free digital audit",
     whatsappButton: "Message us on WhatsApp",

@@ -141,16 +141,24 @@ p {
   unicode-bidi: isolate;
 }
 
-/* حركة خفيفة: تظهر الأقسام بهدوء */
+/*
+ * الحركة الوحيدة في الموقع: لما الرئيسية تفتح، الخط اللي بين الدايرتين في العلامة الكبيرة يتمد ويربطهم.
+ * هي نفس فكرة الشعار (الفكرة والتنفيذ، احنا والزبون). لو الزائر طافي الحركة في جهازه، الخط يطلع كامل من الأول.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  .hero-link {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hero-link 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
   }
-  .rise-2 {
-    animation-delay: 0.08s;
+}
+
+@keyframes hero-link {
+  from {
+    transform: scaleX(0);
   }
-  .rise-3 {
-    animation-delay: 0.16s;
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -166,13 +174,3 @@ p {
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
