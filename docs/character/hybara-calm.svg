@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+  <defs>
+    <clipPath id="eyeL"><path d="M142 194 C150 184 180 182 190 192 C181 203 151 204 142 194 Z"/></clipPath>
+    <clipPath id="eyeR"><path d="M210 192 C220 182 250 184 258 194 C249 204 219 203 210 192 Z"/></clipPath>
+  </defs>
+
+  <!-- الشعر من ورا: طويل، مموّج، وفيه حجم -->
+  <path fill="#3B2620" d="M108 172 C96 92 150 54 206 54 C266 54 312 94 300 172
+    C316 196 330 224 316 252 C334 276 330 306 312 326 C332 352 326 388 306 410
+    C312 430 300 452 284 462 C276 440 268 420 266 396 L134 396
+    C132 420 124 440 116 462 C100 452 88 430 94 410 C74 388 68 352 88 326
+    C70 306 66 276 84 252 C70 224 84 196 108 172 Z"/>
+  <!-- خطوط أغمق جوا الشعر باش يبان مموّج -->
+  <g fill="none" stroke="#2A1A15" stroke-width="4" stroke-linecap="round">
+    <path d="M100 262 C112 284 96 306 110 330 C122 352 104 376 118 400"/>
+    <path d="M300 262 C288 284 304 306 290 330 C278 352 296 376 282 400"/>
+  </g>
+
+  <!-- الرقبة -->
+  <path fill="#D6A07F" d="M174 258 L174 332 C186 344 214 344 226 332 L226 258 Z"/>
+  <path fill="#C08766" d="M174 270 C188 290 212 290 226 270 L226 304 C212 312 188 312 174 304 Z"/>
+
+  <!-- البلوزة السوداء -->
+  <path fill="#1B1A1F" d="M96 480 C100 404 136 354 178 336 C190 346 210 346 222 336 C264 354 300 404 304 480 Z"/>
+
+  <!-- الجاكيت الإندكو، مفتوح -->
+  <path fill="#423878" d="M64 480 C70 400 112 350 172 334 L200 432 L228 334 C288 350 330 400 336 480 Z"/>
+  <path fill="#1B1A1F" d="M172 334 L200 432 L228 334 C214 344 186 344 172 334 Z"/>
+  <path fill="#2F2858" d="M172 334 L152 356 L180 382 L196 422 Z"/>
+  <path fill="#2F2858" d="M228 334 L248 356 L220 382 L204 422 Z"/>
+
+  <!-- الوجه: أدور شوية، خدود مليانة -->
+  <path fill="#D6A07F" d="M120 176 C120 112 158 90 200 90 C242 90 280 112 280 176
+    C282 236 252 282 200 284 C148 282 118 236 120 176 Z"/>
+
+  <!-- الحواجب: الشمال مرفوع شوية (نظرة واثقة) -->
+  <path d="M146 170 C158 163 175 162 188 167" fill="none" stroke="#3B2620" stroke-width="6" stroke-linecap="round"/>
+  <path d="M212 165 C225 158 242 158 254 165" fill="none" stroke="#3B2620" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- العيون: بني داكن، الجفن فوق نازل شوية (هادية وذكية) -->
+  <path fill="#F6F1EE" d="M142 194 C150 184 180 182 190 192 C181 203 151 204 142 194 Z"/>
+  <g clip-path="url(#eyeL)">
+    <circle cx="166" cy="194" r="11" fill="#4A2C1F"/>
+    <circle cx="166" cy="194" r="5.2" fill="#1B1A1F"/>
+    <circle cx="169.5" cy="190.5" r="2.6" fill="#FFFFFF"/>
+  </g>
+  <path d="M139 194 C149 181 181 179 192 191" fill="none" stroke="#1B1A1F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M150 201 C160 205 175 205 184 200" fill="none" stroke="#B07A5E" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+
+  <path fill="#F6F1EE" d="M210 192 C220 182 250 184 258 194 C249 204 219 203 210 192 Z"/>
+  <g clip-path="url(#eyeR)">
+    <circle cx="234" cy="194" r="11" fill="#4A2C1F"/>
+    <circle cx="234" cy="194" r="5.2" fill="#1B1A1F"/>
+    <circle cx="237.5" cy="190.5" r="2.6" fill="#FFFFFF"/>
+  </g>
+  <path d="M208 191 C219 179 251 181 261 194" fill="none" stroke="#1B1A1F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M216 200 C225 205 240 205 250 201" fill="none" stroke="#B07A5E" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+
+  <!-- الخشم -->
+  <path d="M202 206 C200 220 196 228 204 232" fill="none" stroke="#B07A5E" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- الخدود -->
+  <ellipse cx="148" cy="230" rx="17" ry="10" fill="#E39A86" opacity=".38"/>
+  <ellipse cx="252" cy="230" rx="17" ry="10" fill="#E39A86" opacity=".38"/>
+
+  <!-- الفم: نص ابتسامة، الطرف اليمين أعلى شوية -->
+  <path d="M184 254 C193 260 207 259 220 247" fill="none" stroke="#9E5248" stroke-width="4" stroke-linecap="round"/>
+  <path d="M192 260 C198 264 206 263 212 258" fill="none" stroke="#C47A6E" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+
+  <!-- الشعر من قدام: فرق على اليمين، وغرة مموّجة نازلة على جنب الجبين -->
+  <path fill="#3B2620" d="M116 184 C108 104 156 66 208 66 C262 66 298 106 288 186
+    C280 150 266 128 240 114 C222 134 196 144 176 156 C158 166 140 178 124 198 Z"/>
+  <!-- خصلة الغرة اللي نازلة على الحاجب الشمال -->
+  <path fill="#3B2620" d="M240 112 C216 132 182 140 162 160 C148 174 138 186 126 200
+    C138 178 154 158 180 144 C204 132 226 126 240 112 Z"/>
+  <!-- الخصلات اللي على جناب الوجه -->
+  <path fill="#3B2620" d="M126 166 C106 210 132 240 114 286 C100 320 126 350 112 392
+    C138 370 142 338 146 306 C150 268 134 236 146 196 Z"/>
+  <path fill="#3B2620" d="M280 162 C300 208 274 238 292 284 C306 320 280 350 294 392
+    C268 370 262 338 258 306 C254 268 270 234 260 194 Z"/>
+  <g fill="none" stroke="#2A1A15" stroke-width="3" stroke-linecap="round">
+    <path d="M124 220 C132 244 118 266 126 292"/>
+    <path d="M276 220 C268 244 282 266 274 292"/>
+  </g>
+  <!-- لمعة الشعر -->
+  <path d="M164 88 C184 78 214 78 236 88" fill="none" stroke="#5A3A2E" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+
+  <!-- مساكة الشعر بشكل الشعار (إندكو فاتح باش تبان على الشعر الغامق) -->
+  <g transform="translate(244 96) rotate(-14) scale(.44)">
+    <circle cx="30" cy="30" r="17" fill="#FAFAFA" opacity=".9"/>
+    <circle cx="70" cy="70" r="17" fill="#FAFAFA" opacity=".9"/>
+    <rect x="13" y="41" width="74" height="18" rx="9" fill="#FAFAFA" opacity=".9" transform="rotate(45 50 50)"/>
+    <circle cx="30" cy="30" r="14" fill="#6754A8"/>
+    <circle cx="70" cy="70" r="14" fill="#6754A8"/>
+    <rect x="16" y="44" width="68" height="12" rx="6" fill="#6754A8" transform="rotate(45 50 50)"/>
+  </g>
+</svg>
