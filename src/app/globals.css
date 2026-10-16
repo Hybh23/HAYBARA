@@ -153,27 +153,6 @@ p {
   }
 }
 
-/*
- * هيبارا جنب الفقرة: مايلة شوية، وتطفو لفوق وتحت بهدوء. لو الزائر طافي الحركة، تقعد مايلة وثابتة.
- */
-.hybara-float {
-  transform: rotate(-5deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hybara-float {
-    animation: hybara-float 4s ease-in-out infinite;
-  }
-}
-@keyframes hybara-float {
-  0%,
-  100% {
-    transform: rotate(-5deg) translateY(0);
-  }
-  50% {
-    transform: rotate(-3deg) translateY(-10px);
-  }
-}
-
 @keyframes hero-link {
   from {
     transform: scaleX(0);

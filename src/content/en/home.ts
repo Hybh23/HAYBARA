@@ -15,7 +15,6 @@ export const home: typeof homeAr = {
   note: {
     text: "We treat your business like it's part of us, a small HYBARA. We do what actually helps you and skip what doesn't matter for you right now. We pick what's right for you, not what's right for us and happens to be our most expensive package :)",
     signature: "HYBARA",
-    characterAlt: "Hybara, the studio's character",
   },
 
   order: {

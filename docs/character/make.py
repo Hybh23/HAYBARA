@@ -170,10 +170,6 @@ def svg(expr):
 '''
 
 # نشغّلوه من فولدر docs/character:  python3 make.py
-import os
-# الموقع ياخذ نسخته من public/characters (نفس الملفات)
-public = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "characters")
-os.makedirs(public, exist_ok=True)
+# الرسمات تقعد هني بس، مش في الموقع (لين نجيبوا رسّام)
 for name in ["calm", "thinking", "not-now", "happy", "pointing"]:
-    for folder in [".", public]:
-        open(os.path.join(folder, f"hybara-{name}.svg"), "w").write(svg(name))
+    open(f"hybara-{name}.svg", "w").write(svg(name))
