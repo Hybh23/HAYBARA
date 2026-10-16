@@ -36,6 +36,20 @@ def eye(cx, cy, side, look=(0, 0), lids="open"):
             f'fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>\n')
     return out
 
+# الذراع اليمين (من جهة اللي يشوف): نازل عادي، ولا مرفوع ويشير لجنب (على الكلام)
+RESTING_RIGHT_ARM = f'''  <path fill="{INDIGO}" d="M286 392 C300 424 304 474 300 536 L270 536 C272 484 270 444 264 412 Z"/>
+  <path d="M266 418 C270 450 272 490 270 536" fill="none" stroke="{INDIGO_DARK}" stroke-width="4" stroke-linecap="round"/>
+'''
+POINTING_ARM = f'''  <!-- الذراع: من الكتف ينزل للكوع، وبعدها يطلع لفوق ويشير -->
+  <path d="M286 400 C296 444 318 458 336 438 C344 420 348 398 350 378" fill="none" stroke="{INDIGO_DARK}" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M286 400 C296 444 318 458 336 438 C344 420 348 398 350 378" fill="none" stroke="{INDIGO}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M349 384 L350 368" fill="none" stroke="{INDIGO_LIGHT}" stroke-width="26" stroke-linecap="butt"/>
+  <!-- الإيد: صوابع مسكرة وصبع واحد يشير لفوق ولجنب -->
+  <ellipse cx="351" cy="352" rx="12" ry="13" fill="{SKIN}"/>
+  <path d="M355 344 L369 326" fill="none" stroke="{SKIN}" stroke-width="8" stroke-linecap="round"/>
+  <path d="M344 356 C349 359 355 358 359 354" fill="none" stroke="{SKIN_SHADE}" stroke-width="1.8" stroke-linecap="round"/>
+'''
+
 MOUTHS = {
     # فم صغير، ابتسامة خفيفة، وشفة تحت وردية
     "calm": f'''  <path d="M191 252 C193 258 199 258 201 253 C203 258 209 258 211 252" fill="none" stroke="#A3544A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,8 +65,10 @@ MOUTHS = {
 }
 
 def svg(expr):
-    look = {"calm": (0, 0), "thinking": (5, -5), "not-now": (-6, 2), "happy": (0, 0)}[expr]
-    lids = {"calm": "open", "thinking": "open", "not-now": "half", "happy": "closed"}[expr]
+    look = {"calm": (0, 0), "thinking": (5, -5), "not-now": (-6, 2), "happy": (0, 0), "pointing": (5, -1)}[expr]
+    lids = {"calm": "open", "thinking": "open", "not-now": "half", "happy": "closed", "pointing": "open"}[expr]
+    right_arm = POINTING_ARM if expr == "pointing" else RESTING_RIGHT_ARM
+    mouth = MOUTHS["calm" if expr == "pointing" else expr]
     brow_r = {"thinking": "M218 162 C230 152 248 152 260 160", "not-now": "M218 160 C231 150 248 151 260 162"}.get(
         expr, "M218 166 C230 160 248 161 260 168")
     blush = ".75" if expr == "happy" else ".6"
@@ -90,11 +106,10 @@ def svg(expr):
 
   <!-- الذراعين نازلين عادي على الجناب -->
   <path fill="{INDIGO}" d="M114 392 C100 424 96 474 100 536 L130 536 C128 484 130 444 136 412 Z"/>
-  <path fill="{INDIGO}" d="M286 392 C300 424 304 474 300 536 L270 536 C272 484 270 444 264 412 Z"/>
   <g fill="none" stroke="{INDIGO_DARK}" stroke-width="4" stroke-linecap="round">
     <path d="M134 418 C130 450 128 490 130 536"/>
-    <path d="M266 418 C270 450 272 490 270 536"/>
   </g>
+{right_arm}
   </g>
 
   <!-- الوجه: دايري، خدود مليانة، ذقن صغير (بيبي فيس) -->
@@ -125,7 +140,7 @@ def svg(expr):
   </g>
 
   <!-- الفم: صغير وكيوت -->
-{MOUTHS[expr]}
+{mouth}
   <!-- الشعر من قدام: فرق على اليمين، وغرة مموّجة نازلة على جنب الجبين -->
   <path fill="{HAIR}" d="M112 188 C98 130 118 84 156 66 C170 50 196 46 214 54
     C236 46 266 56 280 78 C304 100 304 150 292 190
@@ -159,6 +174,6 @@ import os
 # الموقع ياخذ نسخته من public/characters (نفس الملفات)
 public = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "characters")
 os.makedirs(public, exist_ok=True)
-for name in ["calm", "thinking", "not-now", "happy"]:
+for name in ["calm", "thinking", "not-now", "happy", "pointing"]:
     for folder in [".", public]:
         open(os.path.join(folder, f"hybara-{name}.svg"), "w").write(svg(name))
