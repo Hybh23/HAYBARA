@@ -4,7 +4,7 @@ import type { site as siteAr } from "../ar/site";
 export const site: typeof siteAr = {
   tagline: "A presence that looks like you",
   descriptor: "Digital creative studio",
-  defaultTitle: "HYBARA — Digital creative studio in Tripoli",
+  defaultTitle: "HYBARA | Digital creative studio in Tripoli",
   description:
     "A digital creative studio in Tripoli, Libya. We build your brand, website, and content, and set up how you take orders, bookings, and payments. Prices published upfront.",
   city: "Tripoli, Libya",
@@ -38,7 +38,5 @@ export const site: typeof siteAr = {
     whatsappLong: "Message us on WhatsApp",
     email: "Email",
     demoBadge: "Demo project",
-    phasesOf: (done: number, total: number) => `${done} of ${total} phases`,
-    workspaceCaption: "An illustrative example of following a project phase by phase in the client space.",
   },
 };

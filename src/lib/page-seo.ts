@@ -21,12 +21,12 @@ export function pageSeo({
   lang: Lang;
 }): Metadata {
   const site = getContent(lang).site;
-  const fullTitle = title ? `${title} — ${siteConfig.name}` : site.defaultTitle;
+  const fullTitle = title ? `${title} | ${siteConfig.name}` : site.defaultTitle;
   const ogImage = {
     url: "/opengraph-image.png",
     width: 1200,
     height: 630,
-    alt: `${siteConfig.name} — ${site.tagline}`,
+    alt: `${siteConfig.name}: ${site.tagline}`,
   };
 
   return {
@@ -68,7 +68,7 @@ export function layoutSeo(lang: Lang): Metadata {
   return {
     metadataBase: new URL(isSet(siteConfig.url) ? siteConfig.url : "http://localhost:3000"),
     applicationName: siteConfig.name,
-    title: { default: site.defaultTitle, template: `%s — ${siteConfig.name}` },
+    title: { default: site.defaultTitle, template: `%s | ${siteConfig.name}` },
     description: site.description,
   };
 }

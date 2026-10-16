@@ -22,7 +22,7 @@ export function Header({ lang }: { lang: Lang }) {
   const mobileLinks = [...links.slice(0, 2), ...sectors, ...links.slice(2)];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-bg">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href={localizePath("/", lang)} aria-label={`HYBARA — ${site.ui.home}`} className="flex min-h-11 items-center rounded-sm">
           <Logo size="sm" />
