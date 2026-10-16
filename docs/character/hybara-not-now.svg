@@ -8,12 +8,6 @@
     C320 432 306 456 286 466 C276 444 268 422 266 398 L134 398
     C132 422 124 444 114 466 C94 456 80 432 88 410 C66 390 60 352 82 328
     C60 308 56 276 76 252 C58 226 66 200 86 176 C90 174 96 175 100 176 Z"/>
-  <g fill="none" stroke="#2A1A15" stroke-width="4" stroke-linecap="round">
-    <path d="M96 262 C110 284 92 306 106 330 C120 352 100 376 116 400"/>
-    <path d="M304 262 C290 284 308 306 294 330 C280 352 300 376 284 400"/>
-    <path d="M84 300 C96 316 84 336 94 352"/>
-    <path d="M316 300 C304 316 316 336 306 352"/>
-  </g>
 
   <!-- الجسم كامل مرفوع 14 بكسل باش الرقبة ما تطولش -->
   <g transform="translate(0 -14)">
@@ -28,52 +22,21 @@
   <path fill="#423878" d="M118 536 C124 500 130 482 128 466 C124 440 108 420 112 396
     C116 368 140 350 162 346 C178 342 222 342 238 346 C260 350 284 368 288 396
     C292 420 276 440 272 466 C270 482 276 500 282 536 Z"/>
+  <!-- الجلد اللي يبان في فتحة V -->
+  <path fill="#E6B898" d="M180 340 C188 350 194 364 200 380 C206 364 212 350 220 340 Z"/>
   <!-- البلوزة السوداء: رقبة V خفيفة -->
   <path fill="#1B1A1F" d="M180 342 C188 350 194 362 200 378 C206 362 212 350 220 342 L230 536 L170 536 Z"/>
   <!-- حواف الكارديجان -->
   <path d="M180 344 L170 536" stroke="#2F2858" stroke-width="7" stroke-linecap="round"/>
   <path d="M220 344 L230 536" stroke="#2F2858" stroke-width="7" stroke-linecap="round"/>
 
-  <!-- قلادة رقيقة فيها الشعار -->
-  <path d="M186 342 C190 358 196 368 200 372 C204 368 210 358 214 342" fill="none" stroke="#E7E5EA" stroke-width="1.6" opacity=".9"/>
-  <g transform="translate(194.5 369) scale(.11)">
-    <circle cx="30" cy="30" r="15" fill="#6754A8"/>
-    <circle cx="70" cy="70" r="15" fill="#6754A8"/>
-    <rect x="15" y="43" width="70" height="14" rx="7" fill="#6754A8" transform="rotate(45 50 50)"/>
-  </g>
-
-  <!-- الأكمام: أرق، ماسكة الكوب قريب من الصدر -->
-  <path fill="#423878" d="M112 396 C104 446 126 482 166 480 L176 450 C146 452 136 432 140 398 Z"/>
-  <path fill="#423878" d="M288 396 C296 446 274 482 234 480 L224 450 C254 452 264 432 260 398 Z"/>
-  <!-- خط الكم من برا ومن جوا بس، باش الذراع يبان -->
+  <!-- الذراعين نازلين عادي على الجناب -->
+  <path fill="#423878" d="M114 392 C100 424 96 474 100 536 L130 536 C128 484 130 444 136 412 Z"/>
+  <path fill="#423878" d="M286 392 C300 424 304 474 300 536 L270 536 C272 484 270 444 264 412 Z"/>
   <g fill="none" stroke="#2F2858" stroke-width="4" stroke-linecap="round">
-    <path d="M113 404 C106 448 128 482 166 480"/>
-    <path d="M140 404 C136 432 148 452 174 450"/>
-    <path d="M287 404 C294 448 272 482 234 480"/>
-    <path d="M260 404 C264 432 252 452 226 450"/>
+    <path d="M134 418 C130 450 128 490 130 536"/>
+    <path d="M266 418 C270 450 272 490 270 536"/>
   </g>
-  <!-- الأساور الفاتحة -->
-  <path fill="#6754A8" d="M158 449 L176 449 L172 482 L156 481 Z"/>
-  <path fill="#6754A8" d="M242 449 L224 449 L228 482 L244 481 Z"/>
-
-  <!-- كوب القهوة: أبيض، والشعار عليه -->
-  <path d="M190 408 C184 400 196 394 190 384" fill="none" stroke="#9A97A3" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
-  <path d="M206 410 C200 400 212 394 206 382" fill="none" stroke="#9A97A3" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
-  <rect x="177" y="416" width="46" height="56" rx="10" fill="#FAFAFA"/>
-  <rect x="177" y="416" width="46" height="9" rx="4.5" fill="#E7E5EA"/>
-  <g transform="translate(190 436) scale(.2)">
-    <circle cx="30" cy="30" r="15" fill="#423878"/>
-    <circle cx="70" cy="70" r="15" fill="#423878"/>
-    <rect x="15" y="43" width="70" height="14" rx="7" fill="#423878" transform="rotate(45 50 50)"/>
-  </g>
-  <!-- الإيدين حوالين الكوب: رقاق -->
-  <ellipse cx="176" cy="456" rx="11.5" ry="16" fill="#E6B898"/>
-  <ellipse cx="224" cy="456" rx="11.5" ry="16" fill="#E6B898"/>
-  <g fill="none" stroke="#D3A080" stroke-width="1.8" stroke-linecap="round">
-    <path d="M181 448 L187 448"/><path d="M182 455 L188 455"/><path d="M181 462 L187 462"/>
-    <path d="M219 448 L213 448"/><path d="M218 455 L212 455"/><path d="M219 462 L213 462"/>
-  </g>
-
   </g>
 
   <!-- الوجه: دايري، خدود مليانة، ذقن صغير (بيبي فيس) -->
@@ -85,38 +48,44 @@
   <path d="M218 160 C231 150 248 151 260 162" fill="none" stroke="#3B2620" stroke-width="5" stroke-linecap="round"/>
 
   <!-- العيون: لوزية وكبار، بني داكن -->
-  <clipPath id="eyeL"><path d="M186 203 C176 185 146 182 134 195 C144 213 172 217 186 203 Z"/></clipPath>
-  <path fill="#FBF7F4" d="M186 203 C176 185 146 182 134 195 C144 213 172 217 186 203 Z"/>
+  <clipPath id="eyeL"><path d="M139 200 C140 181 180 181 181 200 C181 219 139 219 139 200 Z"/></clipPath>
+  <path fill="#FBF7F4" d="M139 200 C140 181 180 181 181 200 C181 219 139 219 139 200 Z"/>
   <g clip-path="url(#eyeL)">
-    <circle cx="153" cy="202" r="14.5" fill="#2B1810"/>
-    <circle cx="153" cy="202" r="6.8" fill="#1B1A1F"/>
-    <circle cx="158" cy="196" r="4.2" fill="#FFFFFF"/>
-    <circle cx="148" cy="208" r="1.8" fill="#FFFFFF" opacity=".85"/>
-    <rect x="120" y="170" width="80" height="21" fill="#E6B898"/>
+    <circle cx="154" cy="203" r="15" fill="#2B1810"/>
+    <circle cx="154" cy="203" r="6.8" fill="#1B1A1F"/>
+    <circle cx="159" cy="198" r="4" fill="#FFFFFF"/>
+    <circle cx="149" cy="210" r="1.6" fill="#FFFFFF" opacity=".6"/>
+    <rect x="130" y="170" width="60" height="25" fill="#E6B898"/>
   </g>
-  <path d="M188 203 C174 192 146 190 132 194 L127 191" fill="none" stroke="#1B1A1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M141 188 L136 179 M135 192 L127 185" fill="none" stroke="#1B1A1F" stroke-width="3" stroke-linecap="round"/>
-  <clipPath id="eyeR"><path d="M214 203 C224 185 254 182 266 195 C256 213 228 217 214 203 Z"/></clipPath>
-  <path fill="#FBF7F4" d="M214 203 C224 185 254 182 266 195 C256 213 228 217 214 203 Z"/>
+  <path d="M137 201 C139 195 181 194 183 199" fill="none" stroke="#1B1A1F" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M140 192 L133 186" fill="none" stroke="#1B1A1F" stroke-width="3" stroke-linecap="round"/>
+  <clipPath id="eyeR"><path d="M219 200 C220 181 260 181 261 200 C261 219 219 219 219 200 Z"/></clipPath>
+  <path fill="#FBF7F4" d="M219 200 C220 181 260 181 261 200 C261 219 219 219 219 200 Z"/>
   <g clip-path="url(#eyeR)">
-    <circle cx="233" cy="202" r="14.5" fill="#2B1810"/>
-    <circle cx="233" cy="202" r="6.8" fill="#1B1A1F"/>
-    <circle cx="238" cy="196" r="4.2" fill="#FFFFFF"/>
-    <circle cx="228" cy="208" r="1.8" fill="#FFFFFF" opacity=".85"/>
-    <rect x="200" y="170" width="80" height="21" fill="#E6B898"/>
+    <circle cx="234" cy="203" r="15" fill="#2B1810"/>
+    <circle cx="234" cy="203" r="6.8" fill="#1B1A1F"/>
+    <circle cx="239" cy="198" r="4" fill="#FFFFFF"/>
+    <circle cx="229" cy="210" r="1.6" fill="#FFFFFF" opacity=".6"/>
+    <rect x="210" y="170" width="60" height="25" fill="#E6B898"/>
   </g>
-  <path d="M212 203 C226 192 254 190 268 194 L273 191" fill="none" stroke="#1B1A1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M259 188 L264 179 M265 192 L273 185" fill="none" stroke="#1B1A1F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M217 201 C219 195 261 194 263 199" fill="none" stroke="#1B1A1F" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M260 192 L267 186" fill="none" stroke="#1B1A1F" stroke-width="3" stroke-linecap="round"/>
 
   <!-- الخشم: صغير ونازل لتحت -->
   <path d="M199 226 C198 232 200 236 204 236" fill="none" stroke="#C48A6C" stroke-width="2.6" stroke-linecap="round"/>
 
   <!-- الخدود -->
-  <ellipse cx="140" cy="236" rx="22" ry="14" fill="#F2A08E" opacity=".55"/>
-  <ellipse cx="260" cy="236" rx="22" ry="14" fill="#F2A08E" opacity=".55"/>
-  <g stroke="#E07F70" stroke-width="2" stroke-linecap="round" opacity=".55">
-    <path d="M130 238 L134 232"/><path d="M138 239 L142 233"/><path d="M146 238 L150 232"/>
-    <path d="M250 238 L254 232"/><path d="M258 239 L262 233"/><path d="M266 238 L270 232"/>
+  <defs>
+    <clipPath id="face"><path d="M118 178 C118 112 156 86 200 86 C244 86 282 112 282 178
+    C284 228 252 268 200 280 C148 268 116 228 118 178 Z"/></clipPath>
+    <radialGradient id="blush">
+      <stop offset="0" stop-color="#F2A08E" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#F2A08E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#face)">
+    <ellipse cx="146" cy="234" rx="24" ry="16" fill="url(#blush)"/>
+    <ellipse cx="254" cy="234" rx="24" ry="16" fill="url(#blush)"/>
   </g>
 
   <!-- الفم: صغير وكيوت -->
@@ -134,16 +103,9 @@
   <path transform="translate(8 0)" fill="#3B2620" d="M282 164 C306 198 280 224 298 258 C312 286 286 310 300 338
     C312 362 290 380 298 396 C272 378 266 354 262 328 C258 298 274 274 264 248
     C254 222 270 208 262 194 Z"/>
-  <g fill="none" stroke="#2A1A15" stroke-width="3" stroke-linecap="round">
-    <path d="M122 222 C130 246 116 268 124 294"/>
-    <path d="M278 222 C270 246 284 268 276 294"/>
-  </g>
-  <g fill="none" stroke="#2A1A15" stroke-width="3" stroke-linecap="round">
-    <path d="M150 80 C158 92 152 104 160 116"/>
-    <path d="M262 82 C254 94 262 106 256 118"/>
-  </g>
-  <path d="M160 72 C180 60 216 60 240 70" fill="none" stroke="#5A3A2E" stroke-width="6" stroke-linecap="round" opacity=".9"/>
-  <path d="M172 82 C186 76 204 76 216 80" fill="none" stroke="#5A3A2E" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- لمعة الشعر: قوس فاتح فوق الراس -->
+  <path d="M150 84 C172 64 220 62 250 78" fill="none" stroke="#7A5444" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+  <path d="M164 80 C180 70 204 69 222 72" fill="none" stroke="#A07462" stroke-width="4" stroke-linecap="round" opacity=".6"/>
 
   <!-- مساكة الشعر بشكل الشعار -->
   <g transform="translate(246 94) rotate(-14) scale(.44)">
