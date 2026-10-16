@@ -1,5 +1,4 @@
 // الفقرة اللي بصوتي (من home.note): كبيرة وموقّعة، بروحها.
-// هيبارا (الشخصية) شلناها من هني لين تترسم صح على إيد رسّام. ملفاتها قاعدة في docs/character.
 
 import { getContent } from "@/content";
 import type { Lang } from "@/lib/i18n";
