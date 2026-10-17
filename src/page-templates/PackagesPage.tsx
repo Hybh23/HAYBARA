@@ -2,7 +2,7 @@
 // فوق: الباقات الثلاث، وتحتهم الباقة الشهرية، وبعدها قائمة أسعار كل خدمة، وآخر شي ملاحظات الدفع.
 // النصوص من src/content/{ar,en}/packages.ts، والأرقام من src/data/prices.ts
 
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { whatsappLink } from "@/config/site";
 import { getContent } from "@/content";
 import type { Package, PriceItem } from "@/content/ar/packages";
@@ -98,7 +98,7 @@ function PriceRow({ item, lang }: { item: PriceItem; lang: Lang }) {
 }
 
 export function PackagesPage({ lang }: { lang: Lang }) {
-  const { pages, packages, monthlyPackage, priceGroups, pricingNotes } = getContent(lang);
+  const { pages, packages, monthlyPackage, priceGroups, pricingNotes, currency } = getContent(lang);
   const t = pages.packages;
 
   return (
@@ -122,17 +122,40 @@ export function PackagesPage({ lang }: { lang: Lang }) {
       </Section>
 
       <Section id="price-list" title={t.priceListTitle} lead={t.priceListLead}>
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
-          {priceGroups.map((g) => (
-            <div key={g.slug} id={g.slug}>
-              <h3 className="mb-2 text-xl font-bold text-ink">{g.title}</h3>
-              <ul>
-                {g.items.map((item) => (
-                  <PriceRow key={item.name} item={item} lang={lang} />
-                ))}
-              </ul>
-            </div>
-          ))}
+        {/* كل قسم يتسكر ويتفتح (details من غير JS)، باش الصفحة ما تطولش برشا على الموبايل.
+            وهو مسكّر يبان عدد الخدمات وأرخص سعر فيه، باش الزائر يعرف يفتح ولا لا */}
+        <div className="grid items-start gap-x-10 gap-y-4 lg:grid-cols-2">
+          {priceGroups.map((g) => {
+            const numbers = g.items.flatMap((item) => (item.key ? [prices[item.key]] : []));
+            return (
+              <details key={g.slug} id={g.slug} className="group rounded-lg border border-line bg-card">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+                  <span>
+                    <span className="block text-xl font-bold text-ink">{g.title}</span>
+                    <span className="mt-1 block text-sm text-sub">
+                      {t.servicesCount(g.items.length)}
+                      {numbers.length > 0 && (
+                        <>
+                          {" · "}
+                          {t.from} <bdi>{formatPrice(Math.min(...numbers))}</bdi> {currency}
+                        </>
+                      )}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className="size-5 shrink-0 text-ink transition-transform group-open:rotate-180"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </summary>
+                <ul className="px-5 pb-2 sm:px-6">
+                  {g.items.map((item) => (
+                    <PriceRow key={item.name} item={item} lang={lang} />
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
         </div>
       </Section>
 

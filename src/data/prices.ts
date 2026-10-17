@@ -68,6 +68,8 @@ export const prices = {
   // ===== المناسبات =====
   invitation: 350,
   rsvp: 150,
+  gallery: 100,
+  guestName: 150,
 } as const;
 
 export type PriceKey = keyof typeof prices;

@@ -133,6 +133,8 @@ export const priceGroups: typeof priceGroupsAr = [
         details: "An animated page with music, a countdown, time, place and map, and one link to share on WhatsApp",
       },
       { key: "rsvp", name: "Add-on: RSVP", details: "Guests reply, and you see the list" },
+      { key: "gallery", name: "Add-on: photo gallery", details: "Your photos inside the invitation" },
+      { key: "guestName", name: "Add-on: each guest's name on their invitation", details: "Every guest gets a link with their name" },
     ],
   },
 ];

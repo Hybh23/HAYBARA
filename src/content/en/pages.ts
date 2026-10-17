@@ -35,7 +35,8 @@ export const pages: typeof pagesAr = {
     monthlyTitle: "After launch",
     monthlyLead: "We keep everything running and growing, instead of your website and pages going quiet after delivery.",
     priceListTitle: "Every service and its price",
-    priceListLead: "You can take any service on its own. Not sure what you need? Start with the free audit and we'll tell you.",
+    servicesCount: (n: number) => `${n} services`,
+    priceListLead: "You can take any service on its own. Open the section you need. Not sure what you need? Start with the free audit and we'll tell you.",
     notesTitle: "Before you choose",
     whatsappMessage: (name: string) =>
       `Hello, I'd like to know more about the "${name}" package for my business.`,
