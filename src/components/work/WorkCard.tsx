@@ -1,5 +1,6 @@
 // بطاقة مشروع واحد في الأعمال. البيانات من src/content/ar/work.ts (أو en).
 
+import { ArrowUpLeft } from "lucide-react";
 import type { WorkItem } from "@/content/ar/work";
 import { getContent } from "@/content";
 import type { Lang } from "@/lib/i18n";
@@ -31,6 +32,17 @@ export function WorkCard({ item, lang }: { item: WorkItem; lang: Lang }) {
         </div>
         <h3 className="mt-2 text-lg font-bold text-ink">{item.name}</h3>
         <p className="mt-2 text-[15px] text-sub">{item.goal}</p>
+        {item.link && (
+          <a
+            href={item.link.href}
+            target="_blank"
+            rel="noopener"
+            className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4"
+          >
+            {item.link.label}
+            <ArrowUpLeft className="size-4 ltr:-scale-x-100" strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        )}
         {item.results.length > 0 && (
           <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-5">
             {item.results.map((r) => (
