@@ -153,6 +153,28 @@ p {
   }
 }
 
+/*
+ * خط الربط في «قبل وبعد»: يتمد لما القسم يدخل الشاشة وهو ينزل، كأنه يربط الفوضى بالترتيب.
+ * يمشي بس في المتصفحات اللي تعرف animation-timeline، والباقي يشوفوا الخط كامل من غير حركة.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .connect-line {
+      animation: connect-line linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+}
+@keyframes connect-line {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 @keyframes hero-link {
   from {
     transform: scaleX(0);

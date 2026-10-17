@@ -12,9 +12,38 @@ export const home: typeof homeAr = {
     auditButton: "Get your free digital audit",
   },
 
+  beforeAfter: {
+    title: "Orders, before and after",
+    lead: "This is what happens in most shops today, and this is what we sort out for you.",
+    exampleBadge: "Example",
+    before: {
+      label: "Today",
+      caption: "Four places, and one order got lost",
+      messages: [
+        { kind: "message", channel: "Messenger", text: "Hi, how much is the large pizza?", time: "3 hours ago" },
+        { kind: "call", channel: "Missed call", text: "Twice", time: "2 hours ago" },
+        { kind: "message", channel: "WhatsApp", text: "Same order as yesterday, but no onions", time: "1 hour ago" },
+        { kind: "message", channel: "Instagram", text: "Do you deliver to Gargaresh?", time: "Yesterday" },
+      ],
+    },
+    after: {
+      label: "With us",
+      caption: "One place, and every order is clear",
+      orderTitle: "New order",
+      orderNumber: "24",
+      rows: [
+        { label: "Name", value: "Ahmed" },
+        { label: "Order", value: "2 large pizzas, no onions" },
+        { label: "Delivery", value: "Gargaresh" },
+        { label: "Total", value: "54 LYD" },
+      ],
+      status: "Arrived on WhatsApp, confirmed",
+    },
+  },
+
   note: {
-    text: "We treat your business like it's part of us, a small HYBARA. We do what actually helps you and skip what doesn't matter for you right now. We pick what's right for you, not what's right for us and happens to be our most expensive package :)",
-    signature: "HYBARA",
+    label: "HYBARA",
+    text: "We treat your business like it's HYBARA. We do only what it needs, and leave the rest for later. And the most expensive isn't always the right one ;)",
   },
 
   order: {
