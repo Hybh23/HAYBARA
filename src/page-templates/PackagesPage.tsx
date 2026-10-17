@@ -1,10 +1,12 @@
 // قالب صفحة الباقات والأسعار (/packages و /en/packages).
+// فوق: الباقات الثلاث، وتحتهم الباقة الشهرية، وبعدها قائمة أسعار كل خدمة، وآخر شي ملاحظات الدفع.
 // النصوص من src/content/{ar,en}/packages.ts، والأرقام من src/data/prices.ts
 
 import { Check } from "lucide-react";
 import { whatsappLink } from "@/config/site";
 import { getContent } from "@/content";
-import { formatPrice, prices, type PriceKey } from "@/data/prices";
+import type { Package, PriceItem } from "@/content/ar/packages";
+import { formatPrice, prices, sumPrices, type PriceKey } from "@/data/prices";
 import { getAuditLink } from "@/lib/audit-link";
 import type { Lang } from "@/lib/i18n";
 import { PageHero } from "@/components/ui/PageHero";
@@ -12,49 +14,92 @@ import { Container, Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { FreeAuditInvite } from "@/components/shared/FreeAuditInvite";
 
-/** السعر: «يبدأ من» + الرقم + العملة */
-function Price({
-  priceKey,
-  fromLabel,
-  currency,
-  suffix,
-}: {
-  priceKey: PriceKey;
-  fromLabel: string;
-  currency: string;
-  suffix?: string;
-}) {
+/** اسم الخدمة من قائمة الأسعار بمفتاحها، باش الباقة تاخذ نفس الاسم */
+function serviceNames(lang: Lang) {
+  const names = new Map<PriceKey, string>();
+  for (const group of getContent(lang).priceGroups) {
+    for (const item of group.items) if (item.key) names.set(item.key, item.name);
+  }
+  return names;
+}
+
+/** بطاقة باقة: الاسم، لمن، السعر، قداش لو بروحهم، شن فيها، والزر */
+function PackageCard({ pkg, lang }: { pkg: Package; lang: Lang }) {
+  const { pages, currency } = getContent(lang);
+  const t = pages.packages;
+  const names = serviceNames(lang);
+  const separately = `${formatPrice(sumPrices(pkg.items))} ${currency}`;
+  const [before, after] = t.separately.split("{price}");
+  // الزر يفتح واتساب باسم الباقة لو الرقم موجود، وإلا رابط التدقيق
+  const href = whatsappLink(t.whatsappMessage(pkg.name)) ?? getAuditLink(lang);
+
   return (
-    <p className="mt-5">
-      <span className="block text-sm text-sub">{fromLabel}</span>
-      <span className="font-heading text-[34px] font-extrabold leading-tight text-ink">
-        <bdi>{formatPrice(prices[priceKey])}</bdi> <span className="text-lg font-bold">{currency}</span>
-      </span>
-      {suffix && <span className="ms-1 text-sm text-sub">{suffix}</span>}
-    </p>
+    <article className="flex flex-col rounded-lg border border-line bg-card p-6 sm:p-8">
+      <h3 className="text-[28px] font-bold leading-tight text-ink">{pkg.name}</h3>
+      <p className="mt-1 text-[15px] text-sub">{pkg.forWhom}</p>
+
+      <p className="mt-6">
+        <span className="block text-sm text-sub">{t.from}</span>
+        <span className="font-heading text-[34px] font-extrabold leading-tight text-ink">
+          <bdi>{formatPrice(prices[pkg.priceKey])}</bdi> <span className="text-lg font-bold">{currency}</span>
+        </span>
+        {pkg.suffix && <span className="ms-1 text-sm text-sub">{pkg.suffix}</span>}
+      </p>
+      {/* المجموع لو بروحهم مشطوب: هو اللي يوري إن الباقة أرخص بجد */}
+      <p className="mt-1 text-sm text-sub">
+        {before}
+        <s>
+          <bdi>{separately}</bdi>
+        </s>
+        {after}
+      </p>
+
+      <ul className="mt-6 space-y-3 border-t border-line pt-6 text-[15px] text-ink">
+        {pkg.items.map((key) => (
+          <li key={key} className="flex gap-3">
+            <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
+            {names.get(key)}
+          </li>
+        ))}
+      </ul>
+
+      {/* mt-auto يدز الزر لتحت باش الأزرار يكونوا على نفس الخط */}
+      <div className="mt-auto pt-8">
+        <Button href={href} external={href.startsWith("http")} variant="secondary" className="w-full">
+          {t.chooseButton}
+        </Button>
+      </div>
+    </article>
   );
 }
 
-/** قائمة اللي تشمله الباقة بعلامات ✓ */
-function Includes({ items }: { items: string[] }) {
+/** سطر في قائمة الأسعار: الاسم والوصف على جنب، والسعر على الجنب الثاني */
+function PriceRow({ item, lang }: { item: PriceItem; lang: Lang }) {
+  const { pages, currency } = getContent(lang);
   return (
-    <ul className="mt-6 space-y-3 border-t border-line pt-6 text-[15px] text-ink">
-      {items.map((x) => (
-        <li key={x} className="flex gap-3">
-          <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
-          {x}
-        </li>
-      ))}
-    </ul>
+    <li className="flex flex-col gap-1 border-t border-line py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+      <div>
+        <p className="font-medium text-ink">{item.name}</p>
+        {item.details && <p className="mt-0.5 text-sm text-sub">{item.details}</p>}
+      </div>
+      <p className="shrink-0 text-ink sm:text-end">
+        {item.key ? (
+          <>
+            <span className="text-sm text-sub">{pages.packages.from} </span>
+            <bdi className="font-heading text-lg font-bold">{formatPrice(prices[item.key])}</bdi> {currency}
+          </>
+        ) : (
+          <span className="font-heading font-bold">{item.label}</span>
+        )}
+        {item.note && <span className="ms-1 text-sm text-sub">{item.note}</span>}
+      </p>
+    </li>
   );
 }
 
 export function PackagesPage({ lang }: { lang: Lang }) {
-  const { pages, packages, subscriptions, pricingNotes, currency } = getContent(lang);
+  const { pages, packages, monthlyPackage, priceGroups, pricingNotes } = getContent(lang);
   const t = pages.packages;
-
-  // زر «نبي الباقة هذي»: واتساب باسم الباقة لو الرقم موجود، وإلا رابط التدقيق
-  const ctaFor = (name: string) => whatsappLink(t.whatsappMessage(name)) ?? getAuditLink(lang);
 
   return (
     <>
@@ -63,55 +108,30 @@ export function PackagesPage({ lang }: { lang: Lang }) {
       <section aria-label={t.eyebrow} className="pb-16 sm:pb-24">
         <Container>
           <div className="grid gap-4 lg:grid-cols-3">
-            {packages.map((p) => {
-              const href = ctaFor(p.name);
-              return (
-                <article
-                  key={p.slug}
-                  className={`flex flex-col rounded-lg border bg-card p-6 sm:p-8 ${
-                    p.featured ? "border-accent ring-1 ring-accent" : "border-line"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-2xl font-bold text-ink">{p.name}</h2>
-                    {p.featured && (
-                      <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-on-accent">
-                        {t.featuredBadge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2 text-[15px] text-sub">{p.forWhom}</p>
-                  <Price priceKey={p.priceKey} fromLabel={t.from} currency={currency} />
-                  <p className="mt-1 text-sm text-sub">
-                    {t.durationLabel}: {p.duration}
-                  </p>
-                  <Includes items={p.includes} />
-                  {/* mt-auto يدز الزر لتحت باش الأزرار الثلاثة يكونوا على نفس الخط */}
-                  <div className="mt-auto pt-8">
-                    <Button
-                      href={href}
-                      external={href.startsWith("http")}
-                      variant={p.featured ? "primary" : "secondary"}
-                      className="w-full"
-                    >
-                      {t.chooseButton}
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
+            {packages.map((p) => (
+              <PackageCard key={p.slug} pkg={p} lang={lang} />
+            ))}
           </div>
         </Container>
       </section>
 
-      <Section id="subscriptions" title={t.subscriptionsTitle} lead={t.subscriptionsLead}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {subscriptions.map((s) => (
-            <article key={s.slug} className="rounded-lg border border-line bg-card p-6 sm:p-8">
-              <h3 className="text-xl font-bold text-ink">{s.name}</h3>
-              <Price priceKey={s.priceKey} fromLabel={t.from} currency={currency} suffix={`${t.monthly}${s.suffix ? ` ${s.suffix}` : ""}`} />
-              <Includes items={s.includes} />
-            </article>
+      <Section id="monthly" title={t.monthlyTitle} lead={t.monthlyLead}>
+        <div className="max-w-xl">
+          <PackageCard pkg={monthlyPackage} lang={lang} />
+        </div>
+      </Section>
+
+      <Section id="price-list" title={t.priceListTitle} lead={t.priceListLead}>
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+          {priceGroups.map((g) => (
+            <div key={g.slug} id={g.slug}>
+              <h3 className="mb-2 text-xl font-bold text-ink">{g.title}</h3>
+              <ul>
+                {g.items.map((item) => (
+                  <PriceRow key={item.name} item={item} lang={lang} />
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </Section>

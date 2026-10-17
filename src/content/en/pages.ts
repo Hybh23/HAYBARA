@@ -24,18 +24,18 @@ export const pages: typeof pagesAr = {
     meta: {
       title: "Packages & pricing",
       description:
-        "HYBARA packages with published prices: Launch, Presence, and Sector, plus monthly plans to operate and grow.",
+        "HYBARA's published prices: Safra for restaurants, Mawid for clinics, Dukkan for stores, the Dima Maak monthly package, and a full price list for every service.",
     },
     eyebrow: "Packages & pricing",
     title: "Know what you get and what it costs, from the start",
-    lead: "These are launch prices for our first clients. Each package lists its timeline and exactly what's in it.",
+    lead: "A ready package for your sector at a lower price, or pick only the services you need from the list. These are launch prices for our first clients.",
     from: "Starting from",
-    durationLabel: "Timeline",
-    featuredBadge: "Recommended",
+    separately: "Separately: {price}",
     chooseButton: "I want this package",
-    subscriptionsTitle: "After launch: a monthly plan",
-    subscriptionsLead: "We keep everything running and growing, instead of your website and pages going quiet after delivery.",
-    monthly: "per month",
+    monthlyTitle: "After launch",
+    monthlyLead: "We keep everything running and growing, instead of your website and pages going quiet after delivery.",
+    priceListTitle: "Every service and its price",
+    priceListLead: "You can take any service on its own. Not sure what you need? Start with the free audit and we'll tell you.",
     notesTitle: "Before you choose",
     whatsappMessage: (name: string) =>
       `Hello, I'd like to know more about the "${name}" package for my business.`,
@@ -65,8 +65,8 @@ export const pages: typeof pagesAr = {
     problemsTitle: "What happens today",
     solutionTitle: "What we do for you",
     packageTitle: "The right package",
-    packageText: "The sector package includes everything in Presence, plus tools for your sector.",
-    packageButton: "Package details",
+    packageText: "It bundles what your sector needs, for less than taking each service separately.",
+    packageButton: "All packages and prices",
   },
 
   process: {

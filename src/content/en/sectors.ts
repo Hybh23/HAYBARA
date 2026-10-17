@@ -12,7 +12,7 @@ export const sectors: typeof sectorsAr = [
       "Prices change but the paper menu doesn't",
     ],
     solution: [
-      "Sector package with a QR menu and orders",
+      "A menu with orders that reach you on WhatsApp",
       "Real food and venue photography",
       "Organized WhatsApp Business with a catalog and ready replies",
     ],
