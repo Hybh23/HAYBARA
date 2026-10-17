@@ -66,9 +66,9 @@ CLAUDE.md               ← المواصفات الكاملة للموقع وط�
 ست أقسام، كل قسم يقول حاجة وحدة (القالب في `src/page-templates/HomePage.tsx`):
 
 1. `Hero`: عنوان كبير، جملة، زرين. على الشاشات الكبيرة العلامة كبيرة في الجنب، والخط اللي بين الدايرتين يتمد لما الصفحة تفتح (`hero-link` في `globals.css`).
-2. `OrdersBeforeAfter`: «الطلبات، قبل وبعد». رسايل مخلطة جنب طلب مرتب، وبينهم خط الشعار يتمد مع النزول (`connect-line` في `globals.css`). مبني بالكود ومكتوب عليه «مثال». النص في `home.beforeAfter`.
-3. `ServiceOrder`: الخدمات بالترتيب (أول حاجة، بعدها، لما تكبر). الترتيب نفسه في `home.order` داخل `content/{ar,en}/home.ts`.
-4. `SectorsAndPrices`: روابط القطاعات، وأرخص باقة بخط كبير (الرقم يجي من `src/data/prices.ts`).
+2. `ServiceOrder`: الخدمات بالترتيب (أول حاجة، بعدها، لما تكبر). الترتيب نفسه في `home.order` داخل `content/{ar,en}/home.ts`.
+3. `SectorsAndPrices`: روابط القطاعات، وأرخص باقة بخط كبير (الرقم يجي من `src/data/prices.ts`).
+4. `OrdersBeforeAfter`: «الطلبات، قبل وبعد». رسايل مخلطة جنب طلب مرتب، وبينهم خط الشعار يتمد مع النزول (`connect-line` في `globals.css`). مبني بالكود ومكتوب عليه «مثال». النص في `home.beforeAfter`.
 5. `OwnerNote`: جملتي، سطر واحد كبير بعد الأسعار وفوقه HYBARA صغيرة. النص في `home.note`.
 6. `FreeAuditInvite`: دعوة التدقيق المجاني.
 
