@@ -1,4 +1,5 @@
 // قالب صفحة القطاع (مشترك بين المطاعم والعيادات، وبين العربي والإنجليزي): المشاكل، الحل، الباقة المناسبة.
+// الباقة هي اللي sector متاعها نفس القطاع في src/content/{ar,en}/packages.ts (سفرة للمطاعم، موعد للعيادات).
 // البيانات من src/content/{ar,en}/sectors.ts، والأيقونة من src/data/icons.ts
 
 import { ArrowLeft } from "lucide-react";
@@ -19,7 +20,7 @@ export function SectorPage({ slug, lang }: { slug: Sector["slug"]; lang: Lang })
   const t = pages.sectors;
   const copy = t[slug];
   const sector = sectors.find((s) => s.slug === slug)!;
-  const pkg = packages.find((p) => p.slug === "sector");
+  const pkg = packages.find((p) => p.sector === slug);
 
   return (
     <>
@@ -60,13 +61,13 @@ export function SectorPage({ slug, lang }: { slug: Sector["slug"]; lang: Lang })
               <div>
                 <p className="text-sm text-sub">{t.packageTitle}</p>
                 <h2 id="pkg-title" className="mt-1 text-2xl font-bold text-ink">
-                  {pkg.name}
+                  {pkg.name} <span className="text-base font-normal text-sub">· {pkg.forWhom}</span>
                 </h2>
                 <p className="mt-2 max-w-xl text-[15px] text-sub">{t.packageText}</p>
                 <p className="mt-3 text-ink">
                   {pages.packages.from}{" "}
                   <bdi className="font-heading text-xl font-bold">{formatPrice(prices[pkg.priceKey])}</bdi>{" "}
-                  {currency} · {pkg.duration}
+                  {currency}
                 </p>
               </div>
               <Button href={localizePath("/packages/", lang)} variant="secondary" className="shrink-0">

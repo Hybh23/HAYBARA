@@ -15,7 +15,7 @@ export const services: typeof servicesAr = [
       "Auto-replies and bots for Messenger and WhatsApp",
       "Organizing how orders come in",
       "Booking and contact forms",
-      "Local online payments: Moamalat, Mobicash, Edfali via DPay",
+      "Online payments on your website: Sadad, Edfali, and local cards",
       "Connecting store platforms like Matajer and Liysta",
       "Simple training for you and your staff",
     ],

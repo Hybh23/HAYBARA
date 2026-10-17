@@ -23,8 +23,9 @@ function BigLink({ href, children }: { href: string; children: React.ReactNode }
 }
 
 export function SectorsAndPrices({ lang }: { lang: Lang }) {
-  const { home, site, currency } = getContent(lang);
-  const cheapest = Math.min(prices.launch, prices.presence, prices.sector);
+  const { home, site, packages, currency } = getContent(lang);
+  // أرخص باقة، تتحسب لوحدها من الأسعار
+  const cheapest = Math.min(...packages.map((p) => prices[p.priceKey]));
   const priceText = `${formatPrice(cheapest)} ${currency}`;
   const [before, after] = home.prices.text.split("{price}");
 

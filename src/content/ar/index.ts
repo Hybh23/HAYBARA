@@ -5,7 +5,7 @@ export { pages } from "./pages";
 export { shared } from "./shared";
 export { site } from "./site";
 export { services } from "./services";
-export { packages, subscriptions, pricingNotes, currency } from "./packages";
+export { packages, monthlyPackage, priceGroups, pricingNotes, currency } from "./packages";
 export { sectors } from "./sectors";
 export { processSteps, workRules } from "./process";
 export { work } from "./work";
