@@ -40,10 +40,19 @@ npx serve .
 
 ## النشر (لما نكونوا جاهزين)
 
-صفحات ثابتة من غير بناء، فتنحط على Cloudflare كما هي، على عنوان فرعي (مثلاً `babline.hybara.net.ly`) ولا دومين بروحه. وأحسن نحولوه لريبو بروحه قبل النشر.
+شوف «النشر على babline.hybara.net.ly» تحت.
 
 ## لسا ما درناهوش
 
 - نموذج «زيد موقعك» و«الرابط غلط؟» (يستنوا رابط نموذج ولا رقم واتساب).
 - فحص أوتوماتيكي كل أسبوع للروابط الميتة.
 - صفحة لكل خدمة (باش جوجل يلقاها).
+
+## النشر على babline.hybara.net.ly
+
+الإعداد جاهز في `wrangler.jsonc` (والملفات اللي ما تنزلش للزوار في `.assetsignore`). في Cloudflare مرة وحدة:
+1. Workers & Pages ← Create ← Import a repository ← نختاروا ريبو HAYBARA.
+2. Project name: `babline`. Root directory: `babline`. Build command: نخلوه فاضي. Deploy command: `npx wrangler deploy`. Production branch: `main`.
+3. Deploy. الدومين `babline.hybara.net.ly` يتربط لوحده من `routes` في `wrangler.jsonc`.
+
+بعدها أي تعديل يندمج في `main` ينزل لوحده.
