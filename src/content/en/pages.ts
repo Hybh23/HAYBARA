@@ -122,7 +122,7 @@ export const pages: typeof pagesAr = {
     },
     eyebrow: "Work",
     title: "Real work, real numbers",
-    lead: "Each real project here shows the problem, what we did, and the result in numbers. Demos are marked \"Demo project\", and you can try them yourself.",
+    lead: "Each project here shows the problem, what we did, and the result in numbers.",
   },
 
   contact: {

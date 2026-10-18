@@ -1,4 +1,4 @@
-// قائمة المشاريع المنشورة. توا فيها مشاريع تجريبية بس (demo: true)، لين يجي شغل حقيقي.
+// قائمة المشاريع المنشورة. فاضية لين يكون فيه شغل حقيقي.
 
 /**
  * الأعمال. قاعدة صارمة: ما نخترعوش عملاء ولا أرقام ولا شهادات.
@@ -16,21 +16,6 @@ export type WorkItem = {
   results: { value: string; label: string }[];
   testimonial?: { quote: string; author: string; role?: string };
   demo?: boolean;
-  /** رابط نتفرجوا فيه على المشروع نفسه (يتفتح في صفحة جديدة) */
-  link?: { href: string; label: string };
 };
 
-export const work: WorkItem[] = [
-  {
-    // الدعوة نفسها في public/demo/wedding/ (صفحة HTML بروحها)
-    slug: "wedding-demo",
-    name: "دعوة عرس: يوسف وسارة",
-    sector: "مناسبات",
-    goal: "دعوة تتفتح بضغطة على القلب، بموسيقى، وعد تنازلي، وأيام الفرح، والمكان، وتأكيد الحضور.",
-    services: ["دعوة رقمية للمناسبات", "تأكيد الحضور", "اسم كل ضيف في دعوته"],
-    images: [{ src: "/work/wedding-demo.webp", alt: "غلاف دعوة يوسف وسارة: باب قديم وقلب في النص" }],
-    results: [],
-    demo: true,
-    link: { href: "/demo/wedding/?guest=ضيفنا", label: "افتح الدعوة" },
-  },
-];
+export const work: WorkItem[] = [];

@@ -46,8 +46,6 @@ src/
 │   └── seo/            ← بيانات لجوجل ما تظهرش للزائر
 └── lib/                ← دوال مساعدة: i18n.ts (اللغات والروابط)، page-seo.ts، audit-link.ts ...
 
-public/demo/wedding/     ← دعوة العرس التجريبية: صفحة HTML بروحها + music.mp3 (الرابط /demo/wedding/). الموسيقى تتولد من docs/demo/make-wedding-music.py
-public/work/             ← صور غلاف الأعمال
 public/characters/      ← صور هيبارا PNG شفافة (تطلع من docs/character/cut-sheet.py)
 docs/                   ← الشرح: هذا الملف، دليل تعديل النصوص، دليل الهوية، وورقة الشخصية (character/: الورقة الأصلية، وسكربت cut-sheet.py اللي يبدل المساكة ويقص الصور)
 wrangler.jsonc          ← إعداد Cloudflare: يقوله ينشر مجلد out/
