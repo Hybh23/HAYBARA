@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  بابلاين: دليل المواقع والتطبيقات الليبية. مشروع من HYBARA.
+  الصفحة وحدة: البحث فوق، الأقسام، الفلتر (مواقع / تطبيقات)، والكروت.
+  كل البيانات في data/services.csv (نعبّوها من الجدول). الكود في app.js، والشكل في style.css.
+  نجربوه: من فولدر babline نشغلوا  npx serve .  ونفتحوا الرابط. ولو نبوا نشوفوا حتى اللي لسا ما تحققناش منه: ?draft
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بابلاين · كل المواقع والتطبيقات الليبية في مكان واحد</title>
+<meta name="description" content="دليل المواقع والتطبيقات الليبية: خدمات حكومية، مصارف ودفع، اتصالات، تعليم، صحة، أخبار، وغيرها. كل رابط متحقق منه.">
+<meta name="theme-color" content="#0E4D4A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="بابلاين، الصفحة الرئيسية">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 29V14a9 9 0 0 1 18 0v15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="1.8" fill="currentColor"/></svg>
+        بابلاين
+      </a>
+      <a class="add-link" href="#add">زيد موقعك</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>كل باب رقمي في ليبيا، في مكان واحد</h1>
+        <p class="lead">مواقع وتطبيقات ليبية: حكومية، ومصارف، واتصالات، وتعليم، وغيرها. كل رابط هني تحققنا منه بإيدنا.</p>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+          <span class="sr">ابحث</span>
+          <input id="q" type="search" placeholder="جواز، كهرباء، ليبيانا، جامعة..." autocomplete="off">
+        </label>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <p class="draft-note" id="draft-note" hidden>نسخة مراجعة: فيها روابط لسا ما تحققناش منها، ومعلّمة بالأصفر. الزوار ما يشوفوهاش.</p>
+
+      <nav class="chips" id="cats" aria-label="الأقسام"></nav>
+
+      <div class="bar">
+        <div class="types" role="radiogroup" aria-label="النوع" id="types">
+          <button type="button" data-type="all" aria-pressed="true">الكل</button>
+          <button type="button" data-type="website" aria-pressed="false">مواقع</button>
+          <button type="button" data-type="app" aria-pressed="false">تطبيقات</button>
+        </div>
+        <p class="count" id="count" aria-live="polite"></p>
+      </div>
+
+      <div class="grid" id="list"></div>
+      <p class="empty" id="empty" hidden>ما لقيناش حاجة. جرب كلمة ثانية، ولا <a href="#add">قولنا</a> نزيدوها.</p>
+    </div>
+
+    <section class="add" id="add">
+      <div class="wrap">
+        <h2>عندك موقع ولا تطبيق ليبي؟</h2>
+        <p>ابعتلنا الاسم والرابط وشن يدير، ونراجعوه قبل ما ننزلوه. ولو لقيت رابط غلط هني، قولنا ونصلحوه.</p>
+        <!-- نحطوا هني رابط النموذج ولا الواتساب لما يجهز -->
+        <p class="todo">قريب: نموذج الإضافة.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>بابلاين · صنعناه في <a href="https://hybara.net.ly">HYBARA</a></p>
+      <p class="small">بابلاين دليل، مش تابع لحتى جهة. الروابط الرسمية نتأكدوا منها من مصدر الجهة نفسها.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

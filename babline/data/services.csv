@@ -1,0 +1,27 @@
+id,name,category,type,description,website,android,ios,official,verified_on,source,notes
+cra,مصلحة الأحوال المدنية,gov,website,معلومات وخدمات الأحوال المدنية والرقم الوطني.,https://cra.gov.ly,,,نعم,,,نتأكدوا من الرابط ومن الخدمات اللي فيه
+cbl,مصرف ليبيا المركزي,money,website,أسعار الصرف الرسمية وتعليمات المصارف.,https://cbl.gov.ly,,,نعم,,,
+hnec,المفوضية الوطنية العليا للانتخابات,gov,website,التسجيل في سجل الناخبين والتحقق منه.,https://hnec.ly,,,نعم,,,
+libyapost,البريد الليبي,gov,website,تتبع الطرود وخدمات البريد.,https://libyapost.ly,,,نعم,,,نتأكدوا من الرابط
+ncdc,المركز الوطني لمكافحة الأمراض,health,website,نشرات صحية ومعلومات التطعيمات.,https://ncdc.org.ly,,,نعم,,,
+noc,المؤسسة الوطنية للنفط,energy,website,أخبار وإعلانات قطاع النفط.,https://noc.ly,,,نعم,,,
+gecol,الشركة العامة للكهرباء,energy,website,أخبار الكهرباء وإعلانات الشركة.,https://gecol.ly,,,نعم,,,نتأكدوا من الرابط
+lsm,سوق الأوراق المالية الليبي,money,website,الشركات المدرجة وأخبار السوق.,https://lsm.ly,,,نعم,,,
+libyana,ليبيانا,telecom,both,باقات ورصيد وخدمات المشتركين.,https://libyana.ly,,,نعم,,,نزيدوا روابط التطبيق من المتاجر
+almadar,المدار الجديد,telecom,both,باقات ورصيد وخدمات المشتركين.,https://almadar.ly,,,نعم,,,نزيدوا روابط التطبيق من المتاجر
+ltt,ليبيا للاتصالات والتقنية (LTT),telecom,website,إنترنت منزلي وخدمات المشتركين.,https://ltt.ly,,,نعم,,,
+moamalat,معاملات,money,website,بطاقات الدفع ونقاط البيع.,https://moamalat.net,,,لا,,,نتأكدوا من الرابط
+plutu,Plutu,money,website,بوابة دفع إلكتروني للمتاجر والمواقع.,https://plutu.ly,,,لا,,,
+sadad,سداد,money,app,محفظة دفع بالموبايل.,,,,لا,,,نجيبوا الرابط الرسمي وروابط التطبيق
+edfali,إدفعلي,money,app,محفظة دفع بالموبايل.,,,,لا,,,نجيبوا الرابط الرسمي وروابط التطبيق
+bcd,مصرف التجارة والتنمية,money,both,الخدمات المصرفية والفروع.,https://bcd.ly,,,لا,,,نتأكدوا من الرابط
+sahara,مصرف الصحارى,money,both,الخدمات المصرفية والفروع.,https://saharabank.com.ly,,,لا,,,نتأكدوا من الرابط
+uot,جامعة طرابلس,education,website,الكليات والإعلانات والتسجيل.,https://uot.edu.ly,,,نعم,,,
+uob,جامعة بنغازي,education,website,الكليات والإعلانات والتسجيل.,https://uob.edu.ly,,,نعم,,,
+alwasat,بوابة الوسط,news,website,أخبار ليبيا يوم بيوم.,https://alwasat.ly,,,لا,,,
+lana,وكالة الأنباء الليبية (وال),news,website,الأخبار الرسمية.,https://lana.gov.ly,,,نعم,,,
+libyaobserver,The Libya Observer,news,website,أخبار ليبيا بالإنجليزي.,https://libyaobserver.ly,,,لا,,,
+afriqiyah,الخطوط الجوية الأفريقية,travel,website,حجز تذاكر الطيران ومواعيد الرحلات.,https://flyafriqiyah.com,,,لا,,,نتأكدوا من الرابط
+libyanairlines,الخطوط الجوية الليبية,travel,website,حجز تذاكر الطيران ومواعيد الرحلات.,,,,لا,,,نجيبوا الرابط الرسمي
+matajer,متاجر,shopping,website,منصة تفتح بيها متجر إلكتروني.,,,,لا,,,نجيبوا الرابط الرسمي
+liysta,Liysta,shopping,website,منصة متاجر إلكترونية.,,,,لا,,,نجيبوا الرابط الرسمي

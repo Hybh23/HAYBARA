@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // سكيلز التصميم ملفات خارجية، ما نفحصوهاش
     ".claude/**",
+    // بابلاين مشروع بروحه (HTML وJS عادي)، مش جزء من موقع HYBARA
+    "babline/**",
   ]),
 ]);
 
