@@ -1,9 +1,11 @@
 // اللي يظهر بدل الأعمال لين يكون فيه مشروع حقيقي.
+// المربعات فيها أيقونات المشاريع اللي درناها (من src/data/work-icons.ts)، وبعدها علامة HYBARA، والأخير فاضي: مكان المشروع الجاي.
 
 import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
 import { getContent } from "@/content";
+import { workIcons } from "@/data/work-icons";
 import type { Lang } from "@/lib/i18n";
 
 /** الحالة الافتراضية لين يتوفر شغل حقيقي منشور */
@@ -24,16 +26,25 @@ export function WorkComingSoon({ lang }: { lang: Lang }) {
           {t.button}
         </Button>
       </div>
-      <div aria-hidden="true" className="hidden grid-cols-3 gap-3 md:grid">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
+      <ul aria-label={t.iconsLabel} className="hidden grid-cols-3 gap-3 md:grid">
+        {workIcons.map((w) => (
+          <li
+            key={w.src}
+            title={w.name}
             className="flex size-20 items-center justify-center rounded-md border border-line bg-card"
           >
-            {i === 4 && <LogoMark className="size-8 text-accent" />}
-          </div>
+            {/* الصور صغيرة ومحلية، فما نحتاجوش next/image */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={w.src} alt={w.name} width={56} height={56} loading="lazy" className="size-14 rounded-sm" />
+          </li>
         ))}
-      </div>
+        <li title="HYBARA" className="flex size-20 items-center justify-center rounded-md border border-line bg-card">
+          <LogoMark className="size-8 text-accent" />
+          <span className="sr-only">HYBARA</span>
+        </li>
+        {/* المربع الفاضي مقصود: مكان المشروع الجاي */}
+        <li aria-hidden="true" className="size-20 rounded-md border border-dashed border-line" />
+      </ul>
     </div>
   );
 }
