@@ -7,6 +7,7 @@ export const shared: typeof sharedAr = {
     text: "We won't show you borrowed photos and call them our work. Our first projects are being built right now, and they'll show up here with real numbers as soon as they launch.",
     invite: "Want your business to be one of the first? Early clients get our full attention and launch pricing.",
     button: "Get your free digital audit",
+    iconsLabel: "Projects we built",
   },
 
   /** الدعوة الختامية اللي في آخر كل صفحة */
