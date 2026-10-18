@@ -1,0 +1,12 @@
+{
+  // بابلاين على Cloudflare Workers: ملفات ثابتة من هذا الفولدر، بلا أي كود سيرفر.
+  // في Cloudflare نديروا مشروع ثاني (غير haybara) ونحطوا Root directory = babline
+  "name": "babline",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "."
+  },
+  // الدومين: wrangler يربطه لوحده لأن hybara.net.ly على نفس حساب Cloudflare
+  "routes": [{ "pattern": "babline.hybara.net.ly", "custom_domain": true }],
+  "previews": {}
+}

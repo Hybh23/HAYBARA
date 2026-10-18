@@ -1,0 +1,62 @@
+id,name,category,type,description,website,android,ios,official,verified_on,source,notes
+cra,مصلحة الأحوال المدنية,gov,website,معلومات وخدمات الأحوال المدنية والرقم الوطني.,https://cra.gov.ly,,,نعم,2026-10-18,تحقق يدوي,نتأكدوا من الرابط ومن الخدمات اللي فيه
+cbl,مصرف ليبيا المركزي,money,website,أسعار الصرف الرسمية وتعليمات المصارف.,https://cbl.gov.ly,,,نعم,2026-10-18,تحقق يدوي,
+hnec,المفوضية الوطنية العليا للانتخابات,gov,website,التسجيل في سجل الناخبين والتحقق منه.,https://hnec.ly,,,نعم,2026-10-18,تحقق يدوي,
+libyapost,البريد الليبي,gov,website,تتبع الطرود وخدمات البريد.,https://libyapost.ly,,,نعم,2026-10-18,تحقق يدوي,نتأكدوا من الرابط
+ncdc,المركز الوطني لمكافحة الأمراض,health,website,نشرات صحية ومعلومات التطعيمات.,https://ncdc.org.ly,,,نعم,2026-10-18,تحقق يدوي,
+noc,المؤسسة الوطنية للنفط,energy,website,أخبار وإعلانات قطاع النفط.,https://noc.ly,,,نعم,2026-10-18,تحقق يدوي,
+gecol,الشركة العامة للكهرباء,energy,website,أخبار الكهرباء وإعلانات الشركة.,https://gecol.ly,,,نعم,2026-10-18,تحقق يدوي,نتأكدوا من الرابط
+lsm,سوق الأوراق المالية الليبي,money,website,الشركات المدرجة وأخبار السوق.,https://lsm.ly,,,نعم,2026-10-18,تحقق يدوي,
+libyana,ليبيانا,telecom,both,باقات ورصيد وخدمات المشتركين.,https://libyana.ly,,,نعم,2026-10-18,تحقق يدوي,نزيدوا روابط التطبيق من المتاجر
+almadar,المدار الجديد,telecom,both,باقات ورصيد وخدمات المشتركين.,https://almadar.ly,,,نعم,2026-10-18,تحقق يدوي,نزيدوا روابط التطبيق من المتاجر
+ltt,ليبيا للاتصالات والتقنية (LTT),telecom,website,إنترنت منزلي وخدمات المشتركين.,https://ltt.ly,,,نعم,2026-10-18,تحقق يدوي,
+moamalat,معاملات,money,website,بطاقات الدفع ونقاط البيع.,https://moamalat.net,,,لا,2026-10-18,تحقق يدوي,نتأكدوا من الرابط
+plutu,Plutu,money,website,بوابة دفع إلكتروني للمتاجر والمواقع.,https://plutu.ly,,,لا,2026-10-18,تحقق يدوي,
+sadad,سداد,money,app,محفظة دفع بالموبايل.,,,,لا,,,نجيبوا الرابط الرسمي وروابط التطبيق
+edfali,إدفعلي,money,app,محفظة دفع بالموبايل.,,,,لا,,,نجيبوا الرابط الرسمي وروابط التطبيق
+bcd,مصرف التجارة والتنمية,money,both,الخدمات المصرفية والفروع.,https://bcd.ly,,,لا,2026-10-18,تحقق يدوي,نتأكدوا من الرابط
+sahara,مصرف الصحارى,money,both,الخدمات المصرفية والفروع.,https://saharabank.com.ly,,,لا,2026-10-18,تحقق يدوي,نتأكدوا من الرابط
+uot,جامعة طرابلس,education,website,الكليات والإعلانات والتسجيل.,https://uot.edu.ly,,,نعم,2026-10-18,تحقق يدوي,
+uob,جامعة بنغازي,education,website,الكليات والإعلانات والتسجيل.,https://uob.edu.ly,,,نعم,2026-10-18,تحقق يدوي,
+alwasat,بوابة الوسط,news,website,أخبار ليبيا يوم بيوم.,https://alwasat.ly,,,لا,2026-10-18,تحقق يدوي,
+lana,وكالة الأنباء الليبية (وال),news,website,الأخبار الرسمية.,https://lana.gov.ly,,,نعم,2026-10-18,تحقق يدوي,
+libyaobserver,The Libya Observer,news,website,أخبار ليبيا بالإنجليزي.,https://libyaobserver.ly,,,لا,2026-10-18,تحقق يدوي,
+afriqiyah,الخطوط الجوية الأفريقية,travel,both,مواعيد الرحلات وتتبعها، والإبلاغ على الأمتعة.,https://afriqiyah.aero,,https://apps.apple.com/us/app/id1572259185,نعم,2026-10-18,https://www.afraa.org/clients/afriqiyah-airways/,البحث: الموقع ثقة عالية؛ التطبيق (مطوره Libyan Spider IT) لتتبع الرحلات، ما فيهش حجز مؤكد
+libyanairlines,الخطوط الجوية الليبية,travel,website,مواعيد الرحلات والتواصل مع الشركة.,https://ln.aero,,,نعم,2026-10-18,https://www.afraa.org/clients/libyan-airlines/,البحث: ثقة متوسطة (فيه حتى libyanairlines.aero). نتأكدوا هل يبيع تذاكر أونلاين
+matajer,متاجر,shopping,website,منصة تفتح بيها متجر إلكتروني.,,,,لا,,,نجيبوا الرابط الرسمي
+liysta,Liysta,shopping,website,منصة متاجر إلكترونية.,,,,لا,,,نجيبوا الرابط الرسمي
+lptic,الشركة القابضة للبريد والاتصالات وتقنية المعلومات,telecom,website,تعريف بالقابضة وشركاتها (ليبيانا، المدار، LTT، البريد) وأخبارها.,https://lptic.ly,,,نعم,2026-10-18,https://lptic.ly/about-us/overview/,البحث: ثقة عالية
+giga,قيقا (Giga),telecom,both,إنترنت منزلي (فايبر ولاسلكي وفضائي)، والشحن والدفع، وeSIM.,https://giga.ly,https://play.google.com/store/apps/details?id=com.giga.giganet,https://apps.apple.com/us/app/giga-net/id1510112243,لا,2026-10-18,https://giga.ly/,البحث: ثقة عالية. بوابة المشتركين my.giga.ly
+moh,وزارة الصحة,health,website,دليل المستشفيات والمراكز الطبية وأرقامها.,https://moh.gov.ly,,,نعم,2026-10-18,https://moh.gov.ly/pages/hospitals/tripoli-university-hospital,البحث: ثقة متوسطة (فيه حتى health.gov.ly). نتأكدوا أي واحد الحالي
+tuh,المستشفى الجامعي طرابلس (مركز طرابلس الطبي),health,website,الأقسام والتواصل والإعلانات.,https://www.tuh.med.ly,,,نعم,2026-10-18,https://lana.gov.ly/post.php?lang=ar&id=134847,البحث: ثقة عالية. تبدل اسمه في 2018
+mmc,مركز مصراتة الطبي,health,website,الأقسام والأخبار ورقم الطوارئ.,https://mmc.med.ly,,,نعم,2026-10-18,https://mmc.med.ly/,البحث: ثقة عالية
+mhcc,مركز مصراتة التخصصي للقلب,health,website,خدمات القلب والأوعية.,https://mhcc.med.ly,,,نعم,2026-10-18,https://mhcc.med.ly/,البحث: ثقة متوسطة. نتأكدوا هل هو عام
+teh,مستشفى العيون طرابلس,health,website,معلومات المستشفى وخدماته.,https://portal.teh.med.ly,,,نعم,2026-10-18,https://portal.teh.med.ly/,البحث: ثقة متوسطة
+ath,مستشفى أبوسليم للحوادث,health,website,الأقسام والأخبار. طوارئ 24 ساعة.,https://ath.com.ly,,,نعم,2026-10-18,https://ath.com.ly/,البحث: ثقة متوسطة. رقم الهاتف في موقعهم ناقص
+aljalaa,مستشفى الجلاء للجراحة والحوادث (بنغازي),health,website,معلومات المستشفى وأقسامه.,https://aljalaahospital.med.ly,,,نعم,2026-10-18,https://aljalaahospital.med.ly/english/default.aspx,البحث: ثقة متوسطة
+ihospital,المستشفى الدولي (طرابلس),health,website,حجز موعد والأقسام والتواصل.,https://ihospital.ly,,,لا,2026-10-18,https://ihospital.ly/,البحث: ثقة عالية. خاص
+alkhalil,مستشفى الخليل (طرابلس),health,website,حجز موعد ومعلومات الخدمات.,https://alkhalil.ly,,,لا,2026-10-18,https://alkhalil.ly/en/,البحث: ثقة عالية. خاص
+nmh,مستشفى المروة الجديد (بنغازي),health,website,حجز موعد واستشارات أونلاين.,https://nmh.ly,,,لا,2026-10-18,https://nmh.ly/,البحث: ثقة متوسطة. خاص
+fcc,مركز الفوز للقلب,health,website,معلومات المركز وخدماته.,https://www.fcc.ly,,,لا,2026-10-18,https://www.fcc.ly/,البحث: ثقة متوسطة. نتأكدوا من المدينة
+labas,لباس (Labas),health,website,منصة حجز مواعيد في أكثر من مستشفى.,https://labas.ly,,,لا,2026-10-18,تحقق يدوي,البحث: طلعت كمنصة حجز. نتأكدوا من الاسم والخدمة
+academy,الأكاديمية الليبية للدراسات العليا (جنزور),education,website,برامج الماجستير والدكتوراه، والقبول، والمكتبة الإلكترونية.,https://academy.edu.ly,,,نعم,2026-10-18,https://academy.edu.ly/en,البحث: ثقة عالية
+ou,جامعة ليبيا المفتوحة,education,website,الدراسة المفتوحة والتعليم عن بعد والفروع.,https://ou.edu.ly,,,نعم,2026-10-18,https://ou.edu.ly/,البحث: ثقة متوسطة
+moe,وزارة التربية والتعليم,education,website,نتائج الامتحانات والإعلانات الرسمية.,https://moe.gov.ly,,,نعم,2026-10-18,تحقق يدوي,البحث: ثقة متوسطة (من موقع أخبار)
+alrefak,جامعة الرفاق,education,website,الكليات والبرامج والتسجيل.,https://www.alrefak.edu.ly,,,لا,2026-10-18,https://www.alrefak.edu.ly/HomeEN.aspx,البحث: ثقة عالية. خاصة
+africaun,جامعة أفريقيا للعلوم الإنسانية والتطبيقية,education,website,البرامج والتسجيل.,https://africaun.edu.ly,,,لا,2026-10-18,https://www.unirank.org/ly/uni/african-university-of-humanities-and-applied-sciences/,البحث: ثقة ضعيفة. نتأكدوا من الرابط
+utripoli,جامعة طرابلس الأهلية,education,website,الكليات والتسجيل.,https://utripoli.edu.ly,,,لا,2026-10-18,تحقق يدوي,البحث: ثقة ضعيفة. نتأكدوا هل هي «الأهلية» المقصودة
+alhadira,جامعة الحاضرة,education,website,جامعة خاصة في طرابلس.,,,,لا,,,البحث: ما لقيناش موقعها
+limu,الجامعة الليبية الدولية للعلوم الطبية (LIMU),education,website,الكليات الطبية والقبول (بنغازي).,https://limu.edu.ly,,,لا,2026-10-18,https://limu.edu.ly/,البحث: ثقة عالية
+wakib,واكب,education,app,دورات لطلاب الإعدادي والثانوي والجامعة.,,,https://apps.apple.com/app/id6752538380,لا,2026-10-18,https://apps.apple.com/app/id6752538380,البحث: ثقة متوسطة. ما لقيناش Google Play
+eshrahly,اشرحلي,education,app,دروس عن بعد مع معلمين، باشتراك.,,,https://apps.apple.com/app/id6480127454,لا,2026-10-18,تحقق يدوي,البحث: ثقة متوسطة
+akademia,أكاديميا,education,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الاسم بالإنجليزي ولا الرابط
+berniq,طيران برنيق,travel,both,حجز تذاكر داخلي ودولي، تتبع الرحلات، ودفع إلكتروني.,https://berniq.aero,,https://apps.apple.com/us/app/id1615046528,لا,2026-10-18,https://www.aaco.org/aaco-community/member-airlines/berniq-airways,البحث: ثقة عالية
+libyanwings,أجنحة ليبيا,travel,website,حجز تذاكر الطيران.,https://libyanwings.ly,,,لا,2026-10-18,تحقق يدوي,البحث: ثقة متوسطة (فيه حتى libyanwings.aero)
+ghadames,طيران غدامس,travel,website,رحلات الشركة.,https://ghadamesairlines.com,,,لا,2026-10-18,https://en.wikipedia.org/wiki/Ghadames_Air_Transport,البحث: ثقة ضعيفة. اسمها توا Fly Ghadames
+mataa,متاع,shopping,app,تسوق أونلاين (أزياء، بيت، عطور، إلكترونيات) وتوصيل للباب.,,,https://apps.apple.com/app/id1609879162,لا,2026-10-18,https://apps.apple.com/app/id1609879162,البحث: ثقة عالية. ما لقيناش Google Play
+presto,بريستو,food,app,طلب أكل من المطاعم وتوصيل بقالة.,,,https://apps.apple.com/app/id1623177584,لا,2026-10-18,https://restofworld.org/2024/presto-libya-delivery-app/,البحث: الشركة مؤكدة، رابط التطبيق ثقة متوسطة
+imarket,اي ماركت,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+beautyqueen,بيوتي كوين,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+tawseela,توصيلة,food,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+dukkan,دكان,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+salti,سلتي,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر

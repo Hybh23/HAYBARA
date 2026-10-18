@@ -1,0 +1,6 @@
+# ملفات تخصنا احنا، ما تنزلش للزوار
+wrangler.jsonc
+.assetsignore
+README.md
+tools/
+data/babline-sheet.xlsx
