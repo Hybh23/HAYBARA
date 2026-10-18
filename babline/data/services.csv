@@ -21,7 +21,42 @@ uob,جامعة بنغازي,education,website,الكليات والإعلانا�
 alwasat,بوابة الوسط,news,website,أخبار ليبيا يوم بيوم.,https://alwasat.ly,,,لا,,,
 lana,وكالة الأنباء الليبية (وال),news,website,الأخبار الرسمية.,https://lana.gov.ly,,,نعم,,,
 libyaobserver,The Libya Observer,news,website,أخبار ليبيا بالإنجليزي.,https://libyaobserver.ly,,,لا,,,
-afriqiyah,الخطوط الجوية الأفريقية,travel,website,حجز تذاكر الطيران ومواعيد الرحلات.,https://flyafriqiyah.com,,,لا,,,نتأكدوا من الرابط
-libyanairlines,الخطوط الجوية الليبية,travel,website,حجز تذاكر الطيران ومواعيد الرحلات.,,,,لا,,,نجيبوا الرابط الرسمي
+afriqiyah,الخطوط الجوية الأفريقية,travel,both,مواعيد الرحلات وتتبعها، والإبلاغ على الأمتعة.,https://afriqiyah.aero,,https://apps.apple.com/us/app/id1572259185,نعم,,https://www.afraa.org/clients/afriqiyah-airways/,البحث: الموقع ثقة عالية؛ التطبيق (مطوره Libyan Spider IT) لتتبع الرحلات، ما فيهش حجز مؤكد
+libyanairlines,الخطوط الجوية الليبية,travel,website,مواعيد الرحلات والتواصل مع الشركة.,https://ln.aero,,,نعم,,https://www.afraa.org/clients/libyan-airlines/,البحث: ثقة متوسطة (فيه حتى libyanairlines.aero). نتأكدوا هل يبيع تذاكر أونلاين
 matajer,متاجر,shopping,website,منصة تفتح بيها متجر إلكتروني.,,,,لا,,,نجيبوا الرابط الرسمي
 liysta,Liysta,shopping,website,منصة متاجر إلكترونية.,,,,لا,,,نجيبوا الرابط الرسمي
+lptic,الشركة القابضة للبريد والاتصالات وتقنية المعلومات,telecom,website,تعريف بالقابضة وشركاتها (ليبيانا، المدار، LTT، البريد) وأخبارها.,https://lptic.ly,,,نعم,,https://lptic.ly/about-us/overview/,البحث: ثقة عالية
+giga,قيقا (Giga),telecom,both,إنترنت منزلي (فايبر ولاسلكي وفضائي)، والشحن والدفع، وeSIM.,https://giga.ly,https://play.google.com/store/apps/details?id=com.giga.giganet,https://apps.apple.com/us/app/giga-net/id1510112243,لا,,https://giga.ly/,البحث: ثقة عالية. بوابة المشتركين my.giga.ly
+moh,وزارة الصحة,health,website,دليل المستشفيات والمراكز الطبية وأرقامها.,https://moh.gov.ly,,,نعم,,https://moh.gov.ly/pages/hospitals/tripoli-university-hospital,البحث: ثقة متوسطة (فيه حتى health.gov.ly). نتأكدوا أي واحد الحالي
+tuh,المستشفى الجامعي طرابلس (مركز طرابلس الطبي),health,website,الأقسام والتواصل والإعلانات.,https://www.tuh.med.ly,,,نعم,,https://lana.gov.ly/post.php?lang=ar&id=134847,البحث: ثقة عالية. تبدل اسمه في 2018
+mmc,مركز مصراتة الطبي,health,website,الأقسام والأخبار ورقم الطوارئ.,https://mmc.med.ly,,,نعم,,https://mmc.med.ly/,البحث: ثقة عالية
+mhcc,مركز مصراتة التخصصي للقلب,health,website,خدمات القلب والأوعية.,https://mhcc.med.ly,,,نعم,,https://mhcc.med.ly/,البحث: ثقة متوسطة. نتأكدوا هل هو عام
+teh,مستشفى العيون طرابلس,health,website,معلومات المستشفى وخدماته.,https://portal.teh.med.ly,,,نعم,,https://portal.teh.med.ly/,البحث: ثقة متوسطة
+ath,مستشفى أبوسليم للحوادث,health,website,الأقسام والأخبار. طوارئ 24 ساعة.,https://ath.com.ly,,,نعم,,https://ath.com.ly/,البحث: ثقة متوسطة. رقم الهاتف في موقعهم ناقص
+aljalaa,مستشفى الجلاء للجراحة والحوادث (بنغازي),health,website,معلومات المستشفى وأقسامه.,https://aljalaahospital.med.ly,,,نعم,,https://aljalaahospital.med.ly/english/default.aspx,البحث: ثقة متوسطة
+ihospital,المستشفى الدولي (طرابلس),health,website,حجز موعد والأقسام والتواصل.,https://ihospital.ly,,,لا,,https://ihospital.ly/,البحث: ثقة عالية. خاص
+alkhalil,مستشفى الخليل (طرابلس),health,website,حجز موعد ومعلومات الخدمات.,https://alkhalil.ly,,,لا,,https://alkhalil.ly/en/,البحث: ثقة عالية. خاص
+nmh,مستشفى المروة الجديد (بنغازي),health,website,حجز موعد واستشارات أونلاين.,https://nmh.ly,,,لا,,https://nmh.ly/,البحث: ثقة متوسطة. خاص
+fcc,مركز الفوز للقلب,health,website,معلومات المركز وخدماته.,https://www.fcc.ly,,,لا,,https://www.fcc.ly/,البحث: ثقة متوسطة. نتأكدوا من المدينة
+labas,لباس (Labas),health,website,منصة حجز مواعيد في أكثر من مستشفى.,https://labas.ly,,,لا,,,البحث: طلعت كمنصة حجز. نتأكدوا من الاسم والخدمة
+academy,الأكاديمية الليبية للدراسات العليا (جنزور),education,website,برامج الماجستير والدكتوراه، والقبول، والمكتبة الإلكترونية.,https://academy.edu.ly,,,نعم,,https://academy.edu.ly/en,البحث: ثقة عالية
+ou,جامعة ليبيا المفتوحة,education,website,الدراسة المفتوحة والتعليم عن بعد والفروع.,https://ou.edu.ly,,,نعم,,https://ou.edu.ly/,البحث: ثقة متوسطة
+moe,وزارة التربية والتعليم,education,website,نتائج الامتحانات والإعلانات الرسمية.,https://moe.gov.ly,,,نعم,,,البحث: ثقة متوسطة (من موقع أخبار)
+alrefak,جامعة الرفاق,education,website,الكليات والبرامج والتسجيل.,https://www.alrefak.edu.ly,,,لا,,https://www.alrefak.edu.ly/HomeEN.aspx,البحث: ثقة عالية. خاصة
+africaun,جامعة أفريقيا للعلوم الإنسانية والتطبيقية,education,website,البرامج والتسجيل.,https://africaun.edu.ly,,,لا,,https://www.unirank.org/ly/uni/african-university-of-humanities-and-applied-sciences/,البحث: ثقة ضعيفة. نتأكدوا من الرابط
+utripoli,جامعة طرابلس الأهلية,education,website,الكليات والتسجيل.,https://utripoli.edu.ly,,,لا,,,البحث: ثقة ضعيفة. نتأكدوا هل هي «الأهلية» المقصودة
+alhadira,جامعة الحاضرة,education,website,جامعة خاصة في طرابلس.,,,,لا,,,البحث: ما لقيناش موقعها
+limu,الجامعة الليبية الدولية للعلوم الطبية (LIMU),education,website,الكليات الطبية والقبول (بنغازي).,https://limu.edu.ly,,,لا,,https://limu.edu.ly/,البحث: ثقة عالية
+wakib,واكب,education,app,دورات لطلاب الإعدادي والثانوي والجامعة.,,,https://apps.apple.com/app/id6752538380,لا,,https://apps.apple.com/app/id6752538380,البحث: ثقة متوسطة. ما لقيناش Google Play
+eshrahly,اشرحلي,education,app,دروس عن بعد مع معلمين، باشتراك.,,,https://apps.apple.com/app/id6480127454,لا,,,البحث: ثقة متوسطة
+akademia,أكاديميا,education,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الاسم بالإنجليزي ولا الرابط
+berniq,طيران برنيق,travel,both,حجز تذاكر داخلي ودولي، تتبع الرحلات، ودفع إلكتروني.,https://berniq.aero,,https://apps.apple.com/us/app/id1615046528,لا,,https://www.aaco.org/aaco-community/member-airlines/berniq-airways,البحث: ثقة عالية
+libyanwings,أجنحة ليبيا,travel,website,حجز تذاكر الطيران.,https://libyanwings.ly,,,لا,,,البحث: ثقة متوسطة (فيه حتى libyanwings.aero)
+ghadames,طيران غدامس,travel,website,رحلات الشركة.,https://ghadamesairlines.com,,,لا,,https://en.wikipedia.org/wiki/Ghadames_Air_Transport,البحث: ثقة ضعيفة. اسمها توا Fly Ghadames
+mataa,متاع,shopping,app,تسوق أونلاين (أزياء، بيت، عطور، إلكترونيات) وتوصيل للباب.,,,https://apps.apple.com/app/id1609879162,لا,,https://apps.apple.com/app/id1609879162,البحث: ثقة عالية. ما لقيناش Google Play
+presto,بريستو,food,app,طلب أكل من المطاعم وتوصيل بقالة.,,,https://apps.apple.com/app/id1623177584,لا,,https://restofworld.org/2024/presto-libya-delivery-app/,البحث: الشركة مؤكدة، رابط التطبيق ثقة متوسطة
+imarket,اي ماركت,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+beautyqueen,بيوتي كوين,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+tawseela,توصيلة,food,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+dukkan,دكان,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
+salti,سلتي,shopping,app,,,,,لا,,,البحث: ما لقيناهاش. نجيبوا الرابط من المتجر
