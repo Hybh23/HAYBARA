@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+  دعوة زفاف شيماء وأحمد. صفحة وحدة: باب مقفول، يتفتح بضغطة، وتحته تفاصيل الفرح.
+  البيانات (التواريخ، الصالات، الموسيقى) كلها في invite.js، والحركة في app.js، والشكل في style.css.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- دعوة خاصة: ما نبوهاش تطلع في جوجل -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FBF7F2">
+  <title>شيماء وأحمد | دعوة زفاف</title>
+  <meta name="description" content="بكل حب، ندعوكم لمشاركتنا فرحة زفاف شيماء وأحمد">
+  <meta property="og:title" content="شيماء وأحمد | دعوة زفاف">
+  <meta property="og:description" content="بكل حب، ندعوكم لمشاركتنا فرحتنا">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <!-- الورد اللي يطيح في الخلفية (يتعبى من app.js) -->
+  <div class="petals" aria-hidden="true"></div>
+
+  <!-- ===== الباب ===== -->
+  <header class="gate" id="gate">
+    <div class="door" id="door">
+      <!-- اللي ورا الباب: ضي وأسماء العرسان -->
+      <div class="inside">
+        <!-- حديقة بعيدة ورا الباب: ممر وشجيرات وقوس صغير، فاتحين باش الأسماء تبان -->
+        <svg class="garden" viewBox="0 0 200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F3E6D0"/><stop offset="1" stop-color="#D9C3A0"/>
+            </linearGradient>
+          </defs>
+          <path d="M84 170 A16 16 0 0 1 116 170 V205 H84 Z" fill="none" stroke="#C9AE80" stroke-width="1.5"/>
+          <path d="M0 196 C20 176 46 186 60 198 C70 190 80 196 86 206 L0 230 Z" fill="#A9BB8E"/>
+          <path d="M200 196 C180 176 154 186 140 198 C130 190 120 196 114 206 L200 230 Z" fill="#A9BB8E"/>
+          <path d="M0 214 C24 196 52 206 76 216 L0 262 Z" fill="#8FA673"/>
+          <path d="M200 214 C176 196 148 206 124 216 L200 262 Z" fill="#8FA673"/>
+          <path d="M90 205 H110 L200 320 H0 Z" fill="url(#floor)"/>
+          <g stroke="#C8B08A" stroke-width=".8" fill="none" opacity=".7">
+            <path d="M84 222 H116 M74 242 H126 M60 268 H140 M40 300 H160"/>
+            <path d="M100 205 V320"/>
+          </g>
+        </svg>
+        <div class="glow"></div>
+        <div class="names" id="names">
+          <span class="nm" data-k="bride"></span>
+          <span class="amp">&</span>
+          <span class="nm" data-k="groom"></span>
+          <span class="when" id="hero-date"></span>
+        </div>
+      </div>
+
+      <!-- دفتين الباب: نفس الرسمة، وحدة معكوسة -->
+      <button class="leaf l" type="button" aria-label="افتحوا الباب"><svg viewBox="0 0 100 320"><use href="#leaf"/></svg></button>
+      <button class="leaf r" type="button" aria-label="افتحوا الباب" tabindex="-1"><svg viewBox="0 0 100 320"><use href="#leaf"/></svg></button>
+
+      <!-- القوس الحجري والورد اللي عليه -->
+      <svg class="frame" viewBox="-40 -40 280 380" aria-hidden="true">
+        <defs>
+          <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F3ECE3"/><stop offset=".6" stop-color="#E4D7C7"/><stop offset="1" stop-color="#D2C1AC"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#stone)" d="M-24 320 V100 A124 124 0 0 1 224 100 V320 H200 V100 A100 100 0 0 0 0 100 V320 Z"/>
+        <!-- العتبة: درجتين حجر تحت الباب -->
+        <rect x="-34" y="320" width="268" height="10" rx="2" fill="#E2D5C3"/>
+        <rect x="-44" y="330" width="288" height="10" rx="2" fill="#D6C6B0"/>
+        <g id="joints" stroke="#BFAA92" stroke-width="1" opacity=".7"></g>
+        <path fill="none" stroke="#C8A86B" stroke-width="1.5" d="M0 340 V100 A100 100 0 0 1 200 100 V340"/>
+        <g id="garland"></g>
+      </svg>
+
+      <!-- الحمام: يطير لما يتفتح الباب -->
+      <div class="doves" aria-hidden="true">
+        <svg class="dove d1" viewBox="0 0 64 48"><use href="#dove"/></svg>
+        <svg class="dove d2" viewBox="0 0 64 48"><use href="#dove"/></svg>
+        <svg class="dove d3" viewBox="0 0 64 48"><use href="#dove"/></svg>
+        <svg class="dove d4" viewBox="0 0 64 48"><use href="#dove"/></svg>
+      </div>
+    </div>
+
+    <p class="tap" id="tap">اضغطوا على الباب</p>
+    <a class="down" id="down" href="#bismillah">مرّروا للأسفل<span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main id="content">
+    <!-- ===== البسملة والآية ===== -->
+    <section class="sec verse reveal" id="bismillah">
+      <p class="basmala">بسم الله الرحمن الرحيم</p>
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <p class="ayah">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ﴾</p>
+      <p class="ref">سورة الروم، الآية 21</p>
+    </section>
+
+    <!-- ===== نص الدعوة ===== -->
+    <section class="sec card reveal">
+      <h2>دعوة زفاف</h2>
+      <p class="lead">بقلوبٍ يملؤها الفرح، وبفضل الله وتوفيقه، نتشرّف بدعوتكم لمشاركتنا فرحة العمر، وحضوركم يكمّل فرحتنا.</p>
+      <div class="couple">
+        <div class="who">
+          <span class="role">العروس</span>
+          <span class="nm" data-k="bride"></span>
+          <span class="fam" data-k="brideFamily"></span>
+        </div>
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3.1 1.6-1.9 3.1-3.1 5.2-3.1 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        <div class="who">
+          <span class="role">العريس</span>
+          <span class="nm" data-k="groom"></span>
+          <span class="fam" data-k="groomFamily"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== العد التنازلي ===== -->
+    <section class="sec reveal" id="countdown-sec" hidden>
+      <h2>باقي على فرحتنا</h2>
+      <div class="count" id="countdown" role="timer" aria-live="off">
+        <div><b data-u="d">0</b><span>يوم</span></div>
+        <div><b data-u="h">0</b><span>ساعة</span></div>
+        <div><b data-u="m">0</b><span>دقيقة</span></div>
+        <div><b data-u="s">0</b><span>ثانية</span></div>
+      </div>
+      <p class="arrived" id="arrived" hidden>جات الليلة اللي نستنوا فيها، ألف مبروك</p>
+    </section>
+
+    <!-- ===== أيام الفرح ===== -->
+    <section class="sec reveal">
+      <h2>أيام الفرح</h2>
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <ol class="events" id="events"></ol>
+    </section>
+
+    <!-- ===== تنبيهات (اختيارية) ===== -->
+    <section class="sec reveal" id="notes-sec" hidden>
+      <h2>تنبيهات</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+
+    <!-- ===== الدعاء ===== -->
+    <section class="sec dua reveal">
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <p class="dua-text">«بارك الله لكما، وبارك عليكما، وجمع بينكما في خير»</p>
+      <p class="ref">رواه أبو داود والترمذي</p>
+    </section>
+
+    <footer class="end reveal">
+      <p class="end-names"><span data-k="bride"></span> <span class="amp">&</span> <span data-k="groom"></span></p>
+      <p class="end-line">بانتظاركم</p>
+    </footer>
+  </main>
+
+  <!-- زر الموسيقى: يظهر بس لو ملف الموسيقى موجود -->
+  <button class="music" id="music" type="button" aria-label="إيقاف الموسيقى" aria-pressed="true" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  </button>
+
+  <!-- ===== الرسومات المشتركة: دفة الباب، الحمامة، الزخرفة ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5B3720"/><stop offset=".45" stop-color="#83552F"/><stop offset="1" stop-color="#6A4126"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F3DDA2"/><stop offset=".5" stop-color="#C9A25A"/><stop offset="1" stop-color="#9C7536"/>
+      </linearGradient>
+      <!-- عروق الخشب: خطوط رقيقة طويلة -->
+      <pattern id="grain" width="6" height="320" patternUnits="userSpaceOnUse">
+        <path d="M1 0 C2 80 0 160 1.5 320 M4 0 C3 100 5 200 4 320" stroke="#3E2414" stroke-width=".35" fill="none" opacity=".35"/>
+      </pattern>
+
+      <!-- نص دفة (اليسار). الثانية نفسها معكوسة -->
+      <symbol id="leaf" viewBox="0 0 100 320">
+        <path d="M0 320 V100 A100 100 0 0 1 100 0 V320 Z" fill="url(#wood)"/>
+        <path d="M0 320 V100 A100 100 0 0 1 100 0 V320 Z" fill="url(#grain)"/>
+        <g fill="none" stroke-linecap="round">
+          <!-- الحفر: خط غامق وجنبه خط فاتح باش يبان محفور -->
+          <g stroke="#3A2111" stroke-width="2">
+            <path d="M14 150 V100 A86 86 0 0 1 92 14.4 V150 Z"/>
+            <rect x="14" y="166" width="78" height="70" rx="3"/>
+            <rect x="14" y="252" width="78" height="56" rx="3"/>
+          </g>
+          <g stroke="#B07E50" stroke-width=".8" opacity=".8" transform="translate(1 1)">
+            <path d="M14 150 V100 A86 86 0 0 1 92 14.4 V150 Z"/>
+            <rect x="14" y="166" width="78" height="70" rx="3"/>
+            <rect x="14" y="252" width="78" height="56" rx="3"/>
+          </g>
+          <!-- عرق الورد المحفور -->
+          <g stroke="#3A2111" stroke-width="1.4">
+            <path d="M53 142 C40 128 41 114 53 104 C65 94 65 80 53 70 C44 62 45 50 54 42"/>
+            <path d="M53 124 C44 124 38 118 40 110 M53 104 C62 104 68 98 66 90 M53 84 C44 84 39 78 41 70 M53 62 C61 60 65 54 63 48"/>
+            <path d="M30 201 C38 186 68 186 76 201 C68 216 38 216 30 201 Z"/>
+            <path d="M53 186 V216 M38 201 H68"/>
+            <path d="M30 280 C42 266 64 266 76 280 C64 294 42 294 30 280 Z"/>
+          </g>
+          <!-- الوردة اللي في النص فوق -->
+          <circle cx="53" cy="104" r="5" stroke="url(#gold)" stroke-width="1.6"/>
+        </g>
+        <!-- المقبض الذهبي -->
+        <circle cx="88" cy="196" r="7" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+        <circle cx="88" cy="188" r="2.6" fill="url(#gold)"/>
+        <!-- مسامير ذهبية -->
+        <g fill="url(#gold)">
+          <circle cx="8" cy="120" r="1.6"/><circle cx="8" cy="200" r="1.6"/><circle cx="8" cy="280" r="1.6"/>
+        </g>
+      </symbol>
+
+      <!-- حمامة بيضاء، الجناح يرفرف بالـCSS -->
+      <symbol id="dove" viewBox="0 0 64 48">
+        <g fill="#FFFFFF" stroke="#D9CFC2" stroke-width=".8" stroke-linejoin="round">
+          <path d="M12 30 L2 25 L5 31 L1 36 Z"/>
+          <path d="M10 30 C18 26 28 26 36 28 C42 22 50 20 56 22 C52 24 50 27 50 30 C44 36 32 40 20 38 C14 37 10 34 10 30 Z"/>
+          <path d="M50 23 C53 20 57 20 59 22 L63 23 L59 24.5 C58 26.5 55 27.5 52 27"/>
+          <path class="wing" d="M26 29 C22 17 28 6 40 1 C41 12 39 22 34 29 Z"/>
+        </g>
+        <circle cx="56" cy="22.6" r=".9" fill="#3B2F2A"/>
+      </symbol>
+
+      <!-- زخرفة صغيرة بين الأقسام -->
+      <symbol id="orn" viewBox="0 0 160 20">
+        <g fill="none" stroke="#C3A062" stroke-width="1.2" stroke-linecap="round">
+          <path d="M4 10 H58 M102 10 H156"/>
+          <path d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z"/>
+          <path d="M66 10 C70 5 75 6 76 10 C75 14 70 15 66 10 Z M94 10 C90 5 85 6 84 10 C85 14 90 15 94 10 Z"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="invite.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

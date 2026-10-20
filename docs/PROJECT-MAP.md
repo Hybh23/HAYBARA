@@ -49,6 +49,8 @@ src/
 public/characters/      ← صور هيبارا PNG شفافة (تطلع من docs/character/cut-sheet.py)
 docs/                   ← الشرح: هذا الملف، دليل تعديل النصوص، دليل الهوية، وورقة الشخصية (character/: الورقة الأصلية، وسكربت cut-sheet.py اللي يبدل المساكة ويقص الصور)
 wrangler.jsonc          ← إعداد Cloudflare: يقوله ينشر مجلد out/
+babline/, tazdani/      ← مواقع بروحها من نفس الـrepo، كل واحد Worker بروحه (Root directory = الفولدر)
+invites/                ← دعوات مناسبات للعملاء، كل دعوة فولدر بروحها (invites/shaimaa-ahmed/). برا موقع HYBARA
 CLAUDE.md               ← المواصفات الكاملة للموقع وطريقة الشغل
 ```
 
