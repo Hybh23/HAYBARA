@@ -5,8 +5,6 @@
   "compatibility_date": "2026-09-01",
   "main": "worker.js",
   "assets": { "directory": ".", "binding": "ASSETS" },
-  // keep_vars: سعر الدولار (MARKET_USD) نحطوه في Cloudflare بإيدنا، وهذا يخلي النشر ما يمسحهوش
-  "keep_vars": true,
   "routes": [{ "pattern": "tazdani.hybara.net.ly", "custom_domain": true }],
   "previews": {}
 }

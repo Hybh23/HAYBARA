@@ -1,6 +1,6 @@
 // يخلي تزداني يخدم بلا نت: نخزنوا ملفات التطبيق أول مرة، وبعدها نخدموا منهم.
 // لما نبدلوا أي ملف، نزيدوا رقم VERSION باش الموبايلات ياخذوا النسخة الجديدة.
-const VERSION = "tazdani-v3";
+const VERSION = "tazdani-v4";
 const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
