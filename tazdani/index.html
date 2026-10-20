@@ -1,0 +1,188 @@
+<!doctype html>
+<!--
+  تزداني: محفظتك. ترتب فلوسك: الكاش والمصرف، الدخل والمصاريف، السلف، الجمعية، العملات والذهب.
+  كل البيانات تقعد في موبايل الشخص نفسه (localStorage)، ما تمشيش لحتى سيرفر.
+  الكود في app.js، والشكل في style.css. يتثبت كتطبيق (manifest.webmanifest + sw.js) ويخدم بلا نت.
+  نجربوه: من فولدر tazdani  npx serve .
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تزداني · محفظتك</title>
+<meta name="description" content="تزداني: رتب فلوسك بالليبي. الكاش والمصرف، المصاريف، السلف، الجمعية، الدولار والذهب. بياناتك تقعد في موبايلك.">
+<meta name="theme-color" content="#6B4423">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <span class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="9" width="24" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 9V8a3 3 0 0 1 3-3h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="17.5" r="1.8" fill="currentColor"/></svg>
+        تزداني
+      </span>
+      <span class="private">بياناتك في موبايلك بس</span>
+    </div>
+  </header>
+
+  <p class="wrap storage-warn" id="storage-warn" hidden>المتصفح هذا ما يخليناش نحفظوا. اللي تكتبه يمشي لما تسكر الصفحة. جرب متصفح ثاني ولا اطفي الوضع الخفي.</p>
+
+  <main class="wrap">
+    <!-- ===== الرئيسية ===== -->
+    <section class="view" id="view-home" aria-labelledby="t-home">
+      <h1 id="t-home" class="sr">الرئيسية</h1>
+      <div class="total">
+        <p class="label">كل اللي عندك (بالدينار)</p>
+        <p class="big" id="total"></p>
+        <p class="hint" id="total-hint"></p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+
+      <h2>الشهر هذا</h2>
+      <div class="month" id="month"></div>
+
+      <h2>آخر الحركات</h2>
+      <ul class="list" id="recent"></ul>
+      <p class="empty" id="recent-empty">لسا ما سجلتش حتى حركة. اضغط «حركة» تحت وابدا.</p>
+    </section>
+
+    <!-- ===== حركة جديدة ===== -->
+    <section class="view" id="view-add" aria-labelledby="t-add" hidden>
+      <h1 id="t-add">حركة جديدة</h1>
+      <form id="tx-form" class="form">
+        <div class="seg" role="radiogroup" aria-label="النوع">
+          <input type="radio" name="kind" id="k-out" value="out" checked><label for="k-out">مصروف</label>
+          <input type="radio" name="kind" id="k-in" value="in"><label for="k-in">دخل</label>
+        </div>
+        <label class="f">المبلغ (د.ل)
+          <input id="tx-amount" type="number" inputmode="decimal" min="0" step="0.01" required>
+        </label>
+        <div class="seg" role="radiogroup" aria-label="منين">
+          <input type="radio" name="account" id="a-cash" value="cash" checked><label for="a-cash">كاش</label>
+          <input type="radio" name="account" id="a-bank" value="bank"><label for="a-bank">مصرف</label>
+        </div>
+        <label class="f">البند
+          <select id="tx-cat"></select>
+        </label>
+        <label class="f">ملاحظة (اختياري)
+          <input id="tx-note" type="text" maxlength="80">
+        </label>
+        <label class="f">التاريخ
+          <input id="tx-date" type="date" required>
+        </label>
+        <button class="btn" type="submit">سجّل</button>
+      </form>
+    </section>
+
+    <!-- ===== السلف ===== -->
+    <section class="view" id="view-loans" aria-labelledby="t-loans" hidden>
+      <h1 id="t-loans">السلف</h1>
+      <div class="tiles two" id="loan-sum"></div>
+      <form id="loan-form" class="form">
+        <div class="seg" role="radiogroup" aria-label="الاتجاه">
+          <input type="radio" name="dir" id="d-lent" value="lent" checked><label for="d-lent">سلّفت حد</label>
+          <input type="radio" name="dir" id="d-borrowed" value="borrowed"><label for="d-borrowed">تسلّفت من حد</label>
+        </div>
+        <label class="f">الاسم
+          <input id="loan-person" type="text" maxlength="40" required>
+        </label>
+        <label class="f">المبلغ (د.ل)
+          <input id="loan-amount" type="number" inputmode="decimal" min="0" step="0.01" required>
+        </label>
+        <label class="f">يرجعها متى؟ (اختياري)
+          <input id="loan-due" type="date">
+        </label>
+        <button class="btn" type="submit">زيد</button>
+      </form>
+      <ul class="list" id="loans"></ul>
+    </section>
+
+    <!-- ===== الجمعية ===== -->
+    <section class="view" id="view-jam" aria-labelledby="t-jam" hidden>
+      <h1 id="t-jam">الجمعية</h1>
+      <div id="jams"></div>
+      <details class="add-box">
+        <summary>جمعية جديدة</summary>
+        <form id="jam-form" class="form">
+          <label class="f">اسمها (مثلاً: جمعية الشغل)
+            <input id="jam-name" type="text" maxlength="40" required>
+          </label>
+          <label class="f">قداش تدفع كل شهر (د.ل)
+            <input id="jam-amount" type="number" inputmode="decimal" min="0" step="1" required>
+          </label>
+          <label class="f">كم واحد فيها
+            <input id="jam-members" type="number" inputmode="numeric" min="2" max="60" required>
+          </label>
+          <label class="f">أول شهر
+            <input id="jam-start" type="month" required>
+          </label>
+          <label class="f">دورك في أنهي شهر (الرقم)
+            <input id="jam-turn" type="number" inputmode="numeric" min="1" required>
+          </label>
+          <button class="btn" type="submit">زيد الجمعية</button>
+        </form>
+      </details>
+    </section>
+
+    <!-- ===== العملات والذهب والإعدادات ===== -->
+    <section class="view" id="view-more" aria-labelledby="t-more" hidden>
+      <h1 id="t-more">العملات والذهب</h1>
+      <form id="hold-form" class="form">
+        <div class="pair">
+          <label class="f">عندك دولار
+            <input id="h-usd" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+          <label class="f">سعر الدولار (د.ل)
+            <input id="r-usd" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+        </div>
+        <div class="pair">
+          <label class="f">عندك يورو
+            <input id="h-eur" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+          <label class="f">سعر اليورو (د.ل)
+            <input id="r-eur" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+        </div>
+        <div class="pair">
+          <label class="f">ذهب (جرام)
+            <input id="h-gold" type="number" inputmode="decimal" min="0" step="0.1">
+          </label>
+          <label class="f">سعر الجرام (د.ل)
+            <input id="r-gold" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+        </div>
+        <p class="hint">الأسعار تكتبها انت، باش تحسبها بالسعر اللي تعرفه.</p>
+        <button class="btn" type="submit">احفظ</button>
+      </form>
+
+      <h2>نسخة احتياطية</h2>
+      <p class="hint">بياناتك في الموبايل هذا بس. لو بدلت الموبايل ولا مسحت المتصفح تمشي، فخوذ نسخة من وقت لوقت.</p>
+      <div class="row">
+        <button class="btn ghost" type="button" id="export">نزّل نسخة</button>
+        <label class="btn ghost file">رجّع نسخة<input type="file" id="import" accept="application/json"></label>
+      </div>
+      <p class="hint" id="backup-msg" role="status"></p>
+      <button class="btn danger" type="button" id="wipe">امسح كل شي</button>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="الأقسام">
+    <button type="button" data-view="home" aria-current="page">الرئيسية</button>
+    <button type="button" data-view="add">حركة</button>
+    <button type="button" data-view="loans">السلف</button>
+    <button type="button" data-view="jam">الجمعية</button>
+    <button type="button" data-view="more">الذهب</button>
+  </nav>
+
+  <footer class="wrap foot">تزداني · صنعناه في <a href="https://hybara.net.ly">HYBARA</a></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
