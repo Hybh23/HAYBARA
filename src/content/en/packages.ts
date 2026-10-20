@@ -100,6 +100,11 @@ export const priceGroups: typeof priceGroupsAr = [
     title: "Digital setup",
     items: [
       { name: "Digital audit", details: "We look at where your business stands and tell you what helps now", label: "Free" },
+      {
+        key: "ideaStudy",
+        name: "Preliminary idea study",
+        details: "Target customer, competitors, rough costs, pricing, break-even, and a digital presence plan. Not a bank or official study",
+      },
       { key: "googleBusiness", name: "Google Business and Google Maps" },
       { key: "whatsappBusiness", name: "WhatsApp Business", details: "Catalog, quick replies, automatic messages" },
       { key: "socialPages", name: "Social media pages cleanup" },
@@ -135,6 +140,16 @@ export const priceGroups: typeof priceGroupsAr = [
       { key: "rsvp", name: "Add-on: RSVP", details: "Guests reply, and you see the list" },
       { key: "gallery", name: "Add-on: photo gallery", details: "Your photos inside the invitation" },
       { key: "guestName", name: "Add-on: each guest's name on their invitation", details: "Every guest gets a link with their name" },
+    ],
+  },
+  {
+    slug: "students",
+    title: "For students",
+    items: [
+      { key: "studentReview", name: "Graduation project review and mentoring (IT)", details: "You build it, we review your code and design and guide you" },
+      { key: "studentSlides", name: "Presentation design", details: "From your own content, clear and well organized" },
+      { key: "studentEditing", name: "Formatting and proofreading", details: "For the research you wrote" },
+      { key: "studentDefense", name: "Defense preparation", details: "Practice the presentation and the likely questions" },
     ],
   },
 ];

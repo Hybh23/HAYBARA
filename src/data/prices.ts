@@ -55,6 +55,7 @@ export const prices = {
   training: 100,
   reviewCard: 80,
   businessCard: 150,
+  ideaStudy: 250, // دراسة أولية للفكرة (سعر رمزي)
 
   // ===== شهري ومحتوى =====
   maintenance: 150,
@@ -70,6 +71,12 @@ export const prices = {
   rsvp: 150,
   gallery: 100,
   guestName: 150,
+
+  // ===== للطلبة (أسعار رمزية). الطالب يكتب ويبني، واحنا نراجعوا ونوجهوا =====
+  studentReview: 150,
+  studentSlides: 100,
+  studentEditing: 80,
+  studentDefense: 100,
 } as const;
 
 export type PriceKey = keyof typeof prices;
