@@ -42,6 +42,11 @@
         <p class="big" id="total"></p>
         <p class="hint" id="total-hint"></p>
       </div>
+      <form class="usd-quick" id="usd-quick">
+        <label for="q-usd">سعر الدولار اليوم</label>
+        <input id="q-usd" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 10.2">
+        <button class="mini" type="submit">حدّث</button>
+      </form>
       <div class="tiles" id="tiles"></div>
 
       <div id="reminders"></div>
@@ -191,24 +196,18 @@
         </div>
 
         <h2>الأسعار</h2>
-        <div class="seg" role="radiogroup" aria-label="مصدر الأسعار">
-          <input type="radio" name="rmode" id="rm-auto" value="auto" checked><label for="rm-auto">أوتوماتيكي</label>
-          <input type="radio" name="rmode" id="rm-manual" value="manual"><label for="rm-manual">نكتبها بروحي</label>
-        </div>
-        <div id="manual-rates" class="form" hidden>
-          <div class="pair">
-            <label class="f">سعر الدولار (د.ل)
-              <input id="r-usd" type="number" inputmode="decimal" min="0" step="0.01">
-            </label>
-            <label class="f">سعر اليورو (د.ل)
-              <input id="r-eur" type="number" inputmode="decimal" min="0" step="0.01">
-            </label>
-          </div>
-          <label class="f">سعر جرام الذهب بالعيار اللي فوق (د.ل)
+        <label class="f">سعر الدولار اليوم في السوق (د.ل)
+          <input id="r-usd" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 10.2">
+        </label>
+        <p class="hint">اليورو والذهب يتحسبوا وحدهم من سعر الدولار اللي تكتبه، ومن سعرهم العالمي. ولو تبي سعر ثاني، اكتبه تحت وهو يغلب.</p>
+        <div class="pair">
+          <label class="f">سعر اليورو (اختياري)
+            <input id="r-eur" type="number" inputmode="decimal" min="0" step="0.01">
+          </label>
+          <label class="f">جرام الذهب بالعيار فوق (اختياري)
             <input id="r-gold" type="number" inputmode="decimal" min="0" step="0.01">
           </label>
         </div>
-        <p class="hint">الأوتوماتيكي هو سعر الدولار في السوق، واليورو والذهب يتحسبوا منه ومن الأسعار العالمية. ولو تبي تحسب بسعر ثاني، اكتبه بروحك.</p>
         <button class="btn" type="submit">احفظ</button>
       </form>
 

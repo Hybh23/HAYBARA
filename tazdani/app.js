@@ -14,9 +14,10 @@ const empty = () => ({
   jams: [],
   sadaqa: [],
   hold: { usd: 0, eur: 0, gold: 0, karat: 21 },
-  rateMode: "auto",
-  rates: { usd: 0, eur: 0, gold: 0 }, // اللي يكتبها بروحه
-  auto: null, // آخر أسعار جت من النت: { usd, eur, gold24, updated }
+  // سعر الدولار يكتبه المستخدم بروحه (يتبدل كل شوية في السوق). اليورو والذهب اختياري:
+  // لو فاضيين يتحسبوا من سعر الدولار ومن الأسعار العالمية (world)
+  rates: { usd: 0, eur: 0, gold: 0, usdAt: "" },
+  world: null, // آخر أسعار عالمية جت من النت: { eurUsd, gold24Usd, updated }
 });
 
 // ===== الحفظ =====
@@ -66,29 +67,32 @@ function fridayKey(d = new Date()) {
 }
 
 // ===== الأسعار =====
+// اليورو بالدينار = سعر الدولار × كم دولار في اليورو. الذهب = سعر جرام 24 بالدولار × سعر الدولار × العيار/24
 function rate(kind) {
-  if (db.rateMode === "auto" && db.auto) {
-    if (kind === "gold") return (db.auto.gold24 * db.hold.karat) / 24;
-    return db.auto[kind];
-  }
-  return db.rates[kind];
+  const usd = db.rates.usd;
+  if (kind === "usd") return usd;
+  if (kind === "eur") return db.rates.eur || (usd && db.world ? usd * db.world.eurUsd : 0);
+  if (kind === "gold") return db.rates.gold || (usd && db.world ? (db.world.gold24Usd * usd * db.hold.karat) / 24 : 0);
+  return 0;
 }
 async function refreshRates() {
   try {
     const res = await fetch("/api/rates", { cache: "no-store" });
     if (!res.ok) throw new Error();
     const r = await res.json();
-    if (!r.usd || !r.gold24) throw new Error();
-    db.auto = { usd: r.usd, eur: r.eur, gold24: r.gold24, updated: r.updated, kind: r.kind };
+    if (!r.eurUsd || !r.gold24Usd) throw new Error();
+    db.world = { eurUsd: r.eurUsd, gold24Usd: r.gold24Usd, updated: r.updated };
     save();
     renderAll();
   } catch {
     // بلا نت ولا المصدر طايح: نقعدوا على آخر أسعار عندنا
   }
 }
-
-/** اسم الأسعار اللي جت من النت: سعر السوق لو محطوط، وإلا الرسمي */
-const rateLabel = () => (db.auto?.kind === "market" ? "سعر السوق" : "السعر الرسمي");
+function setUsd(v) {
+  db.rates.usd = Math.max(0, Number(v) || 0);
+  db.rates.usdAt = today();
+  save();
+}
 
 // ===== الحسابات =====
 function balance(account) {
@@ -144,9 +148,10 @@ function renderHome() {
   $("total").innerHTML = money(t.all);
   const missing = ["usd", "eur", "gold"].some((k) => db.hold[k] && !rate(k));
   let hint = "كاش + مصرف + عملات + ذهب";
-  if (missing) hint = "فيه عملة ولا ذهب من غير سعر، ما تحسبوش. شوف «الذهب».";
-  else if (db.rateMode === "auto" && db.auto && (db.hold.usd || db.hold.eur || db.hold.gold)) hint += " · " + rateLabel() + " " + db.auto.updated.slice(0, 10);
+  if (missing) hint = "اكتب سعر الدولار اليوم تحت، باش نحسبوا العملات والذهب.";
+  else if (db.rates.usd && (db.hold.usd || db.hold.eur || db.hold.gold)) hint += ` · الدولار بـ${fmt(db.rates.usd)}`;
   $("total-hint").textContent = hint;
+  $("q-usd").value = db.rates.usd || "";
 
   const tiles = [["كاش", t.cash], ["مصرف", t.bank]];
   if (db.hold.usd) tiles.push([`دولار (${fmt(db.hold.usd)})`, t.usd]);
@@ -421,11 +426,17 @@ $("recent").addEventListener("click", (e) => {
 
 // ===== العملات والذهب =====
 function renderRatesBox() {
-  const a = db.auto;
-  $("rates-box").innerHTML = a
-    ? `<p class="k">${rateLabel()} (آخر تحديث ${esc(a.updated.slice(0, 10))})</p>
-       <p>دولار <b class="num">${fmt(a.usd)}</b> · يورو <b class="num">${fmt(a.eur)}</b> · جرام ذهب ${db.hold.karat} <b class="num">${fmt((a.gold24 * db.hold.karat) / 24)}</b> د.ل</p>`
-    : `<p class="k">الأسعار الأوتوماتيكية تجي أول ما يكون فيه نت.</p>`;
+  const w = db.world;
+  const usd = db.rates.usd;
+  let html = usd
+    ? `<p class="k">بسعر الدولار اللي كتبته (${fmt(usd)} د.ل${db.rates.usdAt ? "، يوم " + esc(db.rates.usdAt) : ""})</p>
+       <p>يورو <b class="num">${fmt(rate("eur"))}</b> · جرام ذهب ${db.hold.karat} <b class="num">${fmt(rate("gold"))}</b> د.ل</p>`
+    : `<p class="k">اكتب سعر الدولار اليوم تحت، واليورو والذهب يتحسبوا وحدهم.</p>`;
+  if (!w) html += `<p class="k">الأسعار العالمية تجي أول ما يكون فيه نت.</p>`;
+  $("rates-box").innerHTML = html;
+  // نوريوا الحساب الأوتوماتيكي في الخانات الاختيارية، باش يعرف شن يطلع لو خلاها فاضية
+  $("r-eur").placeholder = usd && w ? fmt(usd * w.eurUsd) : "";
+  $("r-gold").placeholder = usd && w ? fmt((w.gold24Usd * usd * db.hold.karat) / 24) : "";
 }
 function fillHold() {
   $("h-usd").value = db.hold.usd || "";
@@ -435,20 +446,22 @@ function fillHold() {
   $("r-usd").value = db.rates.usd || "";
   $("r-eur").value = db.rates.eur || "";
   $("r-gold").value = db.rates.gold || "";
-  $(db.rateMode === "auto" ? "rm-auto" : "rm-manual").checked = true;
-  $("manual-rates").hidden = db.rateMode === "auto";
   renderRatesBox();
 }
-document.querySelectorAll('input[name="rmode"]').forEach((r) =>
-  r.addEventListener("change", () => ($("manual-rates").hidden = $("rm-auto").checked)));
 $("hold-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const n = (id) => Math.max(0, Number($(id).value) || 0);
   db.hold = { usd: n("h-usd"), eur: n("h-eur"), gold: n("h-gold"), karat: Number($("h-karat").value) };
-  db.rates = { usd: n("r-usd"), eur: n("r-eur"), gold: n("r-gold") };
-  db.rateMode = $("rm-auto").checked ? "auto" : "manual";
+  if (n("r-usd") !== db.rates.usd) setUsd(n("r-usd"));
+  db.rates.eur = n("r-eur");
+  db.rates.gold = n("r-gold");
   save();
   show("home");
+});
+$("usd-quick").addEventListener("submit", (e) => {
+  e.preventDefault();
+  setUsd($("q-usd").value);
+  renderHome();
 });
 
 // ===== النسخة الاحتياطية =====

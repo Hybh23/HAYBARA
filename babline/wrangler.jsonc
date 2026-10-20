@@ -7,7 +7,9 @@
   "assets": { "directory": ".", "binding": "ASSETS" },
   // الدومين: wrangler يربطه لوحده لأن hybara.net.ly على نفس حساب Cloudflare
   "routes": [{ "pattern": "babline.hybara.net.ly", "custom_domain": true }],
-  // تخزين طلبات «زيد موقعك». لما ندير الـKV في Cloudflare، نشيلوا // من السطور اللي تحت ونحطوا الـid
-  // "kv_namespaces": [{ "binding": "SUBMISSIONS", "id": "TODO" }],
+  // تخزين طلبات «زيد موقعك» (KV اسمه babline-submissions في Cloudflare)
+  "kv_namespaces": [{ "binding": "SUBMISSIONS", "id": "37e7b07de0fd491493493bd1214a8e04" }],
+  // ADMIN_KEY نحطوه في Cloudflare بإيدنا (Secret)، وkeep_vars يخلي النشر ما يمسحش المتغيرات
+  "keep_vars": true,
   "previews": {}
 }
