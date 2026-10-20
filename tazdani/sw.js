@@ -1,6 +1,6 @@
 // يخلي تزداني يخدم بلا نت: نخزنوا ملفات التطبيق أول مرة، وبعدها نخدموا منهم.
 // لما نبدلوا أي ملف، نزيدوا رقم VERSION باش الموبايلات ياخذوا النسخة الجديدة.
-const VERSION = "tazdani-v1";
+const VERSION = "tazdani-v2";
 const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -16,6 +16,8 @@ self.addEventListener("activate", (e) => {
 // النت أول (باش ديما ناخذوا الجديد)، ولو ما فيش نت نرجعوا للمخزن
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // الأسعار ما نخزنوهاش هني: التطبيق نفسه يحفظ آخر أسعار جت
+  if (new URL(e.request.url).pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
