@@ -80,7 +80,7 @@ function card(it) {
       </div>
       <p class="desc">${esc(it.description)}</p>
       <div class="links">${links.join("") || '<span class="checked">الرابط لسا ما جبناهش</span>'}</div>
-      <p class="checked">${verified ? "آخر تحقق: " + esc(it.verified_on) : "لسا ما تحققناش منه"} · <button type="button" class="report" data-report="${esc(it.id)}" data-name="${esc(it.name)}">الرابط غلط؟</button></p>
+      <p class="checked">${verified ? "آخر تحقق: " + esc(it.verified_on) : "لسا ما تحققناش منه"}</p>
     </article>`;
 }
 
@@ -127,28 +127,16 @@ $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); })
 // ===== نموذج «زيد موقعك» و«الرابط غلط؟» (يبعت لـ/api/submit في worker.js) =====
 $("f-category").innerHTML = Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 
-function setKind(kind) {
-  const report = kind === "report";
-  $(report ? "kind-report" : "kind-add").checked = true;
-  // في «رابط غلط» ما نحتاجوش القسم والنوع وروابط التطبيق
-  $("f-meta").hidden = report;
-  $("f-apps").hidden = report;
-  $("f-owner-wrap").hidden = report;
-  $("f-desc-label").firstChild.textContent = report ? "شن الغلط؟ (والرابط الصح لو تعرفه)" : "شن تدير بيه؟ (سطر واحد)";
-  $("add-title").textContent = report ? "لقيت رابط غلط؟" : "عندك موقع ولا تطبيق ليبي؟";
-  if (!report) $("f-about").value = "";
-}
-document.querySelectorAll('input[name="kind"]').forEach((r) => r.addEventListener("change", () => setKind(r.value)));
-
-$("list").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-report]");
-  if (!b) return;
-  setKind("report");
-  $("f-about").value = b.dataset.report;
-  $("f-name").value = b.dataset.name;
+// النموذج يتفتح لما يضغط «زيد موقعك»، سواء الزر اللي تحت ولا الرابط اللي في الهيدر
+function openForm() {
+  $("add-form").hidden = false;
+  $("open-form").hidden = true;
+  $("open-form").setAttribute("aria-expanded", "true");
   $("add").scrollIntoView({ behavior: "smooth" });
-  $("f-description").focus({ preventScroll: true });
-});
+  $("f-name").focus({ preventScroll: true });
+}
+$("open-form").addEventListener("click", openForm);
+$("header-add").addEventListener("click", (e) => { e.preventDefault(); openForm(); });
 
 const ERRORS = {
   name_required: "اكتب الاسم.",
@@ -163,8 +151,7 @@ $("add-form").addEventListener("submit", async (e) => {
   const msg = $("form-msg");
   const v = (id) => $(id).value.trim();
   const body = {
-    kind: document.querySelector('input[name="kind"]:checked').value,
-    about: v("f-about"),
+    kind: "add",
     name: v("f-name"),
     category: v("f-category"),
     type: v("f-type"),
@@ -185,8 +172,7 @@ $("add-form").addEventListener("submit", async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "x");
     e.target.reset();
-    setKind("add");
-    msg.textContent = body.kind === "report" ? "وصلنا، يعطيك الصحة. نشوفوه ونصلحوه." : "وصلنا، يعطيك الصحة. نراجعوه ونتحققوا منه، ولو تمام ينزل في الدليل.";
+    msg.textContent = "وصلنا، يعطيك الصحة. نراجعوه ونتحققوا منه، ولو تمام ينزل في الدليل.";
   } catch (err) {
     msg.textContent = ERRORS[err.message] || "ما تبعتش. تأكد من النت وجرب مرة ثانية.";
   } finally {

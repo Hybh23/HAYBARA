@@ -79,13 +79,16 @@ async function refreshRates() {
     if (!res.ok) throw new Error();
     const r = await res.json();
     if (!r.usd || !r.gold24) throw new Error();
-    db.auto = { usd: r.usd, eur: r.eur, gold24: r.gold24, updated: r.updated };
+    db.auto = { usd: r.usd, eur: r.eur, gold24: r.gold24, updated: r.updated, kind: r.kind };
     save();
     renderAll();
   } catch {
     // بلا نت ولا المصدر طايح: نقعدوا على آخر أسعار عندنا
   }
 }
+
+/** اسم الأسعار اللي جت من النت: سعر السوق لو محطوط، وإلا الرسمي */
+const rateLabel = () => (db.auto?.kind === "market" ? "سعر السوق" : "السعر الرسمي");
 
 // ===== الحسابات =====
 function balance(account) {
@@ -142,7 +145,7 @@ function renderHome() {
   const missing = ["usd", "eur", "gold"].some((k) => db.hold[k] && !rate(k));
   let hint = "كاش + مصرف + عملات + ذهب";
   if (missing) hint = "فيه عملة ولا ذهب من غير سعر، ما تحسبوش. شوف «الذهب».";
-  else if (db.rateMode === "auto" && db.auto && (db.hold.usd || db.hold.eur || db.hold.gold)) hint += " · الأسعار الرسمية من " + db.auto.updated.slice(0, 10);
+  else if (db.rateMode === "auto" && db.auto && (db.hold.usd || db.hold.eur || db.hold.gold)) hint += " · " + rateLabel() + " " + db.auto.updated.slice(0, 10);
   $("total-hint").textContent = hint;
 
   const tiles = [["كاش", t.cash], ["مصرف", t.bank]];
@@ -420,7 +423,7 @@ $("recent").addEventListener("click", (e) => {
 function renderRatesBox() {
   const a = db.auto;
   $("rates-box").innerHTML = a
-    ? `<p class="k">الأسعار الرسمية (آخر تحديث ${esc(a.updated.slice(0, 10))})</p>
+    ? `<p class="k">${rateLabel()} (آخر تحديث ${esc(a.updated.slice(0, 10))})</p>
        <p>دولار <b class="num">${fmt(a.usd)}</b> · يورو <b class="num">${fmt(a.eur)}</b> · جرام ذهب ${db.hold.karat} <b class="num">${fmt((a.gold24 * db.hold.karat) / 24)}</b> د.ل</p>`
     : `<p class="k">الأسعار الأوتوماتيكية تجي أول ما يكون فيه نت.</p>`;
 }
