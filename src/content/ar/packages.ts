@@ -129,6 +129,11 @@ export const priceGroups: PriceGroup[] = [
     title: "التجهيز الرقمي",
     items: [
       { name: "تدقيق رقمي", details: "نشوفوا وضع مشروعك ونقولولك شن ينفعك توا", label: "مجاني" },
+      {
+        key: "ideaStudy",
+        name: "دراسة أولية للفكرة",
+        details: "الزبون المستهدف، المنافسين، التكاليف التقريبية، السعر، نقطة التعادل، وخطة الحضور الرقمي. مش دراسة بنكية ولا رسمية",
+      },
       { key: "googleBusiness", name: "Google Business وخرائط جوجل" },
       { key: "whatsappBusiness", name: "واتساب بيزنس", details: "كتالوج، ردود سريعة، رسائل تلقائية" },
       { key: "socialPages", name: "ترتيب صفحات السوشيال" },
@@ -165,6 +170,17 @@ export const priceGroups: PriceGroup[] = [
       { key: "rsvp", name: "إضافة: تأكيد الحضور", details: "الضيف يرد، وانت تشوف القائمة" },
       { key: "gallery", name: "إضافة: معرض صور", details: "صور الديكور والتنسيق في الدعوة نفسها" },
       { key: "guestName", name: "إضافة: اسم كل ضيف في دعوته", details: "كل ضيف يوصله رابط باسمه" },
+    ],
+  },
+  {
+    // للطلبة: نساعدوا ونراجعوا، ما نكتبوش ولا نبنيوا المشروع بدل الطالب (هذا غش أكاديمي)
+    slug: "students",
+    title: "للطلبة",
+    items: [
+      { key: "studentReview", name: "مراجعة وإشراف على مشروع التخرج (IT)", details: "انت تبني، واحنا نراجعوا الكود والتصميم ونوجهوك" },
+      { key: "studentSlides", name: "تصميم العرض التقديمي", details: "من محتواك انت، بشكل مرتب وواضح" },
+      { key: "studentEditing", name: "تنسيق وتدقيق لغوي للبحث", details: "للبحث اللي كتبته انت" },
+      { key: "studentDefense", name: "تجهيز للمناقشة", details: "تدريب على العرض والأسئلة المتوقعة" },
     ],
   },
 ];

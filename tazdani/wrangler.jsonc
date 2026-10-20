@@ -1,0 +1,8 @@
+{
+  // تزداني على Cloudflare Workers: ملفات ثابتة من هذا الفولدر. Root directory = tazdani
+  "name": "tazdani",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "tazdani.hybara.net.ly", "custom_domain": true }],
+  "previews": {}
+}
