@@ -50,7 +50,7 @@ npx serve .
 
 **مرة وحدة في Cloudflare:**
 1. Storage & Databases ← KV ← Create، الاسم `babline-submissions`. ننسخوا الـID.
-2. في `wrangler.jsonc` نشيلوا `//` من سطر `kv_namespaces` ونحطوا الـID بدل `TODO`.
+2. الـID محطوط في `wrangler.jsonc` (`kv_namespaces`).
 3. مشروع babline ← Settings ← Variables and Secrets ← Add ← Secret: الاسم `ADMIN_KEY`، والقيمة كلمة سر طويلة نعرفوها احنا بس.
 
 **المراجعة:** نفتحوا `babline.hybara.net.ly/admin.html`، نكتبوا `ADMIN_KEY`، ونشوفوا الطلبات. «انسخ سطر للجدول» يعطينا سطر جاهز لـ`data/services.csv` (من غير تاريخ تحقق). نتحققوا من الرابط بإيدنا، نحطوا التاريخ، ونضغطوا «خلصت».
