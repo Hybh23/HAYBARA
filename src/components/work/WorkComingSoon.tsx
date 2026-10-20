@@ -1,5 +1,6 @@
 // اللي يظهر بدل الأعمال لين يكون فيه مشروع حقيقي.
-// المربعات فيها أيقونات المشاريع اللي درناها (من src/data/work-icons.ts)، وبعدها علامة HYBARA، والأخير فاضي: مكان المشروع الجاي.
+// المربعات فيها أيقونات المشاريع اللي درناها (من src/data/work-icons.ts)، وبعدها علامة HYBARA.
+// لو المشاريع أقل من 5، المربعات الباقية تقعد فاضية: مكان المشروع الجاي.
 
 import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
@@ -42,8 +43,10 @@ export function WorkComingSoon({ lang }: { lang: Lang }) {
           <LogoMark className="size-8 text-accent" />
           <span className="sr-only">HYBARA</span>
         </li>
-        {/* المربع الفاضي مقصود: مكان المشروع الجاي */}
-        <li aria-hidden="true" className="size-20 rounded-md border border-dashed border-line" />
+        {/* نكمّلوا الصفين (6 مربعات) بمربعات فاضية لين تجي مشاريع */}
+        {Array.from({ length: Math.max(0, 5 - workIcons.length) }).map((_, i) => (
+          <li key={`empty-${i}`} aria-hidden="true" className="size-20 rounded-md border border-dashed border-line" />
+        ))}
       </ul>
     </div>
   );
