@@ -1,12 +1,13 @@
 {
-  // بابلاين على Cloudflare Workers: ملفات ثابتة من هذا الفولدر، بلا أي كود سيرفر.
-  // في Cloudflare نديروا مشروع ثاني (غير haybara) ونحطوا Root directory = babline
+  // بابلاين على Cloudflare Workers: الملفات الثابتة من هذا الفولدر، وworker.js يجاوب على /api بس.
+  // في Cloudflare: Root directory = babline (ولا Deploy command = npx wrangler deploy --config babline/wrangler.jsonc)
   "name": "babline",
   "compatibility_date": "2026-09-01",
-  "assets": {
-    "directory": "."
-  },
+  "main": "worker.js",
+  "assets": { "directory": ".", "binding": "ASSETS" },
   // الدومين: wrangler يربطه لوحده لأن hybara.net.ly على نفس حساب Cloudflare
   "routes": [{ "pattern": "babline.hybara.net.ly", "custom_domain": true }],
+  // تخزين طلبات «زيد موقعك». لما ندير الـKV في Cloudflare، نشيلوا // من السطور اللي تحت ونحطوا الـid
+  // "kv_namespaces": [{ "binding": "SUBMISSIONS", "id": "TODO" }],
   "previews": {}
 }

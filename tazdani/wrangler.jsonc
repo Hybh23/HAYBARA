@@ -1,8 +1,10 @@
 {
-  // تزداني على Cloudflare Workers: ملفات ثابتة من هذا الفولدر. Root directory = tazdani
+  // تزداني على Cloudflare Workers: الملفات الثابتة من هذا الفولدر، وworker.js يجاوب على /api/rates بس.
+  // في Cloudflare: Deploy command = npx wrangler deploy --config tazdani/wrangler.jsonc
   "name": "tazdani",
   "compatibility_date": "2026-09-01",
-  "assets": { "directory": "." },
+  "main": "worker.js",
+  "assets": { "directory": ".", "binding": "ASSETS" },
   "routes": [{ "pattern": "tazdani.hybara.net.ly", "custom_domain": true }],
   "previews": {}
 }
