@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  صفحة المراجعة متاعنا: نشوفوا فيها اللي بعتوه الناس من «زيد موقعك» و«الرابط غلط؟».
+  الرابط: babline.hybara.net.ly/admin.html . تحتاج ADMIN_KEY (نفس السر اللي في Cloudflare).
+  لكل طلب: «انسخ سطر للجدول» يعطينا سطر CSV جاهز نلصقوه في data/services.csv بعد ما نتحققوا منه،
+  و«خلصت» يمسحه من القائمة.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>بابلاين · المراجعة</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin { padding-block: 32px 60px; display: grid; gap: 14px; }
+  .admin input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); min-width: 0; flex: 1; }
+  .admin .bar2 { display: flex; gap: 8px; }
+  .admin button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+  .admin button.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .sub { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 6px; }
+  .sub.report { border-color: var(--warn); }
+  .sub dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; }
+  .sub dt { color: var(--sub); }
+  .sub dd { overflow-wrap: anywhere; }
+  .sub .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <main class="wrap admin">
+    <h1>طلبات بابلاين</h1>
+    <div class="bar2">
+      <input id="key" type="password" placeholder="ADMIN_KEY" autocomplete="current-password">
+      <button type="button" id="load">افتح</button>
+    </div>
+    <p id="msg" class="count" role="status"></p>
+    <div id="subs"></div>
+  </main>
+<script>
+  // المفتاح يتحفظ في المتصفح هذا بس، باش ما نكتبوهش كل مرة
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  try { $("key").value = localStorage.getItem("babline:admin") || ""; } catch {}
+
+  const csvCell = (v) => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  // نفس ترتيب الأعمدة في data/services.csv. verified_on فاضي: نعبّوه بعد ما نتحققوا بإيدنا
+  function csvRow(s) {
+    const id = (s.website || s.android || s.ios || s.name).replace(/^https?:\/\/(www\.)?/, "").split(/[./]/)[0].toLowerCase().replace(/[^a-z0-9]/g, "") || "new";
+    return [id, s.name, s.category, s.type, s.description, s.website, s.android, s.ios, "لا", "", "", "من نموذج الإضافة" + (s.owner ? "، صاحبه هو اللي بعته" : "")].map((v) => csvCell(String(v ?? ""))).join(",");
+  }
+
+  async function api(method, query = "") {
+    const res = await fetch("/api/submissions" + query, { method, headers: { authorization: "Bearer " + $("key").value.trim() } });
+    if (res.status === 401) throw new Error("المفتاح غلط.");
+    if (res.status === 503) throw new Error("التخزين (KV) لسا ما تربطش.");
+    if (!res.ok) throw new Error("صار خطأ، جرب مرة ثانية.");
+    return res.json();
+  }
+
+  async function load() {
+    try { localStorage.setItem("babline:admin", $("key").value.trim()); } catch {}
+    $("msg").textContent = "قاعد يحمّل...";
+    try {
+      const subs = await api("GET");
+      $("msg").textContent = subs.length ? `${subs.length} طلب` : "ما فيش طلبات جديدة.";
+      $("subs").innerHTML = subs.map((s) => `
+        <article class="sub${s.kind === "report" ? " report" : ""}">
+          <strong>${s.kind === "report" ? "رابط غلط: " : ""}${esc(s.name)}</strong>
+          <dl>
+            ${s.about ? `<dt>الخدمة</dt><dd>${esc(s.about)}</dd>` : ""}
+            ${s.category ? `<dt>القسم</dt><dd>${esc(s.category)} · ${esc(s.type)}</dd>` : ""}
+            ${s.website ? `<dt>الموقع</dt><dd><a href="${esc(s.website)}" target="_blank" rel="noopener noreferrer">${esc(s.website)}</a></dd>` : ""}
+            ${s.android ? `<dt>Android</dt><dd><a href="${esc(s.android)}" target="_blank" rel="noopener noreferrer">${esc(s.android)}</a></dd>` : ""}
+            ${s.ios ? `<dt>iPhone</dt><dd><a href="${esc(s.ios)}" target="_blank" rel="noopener noreferrer">${esc(s.ios)}</a></dd>` : ""}
+            ${s.description ? `<dt>${s.kind === "report" ? "الغلط" : "الوصف"}</dt><dd>${esc(s.description)}</dd>` : ""}
+            ${s.contact ? `<dt>التواصل</dt><dd>${esc(s.contact)}</dd>` : ""}
+            <dt>وصل</dt><dd>${esc(s.at.slice(0, 16).replace("T", " "))}${s.owner ? " · صاحبه" : ""}</dd>
+          </dl>
+          <div class="acts">
+            ${s.kind === "add" ? `<button type="button" class="ghost" data-copy="${esc(csvRow(s))}">انسخ سطر للجدول</button>` : ""}
+            <button type="button" data-done="${esc(s.key)}">خلصت</button>
+          </div>
+        </article>`).join("");
+    } catch (e) {
+      $("msg").textContent = e.message;
+    }
+  }
+
+  $("load").addEventListener("click", load);
+  $("subs").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.copy) {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "تنسخ ✓"; }
+      catch { prompt("انسخ السطر:", b.dataset.copy); }
+    } else if (b.dataset.done) {
+      try { await api("DELETE", "?key=" + encodeURIComponent(b.dataset.done)); b.closest(".sub").remove(); }
+      catch (err) { $("msg").textContent = err.message; }
+    }
+  });
+</script>
+</body>
+</html>

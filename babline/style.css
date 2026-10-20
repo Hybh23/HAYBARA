@@ -128,3 +128,26 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .add .todo { font-size: 14px; }
 .foot { padding: 28px 0 40px; font-size: 15px; }
 .foot .small { margin-top: 6px; font-size: 13px; color: var(--sub); }
+
+/* ===== نموذج «زيد موقعك» ===== */
+.add-form { display: grid; gap: 12px; margin-top: 18px; max-width: 640px; }
+.add-form .f { display: grid; gap: 4px; font-size: 14px; color: var(--sub); }
+.add-form input[type=text], .add-form input[type=url], .add-form select {
+  width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--text);
+  padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+}
+.add-form .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.add-form .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.add-form .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.add-form .seg label { text-align: center; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-weight: 600; }
+.add-form .seg input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.add-form .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.add-form .check { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.add-form .trap { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.send {
+  justify-self: start; font: inherit; font-weight: 600; font-size: 16px; padding: 12px 26px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+}
+.send:disabled { opacity: .6; }
+.form-msg { font-size: 15px; color: var(--text); min-height: 1.6em; }
+.report { font: inherit; font-size: 12px; color: var(--sub); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }

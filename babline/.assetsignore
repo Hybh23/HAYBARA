@@ -4,3 +4,4 @@ wrangler.jsonc
 README.md
 tools/
 data/babline-sheet.xlsx
+worker.js

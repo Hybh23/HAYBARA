@@ -62,10 +62,53 @@
 
     <section class="add" id="add">
       <div class="wrap">
-        <h2>عندك موقع ولا تطبيق ليبي؟</h2>
-        <p>ابعتلنا الاسم والرابط وشن يدير، ونراجعوه قبل ما ننزلوه. ولو لقيت رابط غلط هني، قولنا ونصلحوه.</p>
-        <!-- نحطوا هني رابط النموذج ولا الواتساب لما يجهز -->
-        <p class="todo">قريب: نموذج الإضافة.</p>
+        <h2 id="add-title">عندك موقع ولا تطبيق ليبي؟</h2>
+        <p>ابعتلنا الاسم والرابط وشن يدير. نراجعوه ونتحققوا منه بإيدنا قبل ما ينزل في الدليل.</p>
+
+        <form id="add-form" class="add-form" novalidate>
+          <div class="seg" role="radiogroup" aria-label="شن تبي">
+            <input type="radio" name="kind" id="kind-add" value="add" checked><label for="kind-add">زيد خدمة</label>
+            <input type="radio" name="kind" id="kind-report" value="report"><label for="kind-report">رابط غلط</label>
+          </div>
+          <input type="hidden" id="f-about">
+          <label class="f">الاسم
+            <input id="f-name" type="text" maxlength="80" required>
+          </label>
+          <div class="pair" id="f-meta">
+            <label class="f">القسم
+              <select id="f-category"></select>
+            </label>
+            <label class="f">النوع
+              <select id="f-type">
+                <option value="website">موقع</option>
+                <option value="app">تطبيق</option>
+                <option value="both">موقع وتطبيق</option>
+              </select>
+            </label>
+          </div>
+          <label class="f">رابط الموقع
+            <input id="f-website" type="url" dir="ltr" inputmode="url" placeholder="https://" maxlength="300">
+          </label>
+          <div class="pair" id="f-apps">
+            <label class="f">رابط Google Play
+              <input id="f-android" type="url" dir="ltr" inputmode="url" placeholder="https://play.google.com/..." maxlength="300">
+            </label>
+            <label class="f">رابط App Store
+              <input id="f-ios" type="url" dir="ltr" inputmode="url" placeholder="https://apps.apple.com/..." maxlength="300">
+            </label>
+          </div>
+          <label class="f" id="f-desc-label">شن تدير بيه؟ (سطر واحد)
+            <input id="f-description" type="text" maxlength="300">
+          </label>
+          <label class="check" id="f-owner-wrap"><input id="f-owner" type="checkbox"> الموقع ولا التطبيق متاعي</label>
+          <label class="f">كيف نتواصلوا معاك لو احتجنا (اختياري)
+            <input id="f-contact" type="text" maxlength="100" autocomplete="email">
+          </label>
+          <!-- فخ للبوتات: مخفي على الناس -->
+          <label class="trap" aria-hidden="true">Company<input id="f-company" type="text" tabindex="-1" autocomplete="off"></label>
+          <button class="send" type="submit">ابعت</button>
+          <p class="form-msg" id="form-msg" role="status"></p>
+        </form>
       </div>
     </section>
   </main>
