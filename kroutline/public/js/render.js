@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -25,9 +25,15 @@ const ICON = {
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
 };
-// الإطار الصغير اللي فيه العنوان («أفراح عائلة ...»)
-const CARTOUCHE =
-  '<svg class="cart-bg" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M6 50 Q26 50 36 30 Q46 8 78 8 H222 Q254 8 264 30 Q274 50 294 50 Q274 50 264 70 Q254 92 222 92 H78 Q46 92 36 70 Q26 50 6 50 Z"/></svg>';
+// الإطار اللي فيه العنوان («أفراح عائلة ...»): الشكل واللون يختارهم الزبون من المحرر
+function frame(c) {
+  const shape = findShape(c.frameShape);
+  const color = findColor(c.frameColor);
+  if (!shape.path) return `<div class="cartouche lines"><span>${esc(c.title)}</span></div>`;
+  return `<div class="cartouche" style="--ink:${color.ink}">
+    <svg class="cart-bg" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="${shape.path}" fill="${color.fill}"/></svg>
+    <span>${esc(c.title)}</span></div>`;
+}
 
 // ===== الفتحة: الشاشة الأولى قبل ما يضغط =====
 function opening(t, c, guest, heroDate) {
@@ -115,7 +121,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
       </section>` : ""}
 
       <section class="sec poster ${t.images.paper ? "paper" : "card"} reveal" ${t.images.paper ? `style="background-image:url('${t.images.paper}')"` : ""}>
-        ${has(c.title) ? `<div class="cartouche">${CARTOUCHE}<span>${esc(c.title)}</span></div>` : ""}
+        ${has(c.title) ? frame(c) : ""}
         ${has(c.intro) ? `<p class="intro">${esc(c.intro)}</p>` : ""}
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}
         ${has(line.name) ? `<p class="big-name">${esc(line.name)}</p>` : ""}

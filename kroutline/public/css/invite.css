@@ -151,8 +151,11 @@ h2 { font-family: var(--ruqaa); font-weight: 700; font-size: 34px; line-height: 
 .poster { display: grid; justify-items: center; gap: 6px; }
 .cartouche { position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 3 / 1; margin-bottom: 10px; }
 .cart-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cart-bg path { fill: #C9D3BE; stroke: var(--gold); stroke-width: 2.5; }
-.cartouche span { position: relative; padding-inline: 16%; font-family: var(--ruqaa); font-weight: 700; font-size: 24px; line-height: 1.3; color: #FFFFFF; text-shadow: 0 1px 2px rgba(60, 70, 50, .35); text-wrap: balance; }
+.cart-bg path { stroke: var(--gold); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.cartouche span { position: relative; padding-inline: 16%; font-family: var(--ruqaa); font-weight: 700; font-size: 24px; line-height: 1.3; color: var(--ink, #FFFFFF); text-wrap: balance; }
+/* «خطوط بس»: بلا إطار، العنوان بين خطين ذهبيين */
+.cartouche.lines { aspect-ratio: auto; padding-block: 10px; border-block: 1px solid var(--gold); width: min(100%, 260px); }
+.cartouche.lines span { color: var(--gold); padding-inline: 0; }
 .intro { font-size: 17px; color: var(--sub); text-wrap: balance; }
 .invite-line { font-size: 20px; line-height: 1.8; text-wrap: balance; }
 .big-name { font-family: var(--ruqaa); font-weight: 700; font-size: clamp(54px, 16vw, 76px); line-height: 1.25; color: var(--brown); margin-block: 4px; }

@@ -86,6 +86,27 @@ export function shortTitle(c) {
   return occ.free ? c.title || c.name || "دعوة خاصة" : `${occ.phrase} ${c.name}`.trim();
 }
 
+// ===== إطار العنوان («أفراح عائلة ...») =====
+// الشكل: مسار SVG على مقاس 300×100 (فاضي = خطوط ذهبية بس، بلا إطار)
+export const FRAME_SHAPES = [
+  { id: "cartouche", label: "زخرفة", path: "M6 50 Q26 50 36 30 Q46 8 78 8 H222 Q254 8 264 30 Q274 50 294 50 Q274 50 264 70 Q254 92 222 92 H78 Q46 92 36 70 Q26 50 6 50 Z" },
+  { id: "arch", label: "قوس", path: "M16 96 V60 C16 38 52 34 92 28 C122 23 140 16 150 3 C160 16 178 23 208 28 C248 34 284 38 284 60 V96 Z" },
+  { id: "oval", label: "بيضاوي", path: "M150 6 C232 6 294 26 294 50 C294 74 232 94 150 94 C68 94 6 74 6 50 C6 26 68 6 150 6 Z" },
+  { id: "ribbon", label: "شريطة", path: "M8 16 H292 L274 50 L292 84 H8 L26 50 Z" },
+  { id: "lines", label: "خطوط بس", path: "" },
+];
+// اللون: تعبئة الإطار ولون الكتابة عليه (متقاربين في التباين باش العنوان يتقرا)
+export const FRAME_COLORS = [
+  { id: "sage", label: "زيتوني", fill: "#7F9174", ink: "#FFFFFF" },
+  { id: "rose", label: "وردي عتيق", fill: "#A86B74", ink: "#FFFFFF" },
+  { id: "wine", label: "عنابي", fill: "#6B2A38", ink: "#F3E2C0" },
+  { id: "navy", label: "كحلي", fill: "#24324F", ink: "#F3E2C0" },
+  { id: "ivory", label: "عاجي", fill: "#F7F1E6", ink: "#6E4A25" },
+  { id: "blush", label: "وردي فاتح", fill: "#F3E1DF", ink: "#7A4A50" },
+];
+export const findShape = (id) => FRAME_SHAPES.find((f) => f.id === id) || FRAME_SHAPES[0];
+export const findColor = (id) => FRAME_COLORS.find((f) => f.id === id) || FRAME_COLORS[0];
+
 // تنبيهات جاهزة (يختار منهم، ويقدر يكتب غيرهم)
 export const NOTE_PRESETS = [
   "منعاً للإحراج، جنة الأطفال منازلهم",
@@ -109,6 +130,8 @@ export function sampleContent(templateId) {
     template: templateId,
     occasion: "zifaf",
     title: "أفراح عائلة عزيز", // عنوان صغير فوق (اختياري)
+    frameShape: "cartouche",
+    frameColor: "sage",
     hostType: "family",
     host: "طه عزيز",
     side: "bride", // bride = من أهل العروسة، groom = من أهل العريس
