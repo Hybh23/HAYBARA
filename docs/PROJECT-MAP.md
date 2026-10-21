@@ -50,6 +50,7 @@ public/characters/      ← صور هيبارا PNG شفافة (تطلع من do
 docs/                   ← الشرح: هذا الملف، دليل تعديل النصوص، دليل الهوية، وورقة الشخصية (character/: الورقة الأصلية، وسكربت cut-sheet.py اللي يبدل المساكة ويقص الصور)
 wrangler.jsonc          ← إعداد Cloudflare: يقوله ينشر مجلد out/
 babline/, tazdani/      ← مواقع بروحها من نفس الـrepo، كل واحد Worker بروحه (Root directory = الفولدر)
+kroutline/              ← كروتلاين: دعوات زفاف يديرها الزبون بروحه ويدفع رصيد. Worker بروحه (Root directory = kroutline)
 invites/                ← دعوات مناسبات للعملاء، كل دعوة فولدر بروحها (invites/shaimaa-ahmed/). برا موقع HYBARA
 CLAUDE.md               ← المواصفات الكاملة للموقع وطريقة الشغل
 ```

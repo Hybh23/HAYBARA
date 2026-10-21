@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "babline/**",
     "tazdani/**",
     "invites/**",
+    "kroutline/**",
   ]),
 ]);
 

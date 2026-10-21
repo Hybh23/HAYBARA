@@ -1,0 +1,158 @@
+// صفحة الدعوة (invite.html). تخدم بثلاث طرق:
+//   /i/<slug>?to=فلان        ← الدعوة الحقيقية بعد الدفع، المحتوى من /api/i/<slug>
+//   invite.html?demo=<قالب>   ← «شوف المثال» من المعرض، بمحتوى مثال
+//   invite.html?preview=1     ← المعاينة داخل المحرر، المحتوى من localStorage ويتحدث مع الكتابة
+// المثال والمعاينة عليهم علامة، باش ما يتبعتوش للمعازيم بدل الرابط الحقيقي.
+
+import { renderInvite, icsFile, eventDate } from "./render.js";
+import { sampleContent, findTemplate, MUSIC } from "./templates.js";
+
+const q = new URLSearchParams(location.search);
+const root = document.getElementById("app");
+const guest = (q.get("to") || "").slice(0, 60);
+const DRAFT_KEY = "kl-draft";
+let opened = false;
+let timer = null;
+let audio = null;
+
+// المثال: تواريخ بعد شهر من توا باش العد التنازلي يبان
+function demoContent(tpl) {
+  const c = sampleContent(tpl);
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  c.events = [
+    { name: "ليلة الحنة", date: day(30), time: "19:00", venue: "قاعة مثال", address: "طرابلس", map: "https://maps.google.com" },
+    { name: "ليلة الزفة", date: day(32), time: "21:00", venue: "قاعة مثال", address: "طرابلس", map: "https://maps.google.com" },
+  ];
+  c.notes = ["نرجو الحضور قبل الموعد بنص ساعة"];
+  return c;
+}
+
+function mark(text) {
+  const m = document.getElementById("mark");
+  m.textContent = text;
+  m.hidden = false;
+}
+
+function show(c) {
+  clearInterval(timer);
+  const { events, target } = renderInvite(root, c, { guest });
+  const gate = root.querySelector(".gate");
+  if (opened) gate.classList.add("opened");
+  else document.body.classList.add("locked");
+
+  // فتح الدعوة
+  root.querySelectorAll(".hit, .hit-btn").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (opened) return;
+      opened = true;
+      gate.classList.add("opened");
+      startMusic(c);
+      setTimeout(() => document.body.classList.remove("locked"), 2200);
+    })
+  );
+
+  // العد التنازلي
+  if (target) {
+    const cells = {};
+    root.querySelectorAll(".count b").forEach((b) => (cells[b.dataset.u] = b));
+    const end = eventDate(target);
+    const tick = () => {
+      const left = end - Date.now();
+      if (left <= 0) {
+        root.querySelector(".count").hidden = true;
+        root.querySelector(".arrived").hidden = false;
+        return clearInterval(timer);
+      }
+      const s = Math.floor(left / 1000);
+      cells.d.textContent = Math.floor(s / 86400);
+      cells.h.textContent = Math.floor((s % 86400) / 3600);
+      cells.m.textContent = Math.floor((s % 3600) / 60);
+      cells.s.textContent = s % 60;
+    };
+    timer = setInterval(tick, 1000);
+    tick();
+  }
+
+  // زيد للتقويم
+  root.querySelectorAll("[data-ics]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const e = events[Number(b.dataset.ics)];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(icsFile(c, e));
+      a.download = "farah.ics";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    })
+  );
+
+  // الأقسام تظهر وحدة وحدة مع النزول
+  const io = new IntersectionObserver(
+    (list) => list.forEach((en) => en.isIntersecting && (en.target.classList.add("in"), io.unobserve(en.target))),
+    { threshold: 0.12 }
+  );
+  root.querySelectorAll(".reveal").forEach((s) => io.observe(s));
+}
+
+// ===== الموسيقى: تبدا مع ضغطة الفتح (المتصفح يمنعها قبل) =====
+const btn = document.getElementById("music");
+function startMusic(c) {
+  const track = MUSIC.find((m) => m.id === c.music);
+  if (!track) return;
+  audio = audio || new Audio(track.file);
+  audio.loop = true;
+  audio.play().then(() => { btn.hidden = false; btn.setAttribute("aria-pressed", "true"); }).catch(() => {});
+}
+btn.addEventListener("click", () => {
+  if (!audio) return;
+  if (audio.paused) audio.play().then(() => btn.setAttribute("aria-pressed", "true")).catch(() => {});
+  else { audio.pause(); btn.setAttribute("aria-pressed", "false"); }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!audio || btn.getAttribute("aria-pressed") !== "true") return;
+  if (document.hidden) audio.pause();
+  else audio.play().catch(() => {});
+});
+
+// ===== الورد اللي يطيح =====
+const fall = document.querySelector(".petals");
+const colors = ["#F1C9CF", "#F7DDE0", "#FFFFFF", "#E5D4F0"];
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement("i");
+  p.className = "petal";
+  p.style.cssText = `left:${(i * 8.3 + 3) % 100}%;--s:${8 + (i % 4) * 2}px;--c:${colors[i % 4]};--t:${11 + (i % 5) * 2}s;--d:${(i * 1.7) % 12}s;--sway:${(i % 2 ? 1 : -1) * (30 + i * 4)}px`;
+  fall.append(p);
+}
+
+// ===== منين نجيبوا المحتوى =====
+async function start() {
+  const slug = location.pathname.match(/^\/i\/([a-z0-9-]+)/)?.[1];
+  if (slug) {
+    const r = await fetch(`/api/i/${slug}`).catch(() => null);
+    if (!r || !r.ok) {
+      root.innerHTML = `<div class="missing"><h1>الدعوة مش موجودة</h1><p>يمكن الرابط ناقص حرف، ولا الدعوة لسا ما تفعّلتش.</p></div>`;
+      return;
+    }
+    const c = await r.json();
+    if (guest) document.title = `دعوة إلى ${guest} | ${c.bride} و${c.groom}`;
+    return show(c);
+  }
+
+  if (q.has("preview")) {
+    mark("معاينة: الرابط الحقيقي بعد الدفع");
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
+    show(c && findTemplate(c.template) ? c : demoContent(q.get("tpl") || "bab"));
+    // المحرر يبعت المحتوى الجديد مع كل كتابة
+    window.addEventListener("message", (ev) => {
+      if (ev.origin !== location.origin || ev.data?.type !== "kl-content") return;
+      opened = ev.data.opened ?? opened;
+      show(ev.data.content);
+    });
+    return;
+  }
+
+  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "bab";
+  mark("مثال: البيانات مش حقيقية");
+  show(demoContent(tpl));
+}
+start();
