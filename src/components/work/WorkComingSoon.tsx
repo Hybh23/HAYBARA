@@ -1,6 +1,6 @@
 // اللي يظهر بدل الأعمال لين يكون فيه مشروع حقيقي.
-// المربعات فيها أيقونات المشاريع اللي درناها (من src/data/work-icons.ts)، وبعدها علامة HYBARA.
-// لو المشاريع أقل من 5، المربعات الباقية تقعد فاضية: مكان المشروع الجاي.
+// المربعات فيها أيقونات المشاريع اللي درناها (من src/data/work-icons.ts).
+// علامة HYBARA والمربعات الفاضية يكمّلوا آخر صف بس، فالشبكة ديما صفوف كاملة.
 
 import { getAuditLink } from "@/lib/audit-link";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +13,10 @@ import type { Lang } from "@/lib/i18n";
 export function WorkComingSoon({ lang }: { lang: Lang }) {
   const audit = getAuditLink(lang);
   const t = getContent(lang).shared.workComingSoon;
+  // المربعات 3 في الصف. علامة HYBARA تطلع بس لو فيه مكان فاضي في آخر صف، باش الصفوف تكمل ديما
+  const showMark = workIcons.length % 3 !== 0;
+  const filled = workIcons.length + (showMark ? 1 : 0);
+  const empty = Math.max(6, Math.ceil(filled / 3) * 3) - filled;
   return (
     <div className="grid items-center gap-8 rounded-lg border border-dashed border-line p-6 sm:p-10 md:grid-cols-[1fr_auto]">
       <div>
@@ -39,12 +43,14 @@ export function WorkComingSoon({ lang }: { lang: Lang }) {
             <img src={w.src} alt={w.name} width={56} height={56} loading="lazy" className="size-14 rounded-sm" />
           </li>
         ))}
-        <li title="HYBARA" className="flex size-20 items-center justify-center rounded-md border border-line bg-card">
-          <LogoMark className="size-8 text-accent" />
-          <span className="sr-only">HYBARA</span>
-        </li>
-        {/* نكمّلوا الصفين (6 مربعات) بمربعات فاضية لين تجي مشاريع */}
-        {Array.from({ length: Math.max(0, 5 - workIcons.length) }).map((_, i) => (
+        {showMark && (
+          <li title="HYBARA" className="flex size-20 items-center justify-center rounded-md border border-line bg-card">
+            <LogoMark className="size-8 text-accent" />
+            <span className="sr-only">HYBARA</span>
+          </li>
+        )}
+        {/* مربعات فاضية لين يكمل الصف: مكان المشروع الجاي */}
+        {Array.from({ length: empty }).map((_, i) => (
           <li key={`empty-${i}`} aria-hidden="true" className="size-20 rounded-md border border-dashed border-line" />
         ))}
       </ul>
