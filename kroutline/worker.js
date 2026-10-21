@@ -47,6 +47,7 @@ function cleanContent(c) {
     frameShape: findShape(c.frameShape).id,
     frameColor: findColor(c.frameColor).id,
     frameEdge: findEdge(c.frameEdge).id,
+    tone: t.tones?.includes(c.tone) ? c.tone : t.tones?.[0] || "",
     hostType: findHost(c.hostType).id,
     host: str(c.host, LIMITS.text),
     side: pick(c.side, ["bride", "groom"], "bride"),

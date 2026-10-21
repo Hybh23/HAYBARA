@@ -6,7 +6,7 @@
 import {
   READY as TEMPLATES, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
   OCCASIONS, findOccasion, HOSTS, RELATIONS, genderOf, withPronoun, composeInvite, NOTE_PRESETS,
-  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES,
+  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES,
 } from "./templates.js";
 
 const q = new URLSearchParams(location.search);
@@ -95,6 +95,18 @@ function drawSentence() {
   $("#sentence").textContent = [l.lead, l.name, l.tail].filter(Boolean).join(" ");
 }
 
+// ===== لون القالب (للقوالب اللي عندها نفس الصور بأكثر من لون) =====
+function drawTones() {
+  const t = findTemplate(content.template);
+  $("#tone-box").hidden = !t?.tones;
+  if (!t?.tones) return;
+  if (!t.tones.includes(content.tone)) content.tone = t.tones[0];
+  $("#tones").innerHTML = t.tones.map(
+    (id) => `<input type="radio" name="tone" id="tn-${id}" value="${id}" ${id === content.tone ? "checked" : ""}>
+    <label for="tn-${id}"><i style="background:${TONES[id].dot}"></i><span>${TONES[id].label}</span></label>`
+  ).join("");
+}
+
 // ===== الإطار: شكل ولون، كل واحد برسمة صغيرة باش يختار بعينه =====
 function drawFrame() {
   const color = FRAME_COLORS.find((f) => f.id === content.frameColor) || FRAME_COLORS[0];
@@ -180,6 +192,7 @@ function fill() {
   }
   drawOccasions();
   drawPicker();
+  drawTones();
   drawEvents();
   drawNotes();
   drawGuests();
@@ -199,6 +212,7 @@ function read() {
     frameShape: F.frameShape.value || "cartouche",
     frameColor: F.frameColor.value || "sage",
     frameEdge: F.frameEdge.value || "gold",
+    tone: F.tone?.value || "",
     hostType: F.hostType.value || "family",
     host: F.host.value.trim(),
     side: F.side.value || "bride",
@@ -255,6 +269,11 @@ form.addEventListener("change", (e) => {
     drawMode();
   }
   // الرسمات الصغيرة متاع الأشكال تاخذ اللون المختار
+  if (e.target.name === "template") {
+    read();
+    drawTones();
+    read();
+  }
   if (e.target.name === "frameColor" || e.target.name === "frameEdge") {
     read();
     drawFrame();

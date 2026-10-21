@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, TONES } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -38,6 +38,7 @@ function frame(c) {
 
 // ===== الفتحة: الشاشة الأولى قبل ما يضغط =====
 function opening(t, c, guest, heroDate) {
+  const img = imagesFor(t, c.tone);
   const occ = findOccasion(c.occasion);
   const to = has(guest) ? `<p class="to">إلى: <b>${esc(guest)}</b></p>` : "";
   const pre = esc(c.title || occ.phrase || "دعوة خاصة");
@@ -46,13 +47,13 @@ function opening(t, c, guest, heroDate) {
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
 
   // الفتحات بالصور: door وenvelope بصورتين (مقفول ومفتوح)، bloom وردة تكبر وتختفي على الجنينة
-  if (["door", "envelope", "bloom"].includes(t.opening)) {
-    const two = Boolean(t.images.open);
+  if (["door", "envelope", "bloom", "gatefold"].includes(t.opening)) {
+    const two = Boolean(img.open);
     return `
-    <header class="gate photo-gate ${t.opening}-gate${two ? " two" : ""}" style="--blur:url('${t.images.closed}')">
+    <header class="gate photo-gate ${t.opening}-gate${two ? " two" : ""}" style="--blur:url('${img.closed}')">
       <div class="stage">
-        <img class="shot shut" src="${t.images.closed}" width="768" height="1376" fetchpriority="high" alt="${esc(t.alt || "")}">
-        ${two ? `<img class="shot open" src="${t.images.open}" width="768" height="1376" alt="" aria-hidden="true">` : ""}
+        <img class="shot shut" src="${img.closed}" width="768" height="1376" fetchpriority="high" alt="${esc(t.alt || "")}">
+        ${two ? `<img class="shot open" src="${img.open}" width="768" height="1376" alt="" aria-hidden="true">` : ""}
         <div class="flash" aria-hidden="true"></div>
         <div class="veil" aria-hidden="true"></div>
         ${to}
@@ -63,7 +64,7 @@ function opening(t, c, guest, heroDate) {
     </header>`;
   }
   const cls = t.opening === "paper" ? "paper-gate" : "plain-gate";
-  const inner = t.opening === "paper" ? `class="sheet" style="background-image:url('${t.images.paper}')"` : 'class="curtain"';
+  const inner = t.opening === "paper" ? `class="sheet" style="background-image:url('${img.paper}')"` : 'class="curtain"';
   return `
     <header class="gate ${cls}">
       <div class="stage">
@@ -99,7 +100,12 @@ function facts(e, i) {
 export function renderInvite(root, c, { guest = "" } = {}) {
   const t = findTemplate(c.template) || findTemplate("hadi");
   const occ = findOccasion(c.occasion);
+  const img = imagesFor(t, c.tone);
   document.body.dataset.tpl = t.id;
+  // لون الاسم الكبير يمشي مع لون القالب
+  const tone = t.tones ? TONES[t.tones.includes(c.tone) ? c.tone : t.tones[0]] : null;
+  if (tone) document.body.style.setProperty("--brown", tone.ink);
+  else document.body.style.removeProperty("--brown");
 
   const events = (c.events || []).filter((e) => has(e.name) || has(e.date) || has(e.venue));
   // countdown رقم الليلة في قائمة المحرر، ولو ما عندهاش تاريخ ناخذوا أول ليلة فيها تاريخ
@@ -116,14 +122,14 @@ export function renderInvite(root, c, { guest = "" } = {}) {
     <main class="content">
       <span id="sec-start"></span>
       ${marriage && c.verse ? `
-      <section class="sec verse reveal">
+      <section class="sec verse reveal${img.verse ? " framed" : ""}" ${img.verse ? `style="background-image:url('${img.verse}')"` : ""}>
         <p class="basmala">بسم الله الرحمن الرحيم</p>
         ${ORN}
         <p class="ayah">${VERSE}</p>
         <p class="ref">سورة الروم، الآية 21</p>
       </section>` : ""}
 
-      <section class="sec poster ${t.images.paper ? "paper" : "card"} reveal" ${t.images.paper ? `style="background-image:url('${t.images.paper}')"` : ""}>
+      <section class="sec poster ${img.paper ? "paper" : "card"}${t.tones ? " framed-card" : ""} reveal" ${img.paper ? `style="background-image:url('${img.paper}')"` : ""}>
         ${has(c.title) ? frame(c) : ""}
         ${has(c.intro) ? `<p class="intro">${esc(c.intro)}</p>` : ""}
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}

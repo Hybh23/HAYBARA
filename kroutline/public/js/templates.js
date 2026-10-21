@@ -60,6 +60,26 @@ export const TEMPLATES = [
     cover: "/img/warda-beida/rose.webp",
     images: { closed: "/img/warda-beida/rose.webp", open: "/img/warda-beida/garden.webp" },
   },
+  // الغلاف: كرت بجناحين مربوطين بشريطة وختم شمع. الضغطة على الختم تفتح الجناحين.
+  // نفس الصور بخمس ألوان (tools/recolor.py)، والزبون يختار. {tone} يتبدل باللون المختار.
+  {
+    id: "ghilaf",
+    name: "الغلاف",
+    price: 40,
+    tag: "كرت بختم شمع، بخمس ألوان",
+    opening: "gatefold",
+    hint: "اضغطوا على الختم",
+    alt: "كرت دعوة بجناحين مربوطين بشريطة وختم شمع",
+    cover: "/img/ghilaf/closed-wine.webp",
+    tones: ["wine", "rose", "sage", "blue", "gold"],
+    images: {
+      closed: "/img/ghilaf/closed-{tone}.webp",
+      open: "/img/ghilaf/open-{tone}.webp",
+      paper: "/img/ghilaf/frame-{tone}.webp",
+      verse: "/img/ghilaf/columns-{tone}.webp",
+    },
+    soon: true, // نستنوا صور متاعنا (الصور اللي جربنا بيها شغل مصمم ثاني)
+  },
   {
     id: "hadi",
     name: "هادي",
@@ -151,6 +171,20 @@ export const FRAME_COLORS = [
   { id: "sky", label: "سماوي", fill: "#9DB4C8", ink: "#FFFFFF" },
   { id: "lilac", label: "ليلكي", fill: "#B9A6C9", ink: "#FFFFFF" },
 ];
+// ألوان القوالب اللي عندها tones: اسم اللون، ودائرة صغيرة للمحرر، ولون الاسم الكبير
+export const TONES = {
+  wine: { label: "عنابي", dot: "#7A2F3C", ink: "#6B2A38" },
+  rose: { label: "وردي", dot: "#D99AA5", ink: "#9A5A66" },
+  sage: { label: "أخضر", dot: "#6F8A66", ink: "#4D6646" },
+  blue: { label: "أزرق", dot: "#6E87A6", ink: "#3E5674" },
+  gold: { label: "ذهبي", dot: "#B49660", ink: "#6E5630" },
+};
+// صور القالب باللون المختار
+export function imagesFor(t, tone) {
+  const pick = t.tones?.includes(tone) ? tone : t.tones?.[0];
+  return Object.fromEntries(Object.entries(t.images).map(([k, v]) => [k, pick ? v.replace("{tone}", pick) : v]));
+}
+
 // لون الحافة
 export const FRAME_EDGES = [
   { id: "gold", label: "ذهبية", color: "#A88A52" },
@@ -186,6 +220,7 @@ export function sampleContent(templateId) {
     frameShape: "cartouche",
     frameColor: "sage",
     frameEdge: "gold",
+    tone: "", // لون القالب (للقوالب اللي عندها ألوان)
     hostType: "family",
     host: "طه عزيز",
     side: "bride", // bride = من أهل العروسة، groom = من أهل العريس
