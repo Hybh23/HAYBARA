@@ -5,12 +5,12 @@
 // المثال والمعاينة عليهم علامة، باش ما يتبعتوش للمعازيم بدل الرابط الحقيقي.
 
 import { renderInvite, icsFile, eventDate } from "./render.js";
-import { sampleContent, findTemplate, MUSIC } from "./templates.js";
+import { sampleContent, findTemplate, MUSIC, shortTitle } from "./templates.js";
 
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("app");
 let guest = "";
-const DRAFT_KEY = "kl-draft";
+const PREVIEW_KEY = "kl-preview"; // المحرر يحط فيه المحتوى قبل ما يفتح المعاينة
 let opened = false;
 let timer = null;
 let audio = null;
@@ -19,11 +19,7 @@ let audio = null;
 function demoContent(tpl) {
   const c = sampleContent(tpl);
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  c.events = [
-    { name: "ليلة الحنة", date: day(30), time: "19:00", venue: "قاعة مثال", address: "طرابلس", map: "https://maps.google.com" },
-    { name: "ليلة الزفة", date: day(32), time: "21:00", venue: "قاعة مثال", address: "طرابلس", map: "https://maps.google.com" },
-  ];
-  c.notes = ["نرجو الحضور قبل الموعد بنص ساعة"];
+  c.events = [{ name: "", date: day(30), time: "20:00", venue: "قاعة الغزالة", address: "طرابلس", map: "https://maps.google.com" }];
   return c;
 }
 
@@ -135,14 +131,23 @@ async function start() {
     const data = await r.json();
     const c = data.content;
     guest = data.guest || "";
-    if (guest) document.title = `دعوة إلى ${guest} | ${c.bride} و${c.groom}`;
+    document.title = guest ? `دعوة إلى ${guest} | ${shortTitle(c)}` : shortTitle(c);
     return show(c);
   }
 
   if (q.has("preview")) {
     mark("معاينة: الرابط الحقيقي بعد الدفع");
+    // على الموبايل المعاينة صفحة كاملة، فنحطوا زر يرجع للمحرر
+    const back = q.get("back");
+    if (back && back.startsWith("/edit")) {
+      const a = document.createElement("a");
+      a.className = "back-edit";
+      a.href = back;
+      a.textContent = "رجوع للتعديل";
+      document.body.append(a);
+    }
     let c = null;
-    try { c = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
+    try { c = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
     // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
     const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
     const first = c && findTemplate(c.template) ? c : demoContent(q.get("tpl") || "bab");

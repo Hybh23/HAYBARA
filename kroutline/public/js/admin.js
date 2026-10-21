@@ -1,3 +1,5 @@
+import { shortTitle } from "./templates.js";
+
 // الإدارة: نجيبوا الطلبات من /api/admin/orders، ونفعّلوا ولا نرفضوا.
 // قبل ما نضغط «تأكيد»: نشوفوا في الموبايل إن الرصيد وصل من الرقم المكتوب وبنفس المبلغ.
 const $ = (s) => document.querySelector(s);
@@ -22,7 +24,7 @@ function draw() {
       const page = `${location.origin}/order?o=${o.token}`;
       return `
       <li class="admin-item">
-        <div class="row"><b>${esc(c.bride)} و${esc(c.groom)}</b><span class="pill ${o.status}">${ST[o.status]}</span></div>
+        <div class="row"><b>${esc(shortTitle(c))}</b><span class="hint">${esc(c.host || "")}</span><span class="pill ${o.status}">${ST[o.status]}</span></div>
         <div class="meta">
           <span><span class="num">${o.price}</span> د.ل</span><span>${NET[o.network] || ""}</span>
           <span class="num">${esc(o.payer)}</span><span>${time}</span><span>${esc(o.template)}</span>${c.guestsOn ? `<span>${(c.guests || []).length} معزوم باسمه</span>` : ""}

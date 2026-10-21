@@ -1,4 +1,5 @@
 // صفحة الطلب: نجيبوا حالة الطلب من /api/orders/<token> ونرسموا الصفحة على حسبها.
+import { shortTitle } from "./templates.js";
 const q = new URLSearchParams(location.search);
 const token = q.get("o") || "";
 const box = document.getElementById("order");
@@ -27,7 +28,7 @@ function active(o) {
   const link = `${location.origin}/i/${o.slug}`;
   const c = o.content;
   const msgFor = (name, url) =>
-    `https://wa.me/?text=${encodeURIComponent(`السلام عليكم${name ? ` ${name}` : ""}، يسعدنا تشريفكم في فرح ${c.bride} و${c.groom}. الدعوة هني: ${url}`)}`;
+    `https://wa.me/?text=${encodeURIComponent(`السلام عليكم${name ? ` ${name}` : ""}، يسعدنا تشريفكم في ${shortTitle(c)}. الدعوة هني: ${url}`)}`;
   const guests = o.guests || [];
   return `
     <section class="status active">

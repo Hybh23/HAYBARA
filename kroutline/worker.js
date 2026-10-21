@@ -16,7 +16,7 @@
 //   - سر ADMIN_KEY
 //   - PAY_LIBYANA و/أو PAY_MADAR: الأرقام اللي يحوّلوا عليها الرصيد. لو مش موجودين، الطلب مقفول.
 
-import { findTemplate, LIMITS } from "./public/js/templates.js";
+import { findTemplate, findOccasion, findHost, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS } from "./public/js/templates.js";
 
 const MAX_ORDERS_PER_HOUR = 5;
 const PENDING_DAYS = 14; // الطلب اللي ما تأكدش يتمسح وحده بعد أسبوعين
@@ -33,17 +33,25 @@ const slugOk = (v) => (/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(v) ? v : "")
 const randomId = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 
 // ننظفوا المحتوى ونخلوا بس الخانات اللي نعرفوها. أي حاجة زايدة تطيح.
+const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
+
 function cleanContent(c) {
   if (!c || typeof c !== "object") return null;
   const t = findTemplate(c.template);
   if (!t) return null;
+  const occ = findOccasion(c.occasion);
   const out = {
     template: t.id,
-    bride: str(c.bride, LIMITS.text),
-    groom: str(c.groom, LIMITS.text),
-    brideFamily: str(c.brideFamily, LIMITS.text),
-    groomFamily: str(c.groomFamily, LIMITS.text),
+    occasion: occ.id,
+    title: str(c.title, LIMITS.text),
+    hostType: findHost(c.hostType).id,
+    host: str(c.host, LIMITS.text),
+    side: pick(c.side, ["bride", "groom"], "bride"),
+    gender: pick(c.gender, ["f", "m"], "f"),
+    relation: "",
+    name: str(c.name, LIMITS.text),
     intro: str(c.intro, LIMITS.long),
+    body: str(c.body, LIMITS.long),
     events: (Array.isArray(c.events) ? c.events : []).slice(0, LIMITS.events).map((e) => ({
       name: str(e?.name, LIMITS.text),
       date: dateOk(e?.date),
@@ -54,18 +62,21 @@ function cleanContent(c) {
     })),
     countdown: Math.max(0, Math.min(LIMITS.events - 1, Number(c.countdown) || 0)),
     notes: (Array.isArray(c.notes) ? c.notes : []).slice(0, LIMITS.notes).map((n) => str(n, LIMITS.text * 2)).filter(Boolean),
-    verse: Boolean(c.verse),
-    dua: Boolean(c.dua),
+    verse: Boolean(c.verse) && Boolean(occ.marriage),
+    dua: Boolean(c.dua) && Boolean(occ.marriage),
     closing: str(c.closing, LIMITS.text),
     music: str(c.music, 30),
     guestsOn: Boolean(c.guestsOn),
     guests: [],
   };
+  // الصلة لازم تكون من القائمة وتمشي مع بنت ولا ولد
+  out.relation = pick(c.relation, RELATIONS[genderOf(out)], "");
   if (out.guestsOn) {
     const names = (Array.isArray(c.guests) ? c.guests : []).map((n) => str(n, LIMITS.guest)).filter(Boolean);
     out.guests = [...new Set(names)].slice(0, LIMITS.guests);
   }
-  if (!out.bride || !out.groom) return null;
+  // لازم اسم صاحب المناسبة، ولا (في الدعوة العادية) نص
+  if (occ.free ? !out.body && !out.name : !out.name) return null;
   return out;
 }
 
@@ -202,8 +213,9 @@ async function invitePage(request, env, slug, code) {
   const inv = await invitationBySlug(env, slug, code);
   if (!inv) return page;
   const { content: c, guest } = inv;
-  const title = guest ? `دعوة خاصة إلى ${guest}` : `دعوة زفاف ${c.bride} و${c.groom}`;
-  const desc = `${c.bride} و${c.groom} يتشرفوا بدعوتكم`;
+  const title = guest ? `دعوة خاصة إلى ${guest}` : `دعوة ${shortTitle(c)}`;
+  const line = composeInvite(c);
+  const desc = [line.lead, line.name].filter(Boolean).join(" ").slice(0, 160) || "افتحوا الدعوة";
   const t = findTemplate(c.template);
   const set = (v) => ({ element: (el) => el.setAttribute("content", v) });
   let rw = new HTMLRewriter()
