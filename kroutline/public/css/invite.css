@@ -105,15 +105,19 @@ a { color: inherit; }
 @keyframes seal { 30% { transform: rotate(-1.2deg); } 60% { transform: rotate(1deg); } }
 .envelope-gate.opened .shot { transform: scale(1.16) translateY(-3%); transition-delay: .4s, .4s; }
 
-/* الوردة: تكبر لين تملأ الشاشة وتختفي، وتبان الصفحة من وسطها */
+/* الوردة: تكبر وتلف لين تختفي، ومن وراها تبان الجنينة وهي تقرب بشوية */
 .bloom-gate { background: #F7E6E4; }
-.bloom-gate .shot { transition: transform 2.4s cubic-bezier(.5, 0, .2, 1), opacity 1.6s ease .9s; }
-.bloom-gate.opened .shot { transform: scale(3.4) rotate(14deg); opacity: 0; }
-.bloom-gate .veil { background: radial-gradient(60% 50% at 50% 50%, rgba(255, 250, 248, .95), rgba(247, 230, 228, .9)); transition-delay: .9s; }
+.bloom-gate .shot.shut { z-index: 1; transition: transform 2.4s cubic-bezier(.5, 0, .2, 1), opacity 1.4s ease .9s; }
+.bloom-gate.opened .shot.shut { transform: scale(3.4) rotate(14deg); opacity: 0; }
+.bloom-gate .shot.open { transform: scale(1.2); transition: opacity 1.6s ease .7s, transform 7s cubic-bezier(.2, .6, .2, 1) .7s; }
+.bloom-gate.opened .shot.open { opacity: 1; transform: scale(1.04); }
+.bloom-gate .flash, .bloom-gate .veil { z-index: 2; }
+/* بلا جنينة: الصفحة تبان وردية فاتحة */
+.bloom-gate:not(.two) .veil { background: radial-gradient(60% 50% at 50% 50%, rgba(255, 250, 248, .95), rgba(247, 230, 228, .9)); transition-delay: .9s; }
 
-/* الجنينة: الصورة تدخل بشوية في الممر */
-.garden-gate .shot { transform-origin: 50% 58%; transition: transform 5s cubic-bezier(.3, 0, .2, 1); }
-.garden-gate.opened .shot { transform: scale(1.7); }
+/* ألوان كل وردة: الخلفية تحت تمشي مع لون الجنينة */
+body[data-tpl="warda-wardi"] { --ivory: #FBF1F0; --line: #F0DDDA; }
+body[data-tpl="warda-beida"] { --ivory: #FAF8F3; }
 
 .hit { position: absolute; inset: 0; z-index: 2; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .opened .hit { display: none; }

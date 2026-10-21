@@ -45,8 +45,8 @@ function opening(t, c, guest, heroDate) {
   const when = heroDate ? `<p class="when">${esc(heroDate)}</p>` : "";
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
 
-  // الفتحات بالصور: door وenvelope بصورتين (مقفول ومفتوح)، bloom وgarden بصورة وحدة تكبر
-  if (["door", "envelope", "bloom", "garden"].includes(t.opening)) {
+  // الفتحات بالصور: door وenvelope بصورتين (مقفول ومفتوح)، bloom وردة تكبر وتختفي على الجنينة
+  if (["door", "envelope", "bloom"].includes(t.opening)) {
     const two = Boolean(t.images.open);
     return `
     <header class="gate photo-gate ${t.opening}-gate${two ? " two" : ""}" style="--blur:url('${t.images.closed}')">
