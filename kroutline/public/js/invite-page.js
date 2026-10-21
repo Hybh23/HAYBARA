@@ -33,8 +33,11 @@ function show(c) {
   clearInterval(timer);
   const { events, target } = renderInvite(root, c, { guest });
   const gate = root.querySelector(".gate");
-  if (opened) gate.classList.add("opened");
-  else document.body.classList.add("locked");
+  // باقي الدعوة ما يبانش لين تكمل حركة الفتح: هكي السحبة على الموبايل ما تنزلش بيه لتحت
+  if (opened) {
+    gate.classList.add("opened");
+    document.body.classList.add("is-open");
+  }
 
   // فتح الدعوة
   root.querySelectorAll(".hit, .hit-btn").forEach((b) =>
@@ -43,7 +46,10 @@ function show(c) {
       opened = true;
       gate.classList.add("opened");
       startMusic(c);
-      setTimeout(() => document.body.classList.remove("locked"), 2200);
+      setTimeout(() => {
+        document.body.classList.add("is-open");
+        window.scrollTo(0, 0);
+      }, 2200);
     })
   );
 

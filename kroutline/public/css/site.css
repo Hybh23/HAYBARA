@@ -91,15 +91,17 @@ textarea { resize: vertical; min-height: 64px; }
 .steps b { display: block; }
 .steps p { color: var(--sub); font-size: 15px; }
 
-.tpls { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.tpl { display: grid; gap: 10px; }
+/* قالبين جنب بعض على الموبايل، وثلاثة على الشاشة الكبيرة */
+.tpls { display: grid; gap: 16px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tpl { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tpl .cover { aspect-ratio: 768 / 1376; max-height: 420px; border-radius: 18px; background: var(--accent-soft) center / cover no-repeat; border: 1px solid var(--border); display: grid; place-items: center; }
 .tpl .cover .type { font-family: var(--logo); font-size: 40px; color: var(--accent); }
-.tpl .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.tpl h3 { font-size: 18px; }
-.tpl .tag { font-size: 14px; color: var(--sub); }
-.tpl .price { font-weight: 700; font-size: 17px; white-space: nowrap; }
-.tpl .row { display: flex; gap: 8px; }
+.tpl .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.tpl h3 { font-size: 16px; }
+.tpl .tag { font-size: 13px; color: var(--sub); line-height: 1.5; }
+.tpl .price { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.tpl .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tpl .row .btn { padding-inline: 8px; }
 
 .feats { list-style: none; display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .feats b { display: block; }
@@ -110,6 +112,7 @@ textarea { resize: vertical; min-height: 64px; }
 .foot { padding: 28px 0 44px; color: var(--sub); font-size: 14px; border-top: 1px solid var(--border); }
 
 @media (min-width: 820px) {
+  .tpls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
   .hero { grid-template-columns: 1.15fr .85fr; padding-top: 64px; }
   .steps { grid-template-columns: repeat(4, 1fr); }
   .steps li { grid-template-columns: 1fr; }

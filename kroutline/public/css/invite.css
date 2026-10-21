@@ -19,7 +19,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { font-family: var(--amiri); font-size: 19px; line-height: 1.9; color: var(--text); background: var(--ivory); overflow-x: hidden; }
-body.locked { overflow: hidden; height: 100svh; }
+/* قبل الفتح: الشاشة الأولى بس، وباقي الدعوة مش موجود (مش مخفي بس) باش ما تنزلش الصفحة */
+.content { display: none; }
+body.is-open .content { display: block; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
 a { color: inherit; }
@@ -147,7 +149,7 @@ body[data-tpl="warda-beida"] { --ivory: #FAF8F3; }
   background: var(--c, #F1C9CF); border-radius: 80% 0 80% 0; opacity: 0;
   animation: fall var(--t, 12s) linear var(--d, 0s) infinite;
 }
-body.locked .petal { animation-play-state: paused; }
+body:not(.is-open) .petal { animation-play-state: paused; }
 @keyframes fall {
   10% { opacity: .85; }
   50% { transform: translate(var(--sway, 40px), 50vh) rotate(180deg); }

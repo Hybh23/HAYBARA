@@ -8,7 +8,7 @@ document.getElementById("tpls").innerHTML = TEMPLATES.map(
     <div class="meta"><h3>${t.name}</h3><span class="price"><span class="num">${t.price}</span> د.ل</span></div>
     <p class="tag">${t.tag}</p>
     <div class="row">
-      <a class="btn small ghost" href="/invite?demo=${t.id}">شوف المثال</a>
+      <a class="btn small ghost" href="/invite?demo=${t.id}">معاينة</a>
       <a class="btn small" href="/edit?tpl=${t.id}">اختار هذا</a>
     </div>
   </article>`
