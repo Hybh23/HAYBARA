@@ -61,8 +61,11 @@ export function sampleContent(templateId) {
     dua: true,
     closing: "بانتظاركم",
     music: "",
+    // كل معزوم برابط فيه اسمه: يتحدد هني قبل الدفع بس، وبعد التأكيد ما يتبدلش
+    guestsOn: false,
+    guests: [],
   };
 }
 
 // الحدود: نفسها في المحرر وفي الـWorker
-export const LIMITS = { text: 80, long: 400, events: 6, notes: 6 };
+export const LIMITS = { text: 80, long: 400, events: 6, notes: 6, guests: 300, guest: 60 };

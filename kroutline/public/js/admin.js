@@ -25,7 +25,7 @@ function draw() {
         <div class="row"><b>${esc(c.bride)} و${esc(c.groom)}</b><span class="pill ${o.status}">${ST[o.status]}</span></div>
         <div class="meta">
           <span><span class="num">${o.price}</span> د.ل</span><span>${NET[o.network] || ""}</span>
-          <span class="num">${esc(o.payer)}</span><span>${time}</span><span>${esc(o.template)}</span>
+          <span class="num">${esc(o.payer)}</span><span>${time}</span><span>${esc(o.template)}</span>${c.guestsOn ? `<span>${(c.guests || []).length} معزوم باسمه</span>` : ""}
         </div>
         ${o.status === "active"
           ? `<div class="row"><a class="btn small ghost" href="/i/${o.slug}" target="_blank" rel="noopener">/i/${esc(o.slug)}</a><button class="btn small ghost" type="button" data-copy="${page}">انسخ رابط صفحة الطلب</button></div>`

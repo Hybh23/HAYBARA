@@ -1,5 +1,5 @@
 // صفحة الدعوة (invite.html). تخدم بثلاث طرق:
-//   /i/<slug>?to=فلان        ← الدعوة الحقيقية بعد الدفع، المحتوى من /api/i/<slug>
+//   /i/<slug>[/<code>]       ← الدعوة الحقيقية بعد الدفع، المحتوى من /api/i/<slug>. الرمز = معزوم باسمه
 //   invite.html?demo=<قالب>   ← «شوف المثال» من المعرض، بمحتوى مثال
 //   invite.html?preview=1     ← المعاينة داخل المحرر، المحتوى من localStorage ويتحدث مع الكتابة
 // المثال والمعاينة عليهم علامة، باش ما يتبعتوش للمعازيم بدل الرابط الحقيقي.
@@ -9,7 +9,7 @@ import { sampleContent, findTemplate, MUSIC } from "./templates.js";
 
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("app");
-const guest = (q.get("to") || "").slice(0, 60);
+let guest = "";
 const DRAFT_KEY = "kl-draft";
 let opened = false;
 let timer = null;
@@ -125,14 +125,16 @@ for (let i = 0; i < 12; i++) {
 
 // ===== منين نجيبوا المحتوى =====
 async function start() {
-  const slug = location.pathname.match(/^\/i\/([a-z0-9-]+)/)?.[1];
+  const [, slug, code] = location.pathname.match(/^\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?/) || [];
   if (slug) {
-    const r = await fetch(`/api/i/${slug}`).catch(() => null);
+    const r = await fetch(`/api/i/${slug}${code ? `/${code}` : ""}`).catch(() => null);
     if (!r || !r.ok) {
       root.innerHTML = `<div class="missing"><h1>الدعوة مش موجودة</h1><p>يمكن الرابط ناقص حرف، ولا الدعوة لسا ما تفعّلتش.</p></div>`;
       return;
     }
-    const c = await r.json();
+    const data = await r.json();
+    const c = data.content;
+    guest = data.guest || "";
     if (guest) document.title = `دعوة إلى ${guest} | ${c.bride} و${c.groom}`;
     return show(c);
   }
@@ -141,11 +143,16 @@ async function start() {
     mark("معاينة: الرابط الحقيقي بعد الدفع");
     let c = null;
     try { c = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
-    show(c && findTemplate(c.template) ? c : demoContent(q.get("tpl") || "bab"));
+    // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
+    const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
+    const first = c && findTemplate(c.template) ? c : demoContent(q.get("tpl") || "bab");
+    pickGuest(first);
+    show(first);
     // المحرر يبعت المحتوى الجديد مع كل كتابة
     window.addEventListener("message", (ev) => {
       if (ev.origin !== location.origin || ev.data?.type !== "kl-content") return;
       opened = ev.data.opened ?? opened;
+      pickGuest(ev.data.content);
       show(ev.data.content);
     });
     return;
@@ -153,6 +160,7 @@ async function start() {
 
   const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "bab";
   mark("مثال: البيانات مش حقيقية");
+  guest = "عائلة الورفلي";
   show(demoContent(tpl));
 }
 start();

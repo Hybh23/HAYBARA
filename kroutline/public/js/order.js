@@ -13,10 +13,11 @@ function pending(o) {
     <section class="status pending">
       <h1>استلمنا طلبك</h1>
       <p>نتأكدوا إن <b><span class="num">${o.price}</span> د.ل</b> وصلت، وبعدها يطلع رابط الدعوة هني. الصفحة تتحدث وحدها.</p>
+      <p class="hint">تقدر تعدل لين يتأكد الدفع. بعدها الدعوة تتقفل.</p>
     </section>
     <section class="panel">
       <h2>احفظ رابط الصفحة هذي</h2>
-      <p class="hint">هو اللي ترجع بيه وتعدل منه. ما فيش حساب ولا كلمة سر.</p>
+      <p class="hint">هو اللي ترجع بيه. ما فيش حساب ولا كلمة سر.</p>
       ${copyRow("self", location.href)}
     </section>
     <a class="btn ghost" href="/edit?o=${token}">عدّل الدعوة قبل التأكيد</a>`;
@@ -24,58 +25,54 @@ function pending(o) {
 
 function active(o) {
   const link = `${location.origin}/i/${o.slug}`;
+  const c = o.content;
+  const msgFor = (name, url) =>
+    `https://wa.me/?text=${encodeURIComponent(`السلام عليكم${name ? ` ${name}` : ""}، يسعدنا تشريفكم في فرح ${c.bride} و${c.groom}. الدعوة هني: ${url}`)}`;
+  const guests = o.guests || [];
   return `
     <section class="status active">
       <h1>دعوتك جاهزة</h1>
-      <p>هذا رابطها. أي تعديل تديره يبان في نفس الرابط.</p>
+      <p>${guests.length ? "كل معزوم عنده رابط فيه اسمه. اضغط «ابعت» جنب كل اسم." : "هذا رابطها، ابعته للمعازيم."}</p>
       ${copyRow("link", link)}
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <a class="btn small" href="${link}" target="_blank" rel="noopener">افتح الدعوة</a>
-        <a class="btn small ghost" href="/edit?o=${token}">عدّل الدعوة</a>
+        ${guests.length ? "" : `<a class="btn small ghost" href="${msgFor("", link)}" target="_blank" rel="noopener">ابعت على واتساب</a>`}
       </div>
+      <p class="hint" style="margin-top:10px">الدعوة تأكدت وتقفلت، ما عادش تتعدل.</p>
     </section>
+    ${guests.length ? `
     <section class="panel">
-      <h2>ابعت لكل معزوم باسمه</h2>
-      <p class="hint">اكتب الأسماء، كل اسم في سطر. كل واحد ياخذ رابط فيه «إلى: اسمه»، وزر يفتح واتساب برسالة جاهزة.</p>
-      <textarea id="names" placeholder="خالتي فاطمة&#10;عائلة الورفلي"></textarea>
-      <ul class="guests" id="guests"></ul>
-    </section>
+      <h2>المعازيم (<span class="num">${guests.length}</span>)</h2>
+      <ul class="guests" id="guests">
+        ${guests.map((g) => `<li data-code="${g.code}"><span>${esc(g.name)}</span><a class="btn small" data-name="${g.code}" href="${msgFor(g.name, `${link}/${g.code}`)}" target="_blank" rel="noopener">ابعت</a></li>`).join("")}
+      </ul>
+    </section>` : ""}
     <section class="panel">
       <h2>احفظ رابط الصفحة هذي</h2>
-      <p class="hint">منها تعدل وتبعت. ما فيش حساب ولا كلمة سر.</p>
+      <p class="hint">منها تبعت للمعازيم. ما فيش حساب ولا كلمة سر.</p>
       ${copyRow("self", location.href)}
     </section>`;
-
 }
 
-function guestsList(o) {
-  const link = `${location.origin}/i/${o.slug}`;
-  const c = o.content;
-  const key = `kl-guests-${token}`;
-  const ta = document.getElementById("names");
-  const ul = document.getElementById("guests");
+// نعلموا على اللي بعتناله باش ما نعاودوش (في الجهاز هذا بس)
+function markSent() {
+  const key = `kl-sent-${token}`;
   let sent = {};
-  try { ta.value = localStorage.getItem(key) || ""; sent = JSON.parse(localStorage.getItem(key + "-sent") || "{}"); } catch { /* عادي */ }
-  const draw = () => {
-    const names = [...new Set(ta.value.split("\n").map((s) => s.trim()).filter(Boolean))].slice(0, 300);
-    ul.innerHTML = names
-      .map((n) => {
-        const url = `${link}?to=${encodeURIComponent(n)}`;
-        const text = `السلام عليكم ${n}، يسعدنا تشريفكم في فرح ${c.bride} و${c.groom}. الدعوة هني: ${url}`;
-        return `<li class="${sent[n] ? "sent" : ""}"><span>${esc(n)}</span><a class="btn small" data-name="${esc(n)}" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${sent[n] ? "تبعتت" : "ابعت"}</a></li>`;
-      })
-      .join("");
-  };
-  ta.addEventListener("input", () => { try { localStorage.setItem(key, ta.value); } catch { /* عادي */ } draw(); });
-  // نعلموا على اللي بعتناله باش ما نعاودوش
-  ul.addEventListener("click", (e) => {
+  try { sent = JSON.parse(localStorage.getItem(key) || "{}"); } catch { /* عادي */ }
+  const paint = () =>
+    document.querySelectorAll("#guests li").forEach((li) => {
+      const on = Boolean(sent[li.dataset.code]);
+      li.classList.toggle("sent", on);
+      li.querySelector("a").textContent = on ? "تبعتت" : "ابعت";
+    });
+  document.getElementById("guests")?.addEventListener("click", (e) => {
     const a = e.target.closest("[data-name]");
     if (!a) return;
     sent[a.dataset.name] = 1;
-    try { localStorage.setItem(key + "-sent", JSON.stringify(sent)); } catch { /* عادي */ }
-    setTimeout(draw, 300);
+    try { localStorage.setItem(key, JSON.stringify(sent)); } catch { /* عادي */ }
+    setTimeout(paint, 300);
   });
-  draw();
+  paint();
 }
 
 async function load() {
@@ -88,7 +85,7 @@ async function load() {
   if (o.status === "active") {
     clearInterval(poll);
     box.innerHTML = active(o);
-    guestsList(o);
+    markSent();
   } else if (o.status === "rejected") {
     clearInterval(poll);
     box.innerHTML = `<section class="status rejected"><h1>ما وصلناش التحويل</h1><p>لو حوّلت فعلاً، كلمنا وابعتلنا الرقم اللي حوّلت منه.</p></section>`;

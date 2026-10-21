@@ -22,7 +22,12 @@ async function load() {
       return null;
     }
     order = await r.json();
-    $("#mode-note").textContent = "تعدّل في دعوة موجودة. التعديل يبان في نفس الرابط لما تحفظ.";
+    // بعد التأكيد الدعوة تتقفل
+    if (order.status !== "pending") {
+      $("#mode-note").textContent = "الدعوة هذي تأكدت وتقفلت، ما عادش تتعدل.";
+      return null;
+    }
+    $("#mode-note").textContent = "تعدّل قبل التأكيد. بعد ما يتأكد الدفع الدعوة تتقفل.";
     $("#next").textContent = "احفظ التعديل";
     return order.content;
   }
@@ -86,6 +91,9 @@ function fill() {
   form.elements.verse.checked = Boolean(content.verse);
   form.elements.dua.checked = Boolean(content.dua);
   form.elements.notes.value = (content.notes || []).join("\n");
+  form.elements.guestsOn.checked = Boolean(content.guestsOn);
+  form.elements.guests.value = (content.guests || []).join("\n");
+  drawGuests();
   if (MUSIC.length) {
     $("#music-field").hidden = false;
     form.elements.music.innerHTML = `<option value="">بلا موسيقى</option>` + MUSIC.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
@@ -109,6 +117,8 @@ function read() {
     dua: f.dua.checked,
     notes: f.notes.value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, LIMITS.notes),
     closing: f.closing.value.trim(),
+    guestsOn: f.guestsOn.checked,
+    guests: [...new Set(f.guests.value.split("\n").map((s) => s.trim().slice(0, LIMITS.guest)).filter(Boolean))].slice(0, LIMITS.guests),
     music: MUSIC.length ? f.music.value : "",
     countdown: Number($("#countdown").value) || 0,
     events: [...document.querySelectorAll(".ev")].map((div) => {
@@ -117,6 +127,13 @@ function read() {
       return e;
     }),
   };
+}
+
+function drawGuests() {
+  const on = form.elements.guestsOn.checked;
+  $("#guests-box").hidden = !on;
+  const n = new Set(form.elements.guests.value.split("\n").map((s) => s.trim()).filter(Boolean)).size;
+  $("#guests-count").textContent = n ? `${n} اسم${n > LIMITS.guests ? ` (الحد ${LIMITS.guests})` : ""}` : "";
 }
 
 // ===== المعاينة =====
@@ -135,6 +152,7 @@ frames.forEach((fr) => fr.addEventListener("load", () => post(fr)));
 
 form.addEventListener("input", (e) => {
   if (e.target.dataset.k === "name") drawCountdown();
+  if (e.target.name === "guests" || e.target.name === "guestsOn") drawGuests();
   changed();
 });
 form.addEventListener("change", changed);
@@ -176,6 +194,11 @@ function valid() {
   if (!content.bride || !content.groom) {
     msg.textContent = "نحتاجوا اسم العروس واسم العريس.";
     form.elements[content.bride ? "groom" : "bride"].focus();
+    return false;
+  }
+  if (content.guestsOn && !content.guests.length) {
+    msg.textContent = "اخترت كل معزوم باسمه: اكتب الأسماء، ولا شيل العلامة.";
+    form.elements.guests.focus();
     return false;
   }
   msg.textContent = "";

@@ -2,13 +2,14 @@
 //   GET  /api/config                ← أرقام تحويل الرصيد (من متغيرات Cloudflare، مش من الكود)
 //   POST /api/orders                ← الزبون يبعت الدعوة بعد ما حوّل الرصيد. يرجع token سري
 //   GET  /api/orders/<token>        ← صفحة الطلب: الحالة، والرابط لما يتفعّل
-//   PUT  /api/orders/<token>        ← تعديل الدعوة (قبل وبعد التفعيل)
-//   GET  /api/i/<slug>              ← محتوى الدعوة المفعّلة بس
-//   GET  /i/<slug>                  ← صفحة الدعوة، بعنوان ووصف واتساب متاعها
+//   PUT  /api/orders/<token>        ← تعديل الدعوة قبل التأكيد بس. بعد التأكيد تتقفل
+//   GET  /api/i/<slug>[/<code>]     ← محتوى الدعوة المفعّلة بس (واسم المعزوم لو فيه رمز)
+//   GET  /i/<slug>[/<code>]         ← صفحة الدعوة، بعنوان ووصف واتساب متاعها
 //   GET  /api/admin/orders          ← كل الطلبات (admin.html). يحتاج ADMIN_KEY
 //   POST /api/admin/orders/<token>  ← {action: "activate"|"reject", slug?}
 //
-// ما فيش حسابات: الـtoken اللي في رابط صفحة الطلب هو المفتاح. اللي عنده الرابط يقدر يعدل.
+// ما فيش حسابات: الـtoken اللي في رابط صفحة الطلب هو المفتاح.
+// أسماء المعازيم: كل اسم ياخذ رمز عشوائي (/i/<slug>/<code>)، باش ما حد يكتب اسم من عنده في الرابط.
 //
 // يحتاج من Cloudflare:
 //   - KV اسمه ORDERS (الـid في wrangler.jsonc)
@@ -57,9 +58,21 @@ function cleanContent(c) {
     dua: Boolean(c.dua),
     closing: str(c.closing, LIMITS.text),
     music: str(c.music, 30),
+    guestsOn: Boolean(c.guestsOn),
+    guests: [],
   };
+  if (out.guestsOn) {
+    const names = (Array.isArray(c.guests) ? c.guests : []).map((n) => str(n, LIMITS.guest)).filter(Boolean);
+    out.guests = [...new Set(names)].slice(0, LIMITS.guests);
+  }
   if (!out.bride || !out.groom) return null;
   return out;
+}
+
+// كل اسم ياخذ رمز. لو الاسم كان موجود قبل نخلوا نفس الرمز
+function syncGuests(o) {
+  const old = new Map((o.guestCodes || []).map((g) => [g.name, g.code]));
+  o.guestCodes = o.content.guests.map((name) => ({ name, code: old.get(name) || randomId(6) }));
 }
 
 const getOrder = (env, token) => (/^[a-z0-9]{24}$/.test(token) ? env.ORDERS.get(`order:${token}`, "json") : null);
@@ -67,7 +80,7 @@ const putOrder = (env, o) =>
   env.ORDERS.put(`order:${o.token}`, JSON.stringify(o), o.status === "active" ? {} : { expirationTtl: PENDING_DAYS * 86400 });
 
 // اللي يشوفه الزبون في صفحة الطلب (من غير بيانات الإدارة)
-const publicOrder = (o) => ({ status: o.status, template: o.template, price: o.price, slug: o.slug || "", content: o.content, createdAt: o.createdAt });
+const publicOrder = (o) => ({ status: o.status, template: o.template, price: o.price, slug: o.slug || "", content: o.content, guests: o.guestCodes || [], createdAt: o.createdAt });
 
 async function createOrder(request, env) {
   if (!env.PAY_LIBYANA && !env.PAY_MADAR) return json({ error: "payments_closed" }, 503);
@@ -98,6 +111,7 @@ async function createOrder(request, env) {
     content,
     createdAt: new Date().toISOString(),
   };
+  syncGuests(order);
   await putOrder(env, order);
   return json({ token: order.token });
 }
@@ -105,7 +119,8 @@ async function createOrder(request, env) {
 async function updateOrder(request, env, token) {
   const o = await getOrder(env, token);
   if (!o) return json({ error: "not_found" }, 404);
-  if (o.status === "rejected") return json({ error: "rejected" }, 409);
+  // بعد التأكيد الدعوة تتقفل: لا تعديل ولا أسماء جديدة
+  if (o.status !== "pending") return json({ error: "locked" }, 409);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
   const content = cleanContent(body.content);
@@ -115,6 +130,7 @@ async function updateOrder(request, env, token) {
   o.content = content;
   o.template = content.template;
   o.updatedAt = new Date().toISOString();
+  syncGuests(o);
   await putOrder(env, o);
   return json({ ok: true });
 }
@@ -168,20 +184,24 @@ async function adminAction(request, env, token) {
   return json({ ok: true, slug: o.slug || "" });
 }
 
-async function invitationBySlug(env, slug) {
+// المحتوى اللي يشوفه المعزوم: من غير قائمة الأسماء الكاملة، بس اسمه هو
+async function invitationBySlug(env, slug, code = "") {
   if (!slugOk(slug)) return null;
   const token = await env.ORDERS.get(`slug:${slug}`);
   const o = token && (await getOrder(env, token));
-  return o && o.status === "active" ? o.content : null;
+  if (!o || o.status !== "active") return null;
+  const { guests: _all, guestsOn: _on, ...content } = o.content;
+  const guest = code ? (o.guestCodes || []).find((g) => g.code === code)?.name || "" : "";
+  return { content, guest };
 }
 
 // صفحة الدعوة: نفس invite.html، بس بعنوان ووصف فيهم الأسماء (يبانوا في واتساب)
-async function invitePage(request, env, slug) {
+async function invitePage(request, env, slug, code) {
   const url = new URL(request.url);
   const page = await env.ASSETS.fetch(new Request(`${url.origin}/invite`, request));
-  const c = await invitationBySlug(env, slug);
-  if (!c) return page;
-  const guest = str(url.searchParams.get("to"), 60);
+  const inv = await invitationBySlug(env, slug, code);
+  if (!inv) return page;
+  const { content: c, guest } = inv;
   const title = guest ? `دعوة خاصة إلى ${guest}` : `دعوة زفاف ${c.bride} و${c.groom}`;
   const desc = `${c.bride} و${c.groom} يتشرفوا بدعوتكم`;
   const t = findTemplate(c.template);
@@ -201,7 +221,10 @@ export default {
     const p = url.pathname;
     const m = (re) => p.match(re)?.[1];
 
-    if (p.startsWith("/i/")) return invitePage(request, env, m(/^\/i\/([a-z0-9-]+)\/?$/) || "");
+    if (p.startsWith("/i/")) {
+      const [, slug = "", code = ""] = p.match(/^\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?\/?$/) || [];
+      return invitePage(request, env, slug, code);
+    }
     if (!p.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!env.ORDERS) return json({ error: "not_ready" }, 503);
 
@@ -219,10 +242,10 @@ export default {
       if (request.method === "PUT") return updateOrder(request, env, token);
     }
 
-    const slug = m(/^\/api\/i\/([a-z0-9-]+)$/);
-    if (slug) {
-      const c = await invitationBySlug(env, slug);
-      return c ? json(c) : json({ error: "not_found" }, 404);
+    const im = p.match(/^\/api\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?$/);
+    if (im) {
+      const inv = await invitationBySlug(env, im[1], im[2] || "");
+      return inv ? json(inv) : json({ error: "not_found" }, 404);
     }
 
     if (p.startsWith("/api/admin/")) {
