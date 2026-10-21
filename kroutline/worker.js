@@ -16,7 +16,7 @@
 //   - سر ADMIN_KEY
 //   - PAY_LIBYANA و/أو PAY_MADAR: الأرقام اللي يحوّلوا عليها الرصيد. لو مش موجودين، الطلب مقفول.
 
-import { findTemplate, findOccasion, findHost, findShape, findColor, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS } from "./public/js/templates.js";
+import { findTemplate, findOccasion, findHost, findShape, findColor, findEdge, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS } from "./public/js/templates.js";
 
 const MAX_ORDERS_PER_HOUR = 5;
 const PENDING_DAYS = 14; // الطلب اللي ما تأكدش يتمسح وحده بعد أسبوعين
@@ -46,6 +46,7 @@ function cleanContent(c) {
     title: str(c.title, LIMITS.text),
     frameShape: findShape(c.frameShape).id,
     frameColor: findColor(c.frameColor).id,
+    frameEdge: findEdge(c.frameEdge).id,
     hostType: findHost(c.hostType).id,
     host: str(c.host, LIMITS.text),
     side: pick(c.side, ["bride", "groom"], "bride"),

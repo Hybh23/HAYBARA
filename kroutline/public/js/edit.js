@@ -4,9 +4,9 @@
 // في آخر خطوة يبعت الطلب للـWorker (POST /api/orders)، ولا يحفظ التعديل (PUT) لو جاي من صفحة طلب.
 
 import {
-  TEMPLATES, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
+  READY as TEMPLATES, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
   OCCASIONS, findOccasion, HOSTS, RELATIONS, genderOf, withPronoun, composeInvite, NOTE_PRESETS,
-  FRAME_SHAPES, FRAME_COLORS,
+  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES,
 } from "./templates.js";
 
 const q = new URLSearchParams(location.search);
@@ -98,15 +98,20 @@ function drawSentence() {
 // ===== الإطار: شكل ولون، كل واحد برسمة صغيرة باش يختار بعينه =====
 function drawFrame() {
   const color = FRAME_COLORS.find((f) => f.id === content.frameColor) || FRAME_COLORS[0];
+  const edge = (FRAME_EDGES.find((f) => f.id === content.frameEdge) || FRAME_EDGES[0]).color;
   $("#shapes").innerHTML = FRAME_SHAPES.map(
     (s) => `<input type="radio" name="frameShape" id="fs-${s.id}" value="${s.id}" ${s.id === (content.frameShape || "cartouche") ? "checked" : ""}>
     <label for="fs-${s.id}"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">${
-      s.path ? `<path d="${s.path}" fill="${color.fill}" stroke="#A88A52" stroke-width="3" vector-effect="non-scaling-stroke"/>` : '<path d="M30 20 H270 M30 80 H270" stroke="#A88A52" stroke-width="3"/>'
+      s.path ? `<path d="${s.path}" fill="${color.fill}" stroke="${edge}" stroke-width="3" vector-effect="non-scaling-stroke"/>` : `<path d="M30 20 H270 M30 80 H270" stroke="${edge}" stroke-width="3"/>`
     }</svg><span>${s.label}</span></label>`
   ).join("");
   $("#swatches").innerHTML = FRAME_COLORS.map(
     (f) => `<input type="radio" name="frameColor" id="fc-${f.id}" value="${f.id}" ${f.id === color.id ? "checked" : ""}>
-    <label for="fc-${f.id}" title="${f.label}"><i style="background:${f.fill}"></i><span>${f.label}</span></label>`
+    <label for="fc-${f.id}" title="${f.label}"><i style="background:${f.fill};border-color:${edge}"></i><span>${f.label}</span></label>`
+  ).join("");
+  $("#edges").innerHTML = FRAME_EDGES.map(
+    (f) => `<input type="radio" name="frameEdge" id="fe-${f.id}" value="${f.id}" ${f.color === edge ? "checked" : ""}>
+    <label for="fe-${f.id}"><i style="background:${f.color}"></i><span>${f.label}</span></label>`
   ).join("");
 }
 
@@ -193,6 +198,7 @@ function read() {
     title: F.title.value.trim(),
     frameShape: F.frameShape.value || "cartouche",
     frameColor: F.frameColor.value || "sage",
+    frameEdge: F.frameEdge.value || "gold",
     hostType: F.hostType.value || "family",
     host: F.host.value.trim(),
     side: F.side.value || "bride",
@@ -249,7 +255,7 @@ form.addEventListener("change", (e) => {
     drawMode();
   }
   // الرسمات الصغيرة متاع الأشكال تاخذ اللون المختار
-  if (e.target.name === "frameColor") {
+  if (e.target.name === "frameColor" || e.target.name === "frameEdge") {
     read();
     drawFrame();
   }

@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite, findShape, findColor } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -29,8 +29,9 @@ const ICON = {
 function frame(c) {
   const shape = findShape(c.frameShape);
   const color = findColor(c.frameColor);
-  if (!shape.path) return `<div class="cartouche lines"><span>${esc(c.title)}</span></div>`;
-  return `<div class="cartouche" style="--ink:${color.ink}">
+  const edge = findEdge(c.frameEdge).color;
+  if (!shape.path) return `<div class="cartouche lines" style="--edge:${edge}"><span>${esc(c.title)}</span></div>`;
+  return `<div class="cartouche" style="--ink:${color.ink};--edge:${edge}">
     <svg class="cart-bg" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="${shape.path}" fill="${color.fill}"/></svg>
     <span>${esc(c.title)}</span></div>`;
 }
@@ -44,17 +45,19 @@ function opening(t, c, guest, heroDate) {
   const when = heroDate ? `<p class="when">${esc(heroDate)}</p>` : "";
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
 
-  if (t.opening === "door") {
+  // الفتحات بالصور: door وenvelope بصورتين (مقفول ومفتوح)، bloom وgarden بصورة وحدة تكبر
+  if (["door", "envelope", "bloom", "garden"].includes(t.opening)) {
+    const two = Boolean(t.images.open);
     return `
-    <header class="gate door-gate">
+    <header class="gate photo-gate ${t.opening}-gate${two ? " two" : ""}" style="--blur:url('${t.images.closed}')">
       <div class="stage">
-        <img class="shot shut" src="${t.images.closed}" width="768" height="1376" fetchpriority="high" alt="باب خشب محفور داير بيه ورد">
-        <img class="shot open" src="${t.images.open}" width="768" height="1376" alt="" aria-hidden="true">
+        <img class="shot shut" src="${t.images.closed}" width="768" height="1376" fetchpriority="high" alt="${esc(t.alt || "")}">
+        ${two ? `<img class="shot open" src="${t.images.open}" width="768" height="1376" alt="" aria-hidden="true">` : ""}
         <div class="flash" aria-hidden="true"></div>
         <div class="veil" aria-hidden="true"></div>
         ${to}
-        <button class="hit" type="button" aria-label="افتحوا الباب"></button>
-        <p class="tap" aria-hidden="true">اضغطوا على الباب</p>
+        <button class="hit" type="button" aria-label="${esc(t.hint)}"></button>
+        <p class="tap" aria-hidden="true">${esc(t.hint)}</p>
         <div class="names"><p class="pre">${pre}</p>${big}${when}${down}</div>
       </div>
     </header>`;

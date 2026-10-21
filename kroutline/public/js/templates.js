@@ -9,6 +9,8 @@ export const TEMPLATES = [
     price: 50,
     tag: "صور حقيقية وفتحة باب",
     opening: "door", // الضغطة تبدل صورة الباب المقفول بالمفتوح
+    hint: "اضغطوا على الباب",
+    alt: "باب خشب محفور داير بيه ورد",
     cover: "/img/bab/door-closed.webp",
     images: { closed: "/img/bab/door-closed.webp", open: "/img/bab/door-open.webp", paper: "/img/shared/paper.webp" },
   },
@@ -21,6 +23,44 @@ export const TEMPLATES = [
     cover: "/img/shared/paper.webp",
     images: { paper: "/img/shared/paper.webp" },
   },
+  // ===== قوالب جاهز كودها، تستنى صورها. soon: true يخبيها من المعرض والمحرر والـWorker =====
+  // لما نحطوا الصور في img/<id>/ بنفس الأسماء، نشيلوا soon ويطلعوا وحدهم.
+  {
+    id: "zarf",
+    name: "ظرف الدانتيل",
+    price: 40,
+    tag: "ظرف بختم شمع أحمر يتفتح",
+    opening: "envelope",
+    hint: "اضغطوا على الختم",
+    alt: "ظرف دانتيل أبيض عليه ختم شمع أحمر",
+    cover: "/img/zarf/closed.webp",
+    images: { closed: "/img/zarf/closed.webp", open: "/img/zarf/open.webp", paper: "/img/shared/paper.webp" },
+    soon: true,
+  },
+  {
+    id: "warda",
+    name: "الوردة",
+    price: 40,
+    tag: "وردة كبيرة تتفتح بضغطة",
+    opening: "bloom",
+    hint: "اضغطوا على الوردة",
+    alt: "وردة وردية كبيرة",
+    cover: "/img/warda/rose.webp",
+    images: { closed: "/img/warda/rose.webp", paper: "/img/shared/paper.webp" },
+    soon: true,
+  },
+  {
+    id: "jnina",
+    name: "جنينة الورد",
+    price: 40,
+    tag: "ممر ورد يدخلكم للدعوة",
+    opening: "garden",
+    hint: "اضغطوا وادخلوا",
+    alt: "ممر في جنينة ورد",
+    cover: "/img/jnina/garden.webp",
+    images: { closed: "/img/jnina/garden.webp", paper: "/img/shared/paper.webp" },
+    soon: true,
+  },
   {
     id: "hadi",
     name: "هادي",
@@ -32,7 +72,9 @@ export const TEMPLATES = [
   },
 ];
 
-export const findTemplate = (id) => TEMPLATES.find((t) => t.id === id);
+// القوالب اللي جاهزة (عندها صور). المعرض والمحرر والـWorker يشوفوا هذي بس
+export const READY = TEMPLATES.filter((t) => !t.soon);
+export const findTemplate = (id) => READY.find((t) => t.id === id);
 
 // ===== أنواع الدعوات =====
 // family: الدعوة من أهل العريس ولا أهل العروسة. marriage: يطلعلها الآية والدعاء. free: الزبون يكتب النص بروحه
@@ -103,7 +145,19 @@ export const FRAME_COLORS = [
   { id: "navy", label: "كحلي", fill: "#24324F", ink: "#F3E2C0" },
   { id: "ivory", label: "عاجي", fill: "#F7F1E6", ink: "#6E4A25" },
   { id: "blush", label: "وردي فاتح", fill: "#F3E1DF", ink: "#7A4A50" },
+  { id: "emerald", label: "زمردي", fill: "#1F5A48", ink: "#F3E2C0" },
+  { id: "black", label: "أسود", fill: "#1E1C1B", ink: "#E6CF9A" },
+  { id: "white", label: "أبيض", fill: "#FFFFFF", ink: "#6E4A25" },
+  { id: "champagne", label: "شمبانيا", fill: "#E9D9BC", ink: "#5E4422" },
+  { id: "sky", label: "سماوي", fill: "#9DB4C8", ink: "#FFFFFF" },
+  { id: "lilac", label: "ليلكي", fill: "#B9A6C9", ink: "#FFFFFF" },
 ];
+// لون الحافة
+export const FRAME_EDGES = [
+  { id: "gold", label: "ذهبية", color: "#A88A52" },
+  { id: "silver", label: "فضية", color: "#A3A9B1" },
+];
+export const findEdge = (id) => FRAME_EDGES.find((f) => f.id === id) || FRAME_EDGES[0];
 export const findShape = (id) => FRAME_SHAPES.find((f) => f.id === id) || FRAME_SHAPES[0];
 export const findColor = (id) => FRAME_COLORS.find((f) => f.id === id) || FRAME_COLORS[0];
 
@@ -132,6 +186,7 @@ export function sampleContent(templateId) {
     title: "أفراح عائلة عزيز", // عنوان صغير فوق (اختياري)
     frameShape: "cartouche",
     frameColor: "sage",
+    frameEdge: "gold",
     hostType: "family",
     host: "طه عزيز",
     side: "bride", // bride = من أهل العروسة، groom = من أهل العريس
