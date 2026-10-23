@@ -1,0 +1,15 @@
+{
+  // كروتلاين على Cloudflare Workers: الملفات من public/، وworker.js يجاوب على /api و/i/.
+  // في Cloudflare: Root directory = kroutline، وBuilds for Preview branches مطفية.
+  "name": "kroutline",
+  "compatibility_date": "2026-09-01",
+  "main": "worker.js",
+  // /i/ و/api/ مش ملفات، فيوصلوا للـWorker وحدهم
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "routes": [{ "pattern": "kroutline.hybara.net.ly", "custom_domain": true }],
+  // الطلبات والدعوات (KV اسمه kroutline-orders في Cloudflare). TODO: نحطوا الـid بعد ما نديروه
+  "kv_namespaces": [{ "binding": "ORDERS", "id": "TODO" }],
+  // ADMIN_KEY وPAY_LIBYANA وPAY_MADAR نحطوهم في Cloudflare بإيدنا، وkeep_vars يخليهم بعد كل نشر
+  "keep_vars": true,
+  "previews": {}
+}

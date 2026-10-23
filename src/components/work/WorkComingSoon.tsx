@@ -31,7 +31,8 @@ export function WorkComingSoon({ lang }: { lang: Lang }) {
           {t.button}
         </Button>
       </div>
-      <ul aria-label={t.iconsLabel} className="hidden grid-cols-3 gap-3 md:grid">
+      {/* المربعات تطلع على الموبايل زادة (قبل كانت مخفية تحت md، وأغلب الزوار على موبايل) */}
+      <ul aria-label={t.iconsLabel} className="grid grid-cols-3 gap-3 justify-self-center md:justify-self-auto">
         {workIcons.map((w) => (
           <li
             key={w.src}

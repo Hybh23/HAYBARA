@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  دعوة زفاف شيماء وأحمد. صفحة وحدة: باب مقفول، يتفتح بضغطة، وتحته تفاصيل الفرح.
+  البيانات (التواريخ، الصالات، الموسيقى) كلها في invite.js، والحركة في app.js، والشكل في style.css.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- دعوة خاصة: ما نبوهاش تطلع في جوجل -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F6F1E8">
+  <link rel="preload" as="image" href="img/door-open.webp">
+  <title>شيماء وأحمد | دعوة زفاف</title>
+  <meta name="description" content="بكل حب، ندعوكم لمشاركتنا فرحة زفاف شيماء وأحمد">
+  <meta property="og:title" content="شيماء وأحمد | دعوة زفاف">
+  <meta property="og:description" content="بكل حب، ندعوكم لمشاركتنا فرحتنا">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <!-- الورد اللي يطيح في الخلفية (يتعبى من app.js) -->
+  <div class="petals" aria-hidden="true"></div>
+
+  <!-- ===== الباب: صورتين، المقفول والمفتوح، والضغطة تبدل بيناتهم ===== -->
+  <header class="gate" id="gate">
+    <div class="stage">
+      <img class="shot shut" src="img/door-closed.webp" width="768" height="1376" fetchpriority="high"
+           alt="باب خشب محفور في المدينة القديمة، داير بيه ورد بنفسجي وأبيض">
+      <img class="shot open" src="img/door-open.webp" width="768" height="1376" alt="" aria-hidden="true">
+      <div class="flash" aria-hidden="true"></div>
+      <div class="veil" aria-hidden="true"></div>
+
+      <!-- الضغطة على أي مكان في الصورة تفتح الباب -->
+      <button class="hit" id="hit" type="button" aria-label="افتحوا الباب"></button>
+      <p class="tap" aria-hidden="true">اضغطوا على الباب</p>
+
+      <div class="names" id="names">
+        <p class="pre">فتحنا باب فرحتنا</p>
+        <p class="pair"><span class="nm" data-k="bride"></span> <span class="amp">&</span> <span class="nm" data-k="groom"></span></p>
+        <p class="when" id="hero-date"></p>
+        <a class="down" id="down" href="#bismillah">مرّروا للأسفل<span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="content">
+    <!-- ===== البسملة والآية ===== -->
+    <section class="sec verse reveal" id="bismillah">
+      <p class="basmala">بسم الله الرحمن الرحيم</p>
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <p class="ayah">﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ﴾</p>
+      <p class="ref">سورة الروم، الآية 21</p>
+    </section>
+
+    <!-- ===== نص الدعوة ===== -->
+    <section class="sec paper reveal">
+      <h2>دعوة زفاف</h2>
+      <p class="lead">بقلوبٍ يملؤها الفرح، وبفضل الله وتوفيقه، نتشرّف بدعوتكم لمشاركتنا فرحة العمر، وحضوركم يكمّل فرحتنا.</p>
+      <div class="couple">
+        <div class="who">
+          <span class="role">العروس</span>
+          <span class="nm" data-k="bride"></span>
+          <span class="fam" data-k="brideFamily"></span>
+        </div>
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3.1 1.6-1.9 3.1-3.1 5.2-3.1 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        <div class="who">
+          <span class="role">العريس</span>
+          <span class="nm" data-k="groom"></span>
+          <span class="fam" data-k="groomFamily"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== العد التنازلي ===== -->
+    <section class="sec reveal" id="countdown-sec" hidden>
+      <h2>باقي على فرحتنا</h2>
+      <div class="count" id="countdown" role="timer" aria-live="off">
+        <div><b data-u="d">0</b><span>يوم</span></div>
+        <div><b data-u="h">0</b><span>ساعة</span></div>
+        <div><b data-u="m">0</b><span>دقيقة</span></div>
+        <div><b data-u="s">0</b><span>ثانية</span></div>
+      </div>
+      <p class="arrived" id="arrived" hidden>جات الليلة اللي نستنوا فيها، ألف مبروك</p>
+    </section>
+
+    <!-- ===== أيام الفرح ===== -->
+    <section class="sec reveal">
+      <h2>أيام الفرح</h2>
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <ol class="events" id="events"></ol>
+    </section>
+
+    <!-- ===== تنبيهات (اختيارية) ===== -->
+    <section class="sec reveal" id="notes-sec" hidden>
+      <h2>تنبيهات</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+
+    <!-- ===== الدعاء ===== -->
+    <section class="sec dua reveal">
+      <svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>
+      <p class="dua-text">«بارك الله لكما، وبارك عليكما، وجمع بينكما في خير»</p>
+      <p class="ref">رواه أبو داود والترمذي</p>
+    </section>
+
+    <footer class="end reveal">
+      <p class="end-names"><span data-k="bride"></span> <span class="amp">&</span> <span data-k="groom"></span></p>
+      <p class="end-line">بانتظاركم</p>
+    </footer>
+  </main>
+
+  <!-- زر الموسيقى: يظهر بس لو ملف الموسيقى موجود -->
+  <button class="music" id="music" type="button" aria-label="إيقاف الموسيقى" aria-pressed="true" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  </button>
+
+  <!-- ===== الزخرفة الصغيرة اللي بين الأقسام ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- زخرفة صغيرة بين الأقسام -->
+      <symbol id="orn" viewBox="0 0 160 20">
+        <g fill="none" stroke="#C3A062" stroke-width="1.2" stroke-linecap="round">
+          <path d="M4 10 H58 M102 10 H156"/>
+          <path d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z"/>
+          <path d="M66 10 C70 5 75 6 76 10 C75 14 70 15 66 10 Z M94 10 C90 5 85 6 84 10 C85 14 90 15 94 10 Z"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="invite.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

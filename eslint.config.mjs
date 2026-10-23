@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     // بابلاين مشروع بروحه (HTML وJS عادي)، مش جزء من موقع HYBARA
     "babline/**",
     "tazdani/**",
+    "invites/**",
+    "kroutline/**",
   ]),
 ]);
 

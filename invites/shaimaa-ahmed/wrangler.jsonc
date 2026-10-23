@@ -1,0 +1,8 @@
+{
+  // دعوة شيماء وأحمد: ملفات ثابتة بس، بلا worker.
+  // في Cloudflare: Root directory = invites/shaimaa-ahmed
+  "name": "shaimaa-ahmed",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "." },
+  "previews": {}
+}

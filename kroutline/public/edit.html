@@ -1,0 +1,161 @@
+<!doctype html>
+<!--
+  المحرر: الزبون يعبي دعوته ويشوفها على اليسار (ولا بزر «معاينة» على الموبايل).
+  المسودة تتحفظ في جهازه (localStorage)، وما تطلعش للسيرفر إلا لما يبعت الطلب.
+  edit.html?tpl=bab   ← دعوة جديدة بقالب
+  edit.html?o=<token> ← تعديل طلب موجود
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF8F6">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <meta name="robots" content="noindex">
+  <title>صمم دعوتك | كروتلاين</title>
+</head>
+<body>
+  <header class="top"><div class="wrap top-row">
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="30" height="30">كروتلاين</a>
+    <a class="btn small ghost" href="/#templates">القوالب</a>
+  </div></header>
+  <main class="wrap editor">
+    <form class="form-col" id="form" novalidate>
+      <p class="hint" id="mode-note">المسودة تتحفظ في جهازك وانت تكتب.</p>
+
+      <section class="panel">
+        <h2>نوع الدعوة</h2>
+        <div class="chips" id="occasions" role="radiogroup" aria-label="نوع الدعوة"></div>
+      </section>
+
+      <section class="panel">
+        <h2>القالب</h2>
+        <div class="picker" id="picker"></div>
+        <div id="tone-box" hidden>
+          <span class="hint">لون القالب</span>
+          <div class="swatches" id="tones" role="radiogroup" aria-label="لون القالب"></div>
+        </div>
+      </section>
+
+      <!-- الأفراح والتخرج وعيد الميلاد: الجملة تتركب من الخانات -->
+      <section class="panel" id="composed">
+        <h2>صاحب الدعوة</h2>
+        <div class="seg" id="side-seg" role="radiogroup" aria-label="الدعوة من">
+          <input type="radio" name="side" id="s-b" value="bride"><label for="s-b">من أهل العروسة</label>
+          <input type="radio" name="side" id="s-g" value="groom"><label for="s-g">من أهل العريس</label>
+        </div>
+        <div class="seg" id="gender-seg" role="radiogroup" aria-label="صاحب المناسبة">
+          <input type="radio" name="gender" id="g-f" value="f"><label for="g-f">بنت</label>
+          <input type="radio" name="gender" id="g-m" value="m"><label for="g-m">ولد</label>
+        </div>
+        <div class="host-row">
+          <label class="f">من<select name="hostType" id="hostType"></select></label>
+          <label class="f">الاسم<input type="text" name="host" maxlength="80" placeholder="أحمد سعد"></label>
+        </div>
+        <div class="host-row">
+          <label class="f">الصلة<select name="relation" id="relation"></select></label>
+          <label class="f" id="name-label"><span>اسم صاحب المناسبة</span><input type="text" name="name" maxlength="80" required></label>
+        </div>
+        <div class="sentence" aria-live="polite"><span class="hint">هكي تطلع:</span><p id="sentence"></p></div>
+      </section>
+
+      <!-- الدعوة العادية: الزبون يكتب بروحه -->
+      <section class="panel" id="free" hidden>
+        <h2>نص الدعوة</h2>
+        <label class="f">الاسم بالخط الكبير (اختياري)<input type="text" name="freeName" maxlength="80"></label>
+        <label class="f">النص<textarea name="body" maxlength="400" rows="4" placeholder="يسعدنا دعوتكم لـ..."></textarea></label>
+      </section>
+
+      <section class="panel">
+        <h2>العنوان والمقدمة</h2>
+        <label class="f">عنوان صغير فوق (اختياري)<input type="text" name="title" maxlength="80" placeholder="أفراح عائلة مرزوق"></label>
+        <div id="frame-opts" class="frame-opts">
+          <span class="hint">شكل الإطار</span>
+          <div class="shapes" id="shapes" role="radiogroup" aria-label="شكل الإطار"></div>
+          <span class="hint">لون الإطار</span>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="لون الإطار"></div>
+          <span class="hint">الحافة</span>
+          <div class="swatches" id="edges" role="radiogroup" aria-label="لون الحافة"></div>
+        </div>
+        <label class="f">سطر قبل الدعوة (اختياري)<textarea name="intro" maxlength="400" rows="2" placeholder="في ليلة يزهو بها الفرح وتزهر فيها الأماني"></textarea></label>
+      </section>
+
+      <section class="panel">
+        <h2>الموعد</h2>
+        <div id="events"></div>
+        <button class="btn ghost small" type="button" id="add-event">+ زيد موعد ثاني</button>
+        <label class="f" id="countdown-field">العد التنازلي لـ<select name="countdown" id="countdown"></select></label>
+      </section>
+
+      <section class="panel">
+        <h2>تنبيهات</h2>
+        <div class="checks" id="note-presets"></div>
+        <label class="f">تنبيهات أخرى (كل وحدة في سطر)<textarea name="notes" rows="2"></textarea></label>
+      </section>
+
+      <section class="panel">
+        <h2>تفاصيل أخرى</h2>
+        <div id="marriage-opts" class="checks">
+          <label class="check"><input type="checkbox" name="verse"> البسملة وآية الروم</label>
+          <label class="check"><input type="checkbox" name="dua"> دعاء «بارك الله لكما»</label>
+        </div>
+        <label class="f">آخر سطر<input type="text" name="closing" maxlength="80" placeholder="حضوركم يتم لنا الفرح والسرور"></label>
+        <label class="f" id="music-field" hidden>الموسيقى<select name="music"></select></label>
+      </section>
+
+      <section class="panel">
+        <h2>المعازيم</h2>
+        <label class="check"><input type="checkbox" name="guestsOn"> كل معزوم برابط فيه اسمه</label>
+        <div id="guests-box" hidden>
+          <label class="f">الأسماء، كل اسم في سطر<textarea name="guests" rows="6" placeholder="خالتي فاطمة&#10;عائلة الورفلي"></textarea></label>
+          <p class="hint" id="guests-count"></p>
+        </div>
+        <p class="hint">نختاروها توا بس. بعد ما يتأكد الدفع، الأسماء ما تتزادش وما تتبدلش. ولو ما نبوهاش، ياخذوا الكل رابط واحد.</p>
+      </section>
+
+      <p class="msg err" id="form-msg" role="alert"></p>
+    </form>
+
+    <aside class="preview-wrap" aria-label="المعاينة">
+      <iframe class="preview-frame" id="frame" title="معاينة الدعوة"></iframe>
+    </aside>
+  </main>
+
+  <div class="bar">
+    <button class="btn ghost preview-only" type="button" id="open-preview">معاينة</button>
+    <button class="btn" type="button" id="next">خلصت، نبي الرابط</button>
+  </div>
+
+  <!-- الدفع -->
+  <div class="overlay" id="pay" hidden>
+    <div class="overlay-top"><b>الرابط الحقيقي</b><button class="btn small ghost" type="button" id="close-pay">رجوع</button></div>
+    <div class="wrap" style="overflow:auto;padding-block:20px 40px">
+      <form class="panel pay" id="pay-form" novalidate>
+        <p>سعر القالب</p>
+        <p class="amount"><span class="num" id="price">0</span> د.ل</p>
+        <div id="pay-open">
+          <p>حوّل المبلغ رصيد على واحد من الأرقام هذي:</p>
+          <div class="numbers" id="numbers"></div>
+          <div class="seg" role="radiogroup" aria-label="حوّلت من">
+            <input type="radio" name="network" id="n-l" value="libyana" checked><label for="n-l">ليبيانا</label>
+            <input type="radio" name="network" id="n-m" value="madar"><label for="n-m">المدار</label>
+          </div>
+          <label class="f">الرقم اللي حوّلت منه<input type="tel" name="payer" inputmode="tel" dir="ltr" placeholder="09XXXXXXXX" required></label>
+          <label class="f">اسم الرابط بالإنجليزي (اختياري)<input type="text" name="slug" dir="ltr" maxlength="40" placeholder="sara-mohammed"></label>
+          <p class="hint">يطلع هك: kroutline.hybara.net.ly/i/sara-mohammed. حروف إنجليزية صغيرة وأرقام و- بس.</p>
+          <label class="trap" aria-hidden="true">لا تعبي هذي<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+          <button class="btn" type="submit" id="send">حوّلت، أكّد طلبي</button>
+        </div>
+        <p class="hint" id="pay-closed" hidden>الدفع يفتح قريب. المسودة محفوظة في جهازك.</p>
+        <p class="msg err" id="pay-msg" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/edit.js"></script>
+</body>
+</html>

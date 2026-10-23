@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  صفحة الدعوة. فاضية هني، وjs/invite-page.js يعبيها من المحتوى.
+  الـWorker يبدل العنوان ووصف واتساب (og) لكل دعوة حقيقية على /i/<slug>.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F6F1E8">
+  <title>دعوة | كروتلاين</title>
+  <meta name="description" content="دعوة خاصة">
+  <meta property="og:title" content="دعوة خاصة">
+  <meta property="og:description" content="افتحوا الدعوة">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/invite.css">
+</head>
+<body>
+  <div class="petals" aria-hidden="true"></div>
+  <div id="mark" class="mark" hidden></div>
+  <div id="app"></div>
+
+  <button class="music" id="music" type="button" aria-label="الموسيقى" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  </button>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="orn" viewBox="0 0 160 20">
+      <g fill="none" stroke="#C3A062" stroke-width="1.2" stroke-linecap="round">
+        <path d="M4 10 H58 M102 10 H156"/>
+        <path d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z"/>
+        <path d="M66 10 C70 5 75 6 76 10 C75 14 70 15 66 10 Z M94 10 C90 5 85 6 84 10 C85 14 90 15 94 10 Z"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <script type="module" src="/js/invite-page.js"></script>
+</body>
+</html>
