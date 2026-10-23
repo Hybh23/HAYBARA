@@ -11,4 +11,5 @@ export const workIcons: WorkIcon[] = [
   { name: "كرستال", src: "/work-icons/crystal.webp" },
   { name: "بابلاين", src: "/work-icons/babline.svg" },
   { name: "تزداني", src: "/work-icons/tazdani.svg" },
+  { name: "كروتلاين", src: "/work-icons/kroutline.svg" },
 ];
