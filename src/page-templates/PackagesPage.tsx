@@ -79,7 +79,7 @@ function PriceRow({ item, lang }: { item: PriceItem; lang: Lang }) {
   return (
     <li className="flex flex-col gap-1 border-t border-line py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
       <div>
-        <p className="font-medium text-ink">{item.name}</p>
+        <p className="text-ink">{item.name}</p>
         {item.details && <p className="mt-0.5 text-sm text-sub">{item.details}</p>}
       </div>
       <p className="shrink-0 text-ink sm:text-end">

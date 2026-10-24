@@ -7,7 +7,7 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-[background-color,border-color,transform] duration-200 active:scale-[.98] select-none";
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-[background-color,border-color,transform] duration-200 active:scale-[.98] select-none";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-on-accent hover:brightness-110",

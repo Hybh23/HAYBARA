@@ -52,7 +52,7 @@ export function ProcessPage({ lang }: { lang: Lang }) {
       <Section id="rules" title={t.rulesTitle}>
         <ul className="grid gap-4 md:grid-cols-3">
           {workRules.map((r) => (
-            <li key={r} className="border-t-2 border-accent pt-4 text-[17px] font-medium text-ink">
+            <li key={r} className="border-t-2 border-accent pt-4 text-[17px] text-ink">
               {r}
             </li>
           ))}

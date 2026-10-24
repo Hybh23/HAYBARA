@@ -13,7 +13,9 @@ export const alexandria = Alexandria({
 
 export const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600"],
+  // 400 للنص و600 للأزرار والتأكيد. شلنا 500 باش الصفحة تحمّل ملفين خط أقل والعنوان يظهر أسرع (LCP).
+  // لو رجعنا 500، نرجعوه هني وفي CLAUDE.md، ونشيلوا الاختبار اللي يمنع font-medium.
+  weight: ["400", "600"],
   display: "swap",
   variable: "--font-plex-arabic",
   fallback: ["Tahoma", "sans-serif"],

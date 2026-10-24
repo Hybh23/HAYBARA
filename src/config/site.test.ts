@@ -44,6 +44,13 @@ describe("getAuditLink", () => {
   });
 });
 
+describe("TODO نفسه", () => {
+  it('قيمته "TODO" ديما. الرقم الحقيقي ينحط في خانته (whatsapp)، مش هني', () => {
+    // لو TODO تبدل لرقم، كل خانة ناقصة تولي فيها الرقم، وisSet يقارن بيه فيخفي حتى الخانة الصحيحة
+    expect(TODO).toBe("TODO");
+  });
+});
+
 describe("بيانات حقيقية بس", () => {
   it("كل قيمة في التواصل والسوشيال يا TODO يا قيمة حقيقية، مش مثال", () => {
     const values = [...Object.values(siteConfig.contact), ...Object.values(siteConfig.social)];

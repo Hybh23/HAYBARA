@@ -15,7 +15,7 @@ export const siteConfig = {
 
   contact: {
     /** رقم واتساب بالصيغة الدولية بدون + ولا مسافات، مثال: 2189XXXXXXXX */
-    whatsapp: TODO as string,
+    whatsapp: "218942343513" as string,
     phone: TODO as string,
     email: TODO as string,
   },

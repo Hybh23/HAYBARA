@@ -24,7 +24,7 @@ export function WorkCard({ item, lang }: { item: WorkItem; lang: Lang }) {
         <div className="flex flex-wrap items-center gap-2 text-xs text-sub">
           <span>{item.sector}</span>
           {item.demo && (
-            <span className="rounded-full border border-line px-2.5 py-0.5 font-medium text-ink">
+            <span className="rounded-full border border-line px-2.5 py-0.5 text-ink">
               {site.ui.demoBadge}
             </span>
           )}

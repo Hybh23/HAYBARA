@@ -67,6 +67,16 @@ describe("الأيقونات", () => {
   });
 });
 
+describe("أوزان الخط", () => {
+  it.each(ui)("%s: ما فيش font-medium (وزن 500 ما يتحمّلش، النص يطيح لـ 400 من غير ما نحسوا)", (f) => {
+    expect(read(f)).not.toMatch(/\bfont-medium\b|font-\[500\]/);
+  });
+
+  it("Plex بوزنين بس: 400 و600", () => {
+    expect(read("src/app/fonts.ts")).toMatch(/weight: \["400", "600"\]/);
+  });
+});
+
 describe("زوايا الانحناء", () => {
   it("أربع مقاسات بس في التوكنز (sm md lg xl)", () => {
     const css = read("src/app/globals.css");

@@ -19,7 +19,7 @@ export function LanguageSwitch({ label, ariaLabel }: { label: string; ariaLabel:
       href={href}
       aria-label={ariaLabel}
       lang={targetLang}
-      className="inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-ink transition-colors hover:bg-line/60"
+      className="inline-flex h-11 items-center gap-1.5 rounded-md px-3 text-sm font-semibold text-ink transition-colors hover:bg-line/60"
     >
       <Languages className="size-4" strokeWidth={1.75} aria-hidden="true" />
       {label}
