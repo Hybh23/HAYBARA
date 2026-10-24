@@ -7,8 +7,8 @@
   // /i/ و/api/ مش ملفات، فيوصلوا للـWorker وحدهم
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "routes": [{ "pattern": "kroutline.hybara.net.ly", "custom_domain": true }],
-  // الطلبات والدعوات (KV اسمه kroutline-orders في Cloudflare). TODO: نحطوا الـid بعد ما نديروه
-  "kv_namespaces": [{ "binding": "ORDERS", "id": "TODO" }],
+  // الطلبات والدعوات (KV اسمه kroutline-orders في Cloudflare)
+  "kv_namespaces": [{ "binding": "ORDERS", "id": "5cb76b021ff44412bfa9de6e8f866334" }],
   // ADMIN_KEY وPAY_LIBYANA وPAY_MADAR نحطوهم في Cloudflare بإيدنا، وkeep_vars يخليهم بعد كل نشر
   "keep_vars": true,
   // سجلات الأخطاء والطلبات في لوحة Cloudflare (Observability). مجانية: 200 ألف سجل في اليوم،

@@ -58,7 +58,7 @@
 
 ## النشر على Cloudflare (مرة وحدة)
 
-1. **KV:** Storage & Databases ← KV ← Create، الاسم `kroutline-orders`. ناخذوا الـid ونحطوه في `wrangler.jsonc` بدل `TODO`.
+1. **KV:** جاهز (`kroutline-orders`، والـid في `wrangler.jsonc`).
 2. **Worker:** Create ← Import a repository ← نفس الـrepo. **Root directory = `kroutline`**، وBuilds for Preview branches مطفية.
 3. **المتغيرات** (Settings ← Variables and Secrets):
    - `ADMIN_KEY` (Secret): كلمة سر طويلة لصفحة `/admin`.
