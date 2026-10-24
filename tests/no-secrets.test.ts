@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SCAN = ["src", "babline", "tazdani", "kroutline", "invites", "public", "wrangler.jsonc"];
-const SKIP = /\.(png|jpe?g|webp|ico|gif|xlsx|pdf|woff2?)$|\.test\.ts$/;
+const SKIP = /(^|\/)\.wrangler\/|\.(png|jpe?g|webp|ico|gif|xlsx|pdf|woff2?)$|\.test\.ts$/;
 
 function files(path: string): string[] {
   const full = join(ROOT, path);

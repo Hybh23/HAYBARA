@@ -6,5 +6,12 @@
   "main": "worker.js",
   "assets": { "directory": ".", "binding": "ASSETS" },
   "routes": [{ "pattern": "tazdani.hybara.net.ly", "custom_domain": true }],
+  // سجلات الأخطاء والطلبات في لوحة Cloudflare (Observability). مجانية: 200 ألف سجل في اليوم،
+  // ولو وصلنا الحد Cloudflare يوقف الاستقبال لين بكرة، ما يحسبش فلوس. traces بنسبة صغيرة باش ما نعدوش الحد.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  },
   "previews": {}
 }

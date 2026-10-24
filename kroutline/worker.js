@@ -151,7 +151,15 @@ async function updateOrder(request, env, token) {
 }
 
 // ===== الإدارة =====
-const authorized = (request, env) => env.ADMIN_KEY && request.headers.get("authorization") === `Bearer ${env.ADMIN_KEY}`;
+// نقارنوا المفتاح بوقت ثابت: === يوقف عند أول حرف غلط، وفرق الوقت يقدر يكشف المفتاح حرف حرف.
+// نحولوا الاثنين لـ SHA-256 أول باش حتى الطول ما يبانش.
+async function sameSecret(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(a)), crypto.subtle.digest("SHA-256", enc.encode(b))]);
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+
+const authorized = async (request, env) => !!env.ADMIN_KEY && sameSecret(request.headers.get("authorization") || "", `Bearer ${env.ADMIN_KEY}`);
 
 async function listOrders(env) {
   const out = [];
@@ -265,7 +273,7 @@ export default {
     }
 
     if (p.startsWith("/api/admin/")) {
-      if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+      if (!(await authorized(request, env))) return json({ error: "unauthorized" }, 401);
       if (p === "/api/admin/orders" && request.method === "GET") return json(await listOrders(env));
       const t = m(/^\/api\/admin\/orders\/([a-z0-9]+)$/);
       if (t && request.method === "POST") return adminAction(request, env, t);

@@ -13,5 +13,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    // دوال Cloudflare اللي ما هيش في Node (timingSafeEqual)
+    setupFiles: ["tests/workers/cloudflare-globals.ts"],
   },
 });

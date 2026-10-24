@@ -3,3 +3,5 @@ wrangler.jsonc
 .assetsignore
 README.md
 worker.js
+# ملفات wrangler المؤقتة (dev وdry-run)
+.wrangler/
