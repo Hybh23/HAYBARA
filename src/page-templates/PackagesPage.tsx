@@ -57,7 +57,7 @@ function PackageCard({ pkg, lang }: { pkg: Package; lang: Lang }) {
       <ul className="mt-6 space-y-3 border-t border-line pt-6 text-[15px] text-ink">
         {pkg.items.map((key) => (
           <li key={key} className="flex gap-3">
-            <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
+            <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             {names.get(key)}
           </li>
         ))}
