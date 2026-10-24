@@ -10,6 +10,7 @@ npm run dev        # http://localhost:3000
 npm run build      # تصدير ثابت في out/، وCloudflare Workers يخدمه (wrangler.jsonc)
 npm run lint
 npm run typecheck
+npm test           # الاختبارات (الموقع والـ Workers). الشرح في docs/PROJECT-MAP.md
 ```
 
 ## وين تتعدل الأشياء

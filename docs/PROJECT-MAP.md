@@ -52,6 +52,9 @@ wrangler.jsonc          ← إعداد Cloudflare: يقوله ينشر مجلد 
 babline/, tazdani/      ← مواقع بروحها من نفس الـrepo، كل واحد Worker بروحه (Root directory = الفولدر)
 kroutline/              ← كروتلاين: دعوات زفاف يديرها الزبون بروحه ويدفع رصيد. Worker بروحه (Root directory = kroutline)
 invites/                ← دعوات مناسبات للعملاء، كل دعوة فولدر بروحها (invites/shaimaa-ahmed/). برا موقع HYBARA
+tests/                  ← اختبارات تمر على المشروع كامل (قواعد الهوية، الأسرار، الفولدرات المنشورة) وعلى الـ Workers (tests/workers/)
+.github/workflows/ci.yml ← GitHub Actions: lint، typecheck، test، build، وتجميع كل Worker، مع كل PR
+vitest.config.ts        ← إعداد الاختبارات
 CLAUDE.md               ← المواصفات الكاملة للموقع وطريقة الشغل
 ```
 
@@ -111,7 +114,7 @@ CLAUDE.md               ← المواصفات الكاملة للموقع وط�
 2. نحط نصوصها في `src/content/ar/pages.ts` **و** `src/content/en/pages.ts`.
 3. نعمل ملفين للرابط: `src/app/(ar)/اسم-الصفحة/page.tsx` و `src/app/en/اسم-الصفحة/page.tsx` (ننسخ ملف صفحة موجودة ونبدّل اسم القالب).
 4. لو نبيها في القائمة: نزيدها في `navItems` في `src/config/site.ts`، واسمها في `nav` داخل `site.ts` للغتين.
-5. نزيدها في `src/app/sitemap.ts` باش جوجل يلقاها.
+5. نزيدها في `src/app/sitemap.ts` باش جوجل يلقاها. لو نسيناها، `src/app/sitemap.test.ts` يطيح.
 
 ## الأوامر
 
@@ -121,7 +124,16 @@ npm run dev          # تشغيل محلي على http://localhost:3000، يتح
 npm run build        # بناء الموقع في out/ (نفس اللي يديره Cloudflare)
 npm run lint         # فحص أخطاء الكود
 npm run typecheck    # فحص أنواع TypeScript (يمسك نص ناقص في الإنجليزي)
+npm test             # كل الاختبارات (vitest)
 ```
+
+## الاختبارات
+
+- **اختبارات الموقع** جنب ملفاتها في `src/` (`*.test.ts`): الأسعار والباقات، العربي والإنجليزي نفس الشكل، روابط اللغتين، SEO، والـ sitemap.
+- **`tests/brand-rules.test.ts`**: قواعد CLAUDE.md من الكود نفسه: ما فيش hex في القطع، الشعار `x="15"` و`dir="ltr"`، سُمك الأيقونات 1.75، أربع زوايا بس، وlogical properties بدل left/right. لو تبدلت قاعدة في CLAUDE.md، نبدلوا الاختبار معاها.
+- **`tests/workers/`**: كروتلاين وبابلاين وتزداني بـ KV وهمي في الذاكرة (`fake-env.ts`)، من غير Cloudflare. ما نحطوهاش داخل فولدرات المشاريع لأن بابلاين وتزداني ينشروا فولدرهم كامل.
+- **`tests/no-secrets.test.ts`** و**`tests/published-folders.test.ts`**: ما فيش مفاتيح مكتوبة في الكود، و`.assetsignore` يخبي ملفاتنا على الزوار.
+- نفس الفحوصات تمشي في GitHub Actions مع كل PR (`.github/workflows/ci.yml`).
 
 ## سكيلز التصميم (`.claude/skills/`)
 
