@@ -5,7 +5,7 @@
  * أي قيمة "TODO" تعني إنها لسا ما توفرتش: العنصر المرتبط بيها يتخفى من الواجهة.
  * ما نحطش أرقام أو إيميلات أو روابط تخمينية هني، الحقيقية بس.
  */
-export const TODO = "0942343513" as const;
+export const TODO = "TODO" as const;
 
 export const siteConfig = {
   name: "HYBARA",
@@ -15,7 +15,7 @@ export const siteConfig = {
 
   contact: {
     /** رقم واتساب بالصيغة الدولية بدون + ولا مسافات، مثال: 2189XXXXXXXX */
-    whatsapp: TODO as string,
+    whatsapp: "218942343513" as string,
     phone: TODO as string,
     email: TODO as string,
   },

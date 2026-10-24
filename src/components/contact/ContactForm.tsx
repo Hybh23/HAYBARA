@@ -55,11 +55,11 @@ export function ContactForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5" aria-describedby={`${id}-note`}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm text-ink">
           {t.name}
           <input name="name" required autoComplete="name" className={field} />
         </label>
-        <label className="block text-sm font-medium text-ink">
+        <label className="block text-sm text-ink">
           {t.phone}
           <input
             name="phone"
@@ -72,7 +72,7 @@ export function ContactForm({
           />
         </label>
       </div>
-      <label className="block text-sm font-medium text-ink">
+      <label className="block text-sm text-ink">
         {t.projectType}
         <select name="type" required defaultValue="" className={field}>
           <option value="" disabled>
@@ -83,7 +83,7 @@ export function ContactForm({
           ))}
         </select>
       </label>
-      <label className="block text-sm font-medium text-ink">
+      <label className="block text-sm text-ink">
         {t.message}
         <textarea name="message" rows={4} placeholder={t.messagePlaceholder} className={field} />
       </label>
@@ -98,7 +98,7 @@ export function ContactForm({
       </label>
       <button
         type="submit"
-        className="inline-flex h-13 w-full items-center justify-center rounded-md bg-accent px-6 font-medium text-on-accent transition hover:brightness-110 sm:w-auto"
+        className="inline-flex h-13 w-full items-center justify-center rounded-md bg-accent px-6 font-semibold text-on-accent transition hover:brightness-110 sm:w-auto"
       >
         {whatsappNumber ? t.submit : t.submitEmail}
       </button>

@@ -96,7 +96,7 @@ export function OrdersBeforeAfter({ lang }: { lang: Lang }) {
                 {t.after.rows.map((r) => (
                   <div key={r.label} className="flex justify-between gap-4 py-2.5 text-[15px]">
                     <dt className="text-sub">{r.label}</dt>
-                    <dd className="text-end font-medium text-ink">{r.value}</dd>
+                    <dd className="text-end text-ink">{r.value}</dd>
                   </div>
                 ))}
               </dl>
