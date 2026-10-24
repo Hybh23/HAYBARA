@@ -11,5 +11,12 @@
   "kv_namespaces": [{ "binding": "SUBMISSIONS", "id": "37e7b07de0fd491493493bd1214a8e04" }],
   // ADMIN_KEY نحطوه في Cloudflare بإيدنا (Secret)، وkeep_vars يخلي النشر ما يمسحش المتغيرات
   "keep_vars": true,
+  // سجلات الأخطاء والطلبات في لوحة Cloudflare (Observability). مجانية: 200 ألف سجل في اليوم،
+  // ولو وصلنا الحد Cloudflare يوقف الاستقبال لين بكرة، ما يحسبش فلوس. traces بنسبة صغيرة باش ما نعدوش الحد.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  },
   "previews": {}
 }

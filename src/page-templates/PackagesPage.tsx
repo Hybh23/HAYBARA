@@ -57,7 +57,7 @@ function PackageCard({ pkg, lang }: { pkg: Package; lang: Lang }) {
       <ul className="mt-6 space-y-3 border-t border-line pt-6 text-[15px] text-ink">
         {pkg.items.map((key) => (
           <li key={key} className="flex gap-3">
-            <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={2} aria-hidden="true" />
+            <Check className="mt-1 size-4 shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />
             {names.get(key)}
           </li>
         ))}
@@ -105,8 +105,12 @@ export function PackagesPage({ lang }: { lang: Lang }) {
     <>
       <PageHero eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
 
-      <section aria-label={t.eyebrow} className="pb-16 sm:pb-24">
+      <section aria-labelledby="sector-packages-title" className="pb-16 sm:pb-24">
         <Container>
+          {/* عنوان لقارئ الشاشة بس: من غيره الصفحة تقفز من h1 لأسماء الباقات (h3) */}
+          <h2 id="sector-packages-title" className="sr-only">
+            {t.eyebrow}
+          </h2>
           <div className="grid gap-4 lg:grid-cols-3">
             {packages.map((p) => (
               <PackageCard key={p.slug} pkg={p} lang={lang} />

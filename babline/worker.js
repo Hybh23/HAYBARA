@@ -51,13 +51,21 @@ async function submit(request, env) {
   if (count >= MAX_PER_HOUR) return json({ error: "too_many" }, 429);
   await env.SUBMISSIONS.put(rlKey, String(count + 1), { expirationTtl: 3600 });
 
-  const key = `sub:${item.at}:${Math.random().toString(36).slice(2, 8)}`;
+  const key = `sub:${item.at}:${crypto.randomUUID().slice(0, 8)}`;
   await env.SUBMISSIONS.put(key, JSON.stringify(item));
   return json({ ok: true });
 }
 
-function authorized(request, env) {
-  return env.ADMIN_KEY && request.headers.get("authorization") === `Bearer ${env.ADMIN_KEY}`;
+// نقارنوا المفتاح بوقت ثابت: === يوقف عند أول حرف غلط، وفرق الوقت يقدر يكشف المفتاح حرف حرف.
+// نحولوا الاثنين لـ SHA-256 أول باش حتى الطول ما يبانش.
+async function sameSecret(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(a)), crypto.subtle.digest("SHA-256", enc.encode(b))]);
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+
+async function authorized(request, env) {
+  return !!env.ADMIN_KEY && sameSecret(request.headers.get("authorization") || "", `Bearer ${env.ADMIN_KEY}`);
 }
 
 async function list(env) {
@@ -82,7 +90,7 @@ export default {
 
     if (url.pathname === "/api/submissions") {
       if (!env.SUBMISSIONS) return json({ error: "not_ready" }, 503);
-      if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+      if (!(await authorized(request, env))) return json({ error: "unauthorized" }, 401);
       if (request.method === "GET") return json(await list(env));
       if (request.method === "DELETE") {
         const key = url.searchParams.get("key") || "";

@@ -5,3 +5,5 @@ README.md
 tools/
 data/babline-sheet.xlsx
 worker.js
+# ملفات wrangler المؤقتة (dev وdry-run)
+.wrangler/

@@ -1,0 +1,37 @@
+name: CI
+
+# النشر يصير من Cloudflare (كل مشروع مربوط بالريبو بروحه). هذا بس يتأكد إن الكود سليم قبل ما ندمجوا:
+# موقع HYBARA (فحص، أنواع، اختبارات، بناء)، والـ Workers متاع كروتلاين وبابلاين وتزداني والدعوات.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# لو دفعنا مرتين ورا بعض على نفس الفرع، نوقفوا القديم
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # اختبارات الموقع والـ Workers مع بعض (vitest)
+      - run: npm test
+      - run: npm run build
+      # نفس التجميع اللي يديره Cloudflare وقت النشر، من غير ما ننشروا. لو import غلط يطيح هني مش في النشر
+      - name: تجميع الـ Workers
+        run: |
+          for config in wrangler.jsonc babline/wrangler.jsonc tazdani/wrangler.jsonc kroutline/wrangler.jsonc invites/*/wrangler.jsonc; do
+            echo "::group::$config"
+            npx wrangler deploy --dry-run --config "$config" --outdir ".wrangler/dry-run/$(dirname "$config")"
+            echo "::endgroup::"
+          done

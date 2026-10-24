@@ -42,7 +42,7 @@ export function ProcessPage({ lang }: { lang: Lang }) {
               key={x}
               className="flex items-center gap-3 rounded-md border border-line bg-card px-5 py-4 text-[15px] text-ink"
             >
-              <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <Check className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               {x}
             </li>
           ))}

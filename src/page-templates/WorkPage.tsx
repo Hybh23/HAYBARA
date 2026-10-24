@@ -15,8 +15,12 @@ export function WorkPage({ lang }: { lang: Lang }) {
   return (
     <>
       <PageHero eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
-      <section aria-label={t.eyebrow} className="pb-16 sm:pb-24">
+      <section aria-labelledby="work-list-title" className="pb-16 sm:pb-24">
         <Container>
+          {/* عنوان لقارئ الشاشة بس: من غيره الصفحة تقفز من h1 لـ h3 (أول أعمالنا قريب، ولا أسماء المشاريع) */}
+          <h2 id="work-list-title" className="sr-only">
+            {t.eyebrow}
+          </h2>
           {work.length === 0 ? (
             <WorkComingSoon lang={lang} />
           ) : (
