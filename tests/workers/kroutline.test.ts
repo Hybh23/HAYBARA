@@ -129,10 +129,14 @@ describe("الإدارة", () => {
     expect((await call("/api/admin/orders", { headers: { authorization: "Bearer wrong" } })).status).toBe(401);
   });
 
+  // 503 مش 401: باش صفحة الإدارة تقول «المفتاح مش محطوط» بدل «المفتاح غلط»
   it("لو ADMIN_KEY مش محطوط في Cloudflare، ما حد يدخل (حتى بمفتاح فاضي)", async () => {
     delete env.ADMIN_KEY;
-    expect((await call("/api/admin/orders", { headers: { authorization: "Bearer " } })).status).toBe(401);
-    expect((await call("/api/admin/orders", { headers: { authorization: "Bearer undefined" } })).status).toBe(401);
+    for (const key of ["", "undefined"]) {
+      const r = await call("/api/admin/orders", { headers: { authorization: `Bearer ${key}` } });
+      expect(r.status).toBe(503);
+      expect((await r.json()).error).toBe("admin_key_missing");
+    }
   });
 
   it("الأدمن يشوف كل الطلبات، الجديد فوق", async () => {
