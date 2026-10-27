@@ -273,6 +273,8 @@ export default {
     }
 
     if (p.startsWith("/api/admin/")) {
+      // نفرقوا بين «المفتاح مش محطوط في Cloudflare» و«المفتاح غلط»، باش نعرفوا وين المشكلة
+      if (!env.ADMIN_KEY) return json({ error: "admin_key_missing" }, 503);
       if (!(await authorized(request, env))) return json({ error: "unauthorized" }, 401);
       if (p === "/api/admin/orders" && request.method === "GET") return json(await listOrders(env));
       const t = m(/^\/api\/admin\/orders\/([a-z0-9]+)$/);

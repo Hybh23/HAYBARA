@@ -43,8 +43,21 @@ function draw() {
 
 async function load() {
   const r = await api("/api/admin/orders").catch(() => null);
-  if (!r || r.status === 401) {
-    $("#msg").textContent = "المفتاح غلط.";
+  // كل سبب برسالته، باش نعرفوا نصلحوه وين
+  const data = r ? await r.clone().json().catch(() => ({})) : {};
+  const problem = !r
+    ? "ما وصلناش للسيرفر. تأكد من الإنترنت وجرب مرة ثانية."
+    : data.error === "admin_key_missing"
+      ? "ADMIN_KEY مش واصل للـWorker. نحطوه في Worker كروتلاين: Settings ← Variables and Secrets (مش في إعدادات الـBuild)، ونوعه Secret."
+      : data.error === "not_ready"
+        ? "الـKV متاع الطلبات مش مربوط بالـWorker."
+        : r.status === 401
+          ? "المفتاح غلط. ننسخوه من غير مسافات قبله ولا بعده."
+          : !r.ok
+            ? `فيه مشكلة في السيرفر (${r.status}).`
+            : "";
+  if (problem) {
+    $("#msg").textContent = problem;
     $("#key-form").hidden = false;
     return;
   }
