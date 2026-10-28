@@ -132,7 +132,7 @@ npm test             # كل الاختبارات (vitest)
 
 - **اختبارات الموقع** جنب ملفاتها في `src/` (`*.test.ts`): الأسعار والباقات، العربي والإنجليزي نفس الشكل، روابط اللغتين، SEO، والـ sitemap.
 - **`tests/brand-rules.test.ts`**: قواعد CLAUDE.md من الكود نفسه: ما فيش hex في القطع، الشعار `x="15"` و`dir="ltr"`، سُمك الأيقونات 1.75، أربع زوايا بس، وlogical properties بدل left/right. لو تبدلت قاعدة في CLAUDE.md، نبدلوا الاختبار معاها.
-- **`tests/app-family.test.ts`**: أيقونات بابلاين وتزداني وكروتلاين على نفس القواعد (الزاوية، سمك الخط، النقطة الذهبية)، ونسخها في `public/work-icons/` هي نفسها، وتوقيع HYBARA تحت بنفس الصيغة والـ CSS في الثلاثة. القواعد في `docs/APP-FAMILY.md`.
+- **`tests/app-family.test.ts`**: أيقونات بابلاين وتزداني وكروتلاين على نفس القواعد (الزاوية، سمك الخط، النقطة بمقاس دايرة HYBARA)، ونسخها في `public/work-icons/` هي نفسها، وتوقيع HYBARA تحت بنفس الصيغة والـ CSS في الثلاثة. القواعد في `docs/APP-FAMILY.md`.
 - **`tests/workers/`**: كروتلاين وبابلاين وتزداني بـ KV وهمي في الذاكرة (`fake-env.ts`)، من غير Cloudflare. ما نحطوهاش داخل فولدرات المشاريع لأن بابلاين وتزداني ينشروا فولدرهم كامل.
 - **`tests/no-secrets.test.ts`** و**`tests/published-folders.test.ts`**: ما فيش مفاتيح مكتوبة في الكود، و`.assetsignore` يخبي ملفاتنا على الزوار.
 - نفس الفحوصات تمشي في GitHub Actions مع كل PR (`.github/workflows/ci.yml`).

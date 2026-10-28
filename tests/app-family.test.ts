@@ -17,7 +17,7 @@ const CORNER = 'rx="16"';
 const PEN = 'stroke-width="4.5"';
 const INK = "#FAF8F5";
 const DOT = '<circle cx="'; // النقطة وحدة بس، ومكانها يتبع الرسمة
-const DOT_LOOK = 'r="4.8" fill="#EFD6A6"';
+const DOT_LOOK = `r="4.8" fill="${INK}"`;
 
 const signBlock = (css: string) => {
   const start = css.indexOf("/* ===== توقيع HYBARA =====");
@@ -45,7 +45,7 @@ describe("عيلة تطبيقات HYBARA", () => {
         for (const w of widths) expect(w).toBe(PEN);
       });
 
-      it("نقطة ذهبية وحدة بمقاس دايرة HYBARA", () => {
+      it("نقطة وحدة بمقاس دايرة HYBARA ولون الرسمة", () => {
         expect(icon.split(DOT).length - 1).toBe(1);
         expect(icon).toContain(DOT_LOOK);
       });
