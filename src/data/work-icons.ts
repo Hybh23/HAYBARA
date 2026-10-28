@@ -4,11 +4,9 @@
 
 export type WorkIcon = { name: string; src: string };
 
+// تطبيقات HYBARA نفسها بس. تاج وكرستال وهيبوز مش مكانهم هني.
 // الترتيب هو اللي يطلع في المربعات، من اليمين
 export const workIcons: WorkIcon[] = [
-  { name: "تاج", src: "/work-icons/taj.webp" },
-  { name: "Hybouz", src: "/work-icons/hybouz.webp" },
-  { name: "كرستال", src: "/work-icons/crystal.webp" },
   { name: "بابلاين", src: "/work-icons/babline.svg" },
   { name: "تزداني", src: "/work-icons/tazdani.svg" },
   { name: "كروتلاين", src: "/work-icons/kroutline.svg" },
