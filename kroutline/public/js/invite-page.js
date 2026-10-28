@@ -217,7 +217,7 @@ async function start() {
     try { c = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
     // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
     const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
-    const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "bab");
+    const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "sitara");
     pickGuest(first);
     show(first);
     // المحرر يبعت المحتوى الجديد مع كل كتابة
@@ -230,7 +230,7 @@ async function start() {
     return;
   }
 
-  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "bab";
+  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "sitara";
   mark("مثال: نحطوا أسماءكم مكان [ ... ]");
   guest = "[اسم المعزوم]";
   show(demoContent(tpl));

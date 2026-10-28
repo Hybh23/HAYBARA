@@ -1,5 +1,5 @@
 // الرئيسية: نرسموا بطاقات القوالب من templates.js، باش السعر والاسم يتبدلوا من مكان واحد.
-import { READY as TEMPLATES } from "./templates.js";
+import { GALLERY as TEMPLATES } from "./templates.js";
 
 document.getElementById("tpls").innerHTML = TEMPLATES.map(
   (t) => `

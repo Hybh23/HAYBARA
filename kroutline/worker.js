@@ -313,7 +313,9 @@ async function invitePage(request, env, slug, code) {
     .on('meta[property="og:title"]', set(title))
     .on('meta[property="og:description"]', set(desc))
     .on('meta[name="description"]', set(desc));
-  if (t.cover) rw = rw.on("head", { element: (el) => el.append(`<meta property="og:image" content="${url.origin}${t.cover}">`, { html: true }) });
+  // الغلاف رابط كامل (صور Unsplash) ولا مسار عندنا (القوالب القديمة)
+  const cover = t.cover && (t.cover.startsWith("https://") ? t.cover : `${url.origin}${t.cover}`);
+  if (cover) rw = rw.on("head", { element: (el) => el.append(`<meta property="og:image" content="${cover.replace(/&/g, "&amp;")}">`, { html: true }) });
   return rw.transform(page);
 }
 

@@ -4,7 +4,7 @@
 // في آخر خطوة يبعت الطلب للـWorker (POST /api/orders)، ولا يحفظ التعديل (PUT) لو جاي من صفحة طلب.
 
 import {
-  READY as TEMPLATES, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
+  GALLERY, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
   OCCASIONS, findOccasion, HOSTS, RELATIONS, genderOf, withPronoun, composeInvite, NOTE_PRESETS,
   FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES, FONTS, EFFECTS, findFont, effectOf, placeholders, MUSIC_MAX,
 } from "./templates.js";
@@ -58,7 +58,7 @@ async function load() {
     return store.get(sessionStorage, EDIT_KEY) || order.content;
   }
   const draft = clearOldSample(store.get(localStorage, DRAFT_KEY));
-  const tpl = findTemplate(q.get("tpl")) ? q.get("tpl") : draft?.template || "bab";
+  const tpl = findTemplate(q.get("tpl")) ? q.get("tpl") : findTemplate(draft?.template) ? draft.template : GALLERY[0].id;
   // مسودة قديمة من قبل أنواع الدعوات: نبداو من جديد
   if (draft && findTemplate(draft.template) && draft.occasion) return { ...draft, template: tpl };
   return sampleContent(tpl);
@@ -72,7 +72,9 @@ function drawOccasions() {
 }
 
 function drawPicker() {
-  $("#picker").innerHTML = TEMPLATES.map((t) => {
+  // القوالب القديمة ما تطلعش، إلا لو الطلب نفسه عليها
+  const list = GALLERY.some((t) => t.id === content.template) ? GALLERY : [...GALLERY, findTemplate(content.template)].filter(Boolean);
+  $("#picker").innerHTML = list.map((t) => {
     const tooPricey = order && t.price > order.price;
     return `<label>
       <input type="radio" name="template" value="${t.id}" ${t.id === content.template ? "checked" : ""} ${tooPricey ? "disabled" : ""}>
