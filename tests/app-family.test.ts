@@ -50,6 +50,12 @@ describe("عيلة تطبيقات HYBARA", () => {
         expect(icon).toContain(DOT_LOOK);
       });
 
+      it("لون التطبيق من جوا هو نفس لون الأيقونة", () => {
+        const tile = icon.match(/<rect width="64" height="64" rx="16" fill="(#[0-9A-F]{6})"/)?.[1];
+        const accent = read(app.css).match(/--accent: (#[0-9A-Fa-f]{6})/)?.[1];
+        expect(accent?.toUpperCase()).toBe(tile);
+      });
+
       it("النسخة اللي في موقع HYBARA هي نفسها", () => {
         expect(read(app.copy)).toBe(icon);
       });

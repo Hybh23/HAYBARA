@@ -5,7 +5,7 @@
  * الموقع فاتح ديما لأنه جو بطاقات ودعوات.
  */
 :root {
-  --accent: #9A5F69;
+  --accent: #B13550;   /* نفس وردي الأيقونة (docs/APP-FAMILY.md) */
   --accent-soft: #F6ECEC;
   --gold: #A88A52;
   --text: #2A2224;
