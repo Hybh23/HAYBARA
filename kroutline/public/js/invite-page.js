@@ -5,22 +5,27 @@
 // المثال والمعاينة عليهم علامة، باش ما يتبعتوش للمعازيم بدل الرابط الحقيقي.
 
 import { renderInvite, icsFile, eventDate } from "./render.js";
-import { sampleContent, findTemplate, MUSIC, shortTitle } from "./templates.js";
+import { getMusic } from "./music-store.js";
+import { sampleContent, findTemplate, MUSIC, shortTitle, placeholders, effectOf, toneOf, findEdge, TONES } from "./templates.js";
 
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("app");
 let guest = "";
+let slug = ""; // الدعوة الحقيقية (/i/<slug>)
 const PREVIEW_KEY = "kl-preview"; // المحرر يحط فيه المحتوى قبل ما يفتح المعاينة
 let opened = false;
 let timer = null;
 let audio = null;
 
-// المثال: تواريخ بعد شهر من توا باش العد التنازلي يبان
+// المثال: بلا أسماء ([اسم العروسة] مكانهم)، وتاريخ بعد شهر من توا باش العد التنازلي يبان.
+// ?tone=&edge=&font=&effect= يبدلوا اللون واللمسة والخط (للمعاينة بلون معين من المعرض)
 function demoContent(tpl) {
   const c = sampleContent(tpl);
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  c.events = [{ name: "", date: day(30), time: "20:00", venue: "قاعة الغزالة", address: "طرابلس", map: "https://maps.google.com" }];
-  return c;
+  c.events = [{ name: "", date: day(30), time: "20:00", venue: "", address: "", map: "https://maps.google.com" }];
+  for (const k of ["tone", "font", "effect"]) if (q.get(k)) c[k] = q.get(k);
+  if (q.get("edge")) c.frameEdge = q.get("edge");
+  return placeholders(c, { demo: true });
 }
 
 function mark(text) {
@@ -31,7 +36,9 @@ function mark(text) {
 
 function show(c) {
   clearInterval(timer);
-  const { events, target } = renderInvite(root, c, { guest });
+  const { events, target, template } = renderInvite(root, c, { guest });
+  drawEffect(effectOf(c, template), c, template);
+  prepareMusic(c);
   const gate = root.querySelector(".gate");
   // باقي الدعوة ما يبانش لين تكمل حركة الفتح: هكي السحبة على الموبايل ما تنزلش بيه لتحت
   if (opened) {
@@ -45,7 +52,7 @@ function show(c) {
       if (opened) return;
       opened = true;
       gate.classList.add("opened");
-      startMusic(c);
+      startMusic();
       setTimeout(() => {
         document.body.classList.add("is-open");
         window.scrollTo(0, 0);
@@ -96,13 +103,48 @@ function show(c) {
 }
 
 // ===== الموسيقى: تبدا مع ضغطة الفتح (المتصفح يمنعها قبل) =====
+// المصدر نجهزوه من قبل، لأن الآيفون يشغل الصوت بس لو play() جت مباشرة من الضغطة.
+//   أغنية مرفوعة في دعوة حقيقية ← /api/m/<slug>
+//   في المعاينة ← من الجهاز (IndexedDB، _mkey) ولا من الطلب (_murl)
+//   ولا وحدة من قائمتنا (MUSIC)
 const btn = document.getElementById("music");
-function startMusic(c) {
-  const track = MUSIC.find((m) => m.id === c.music);
-  if (!track) return;
-  audio = audio || new Audio(track.file);
-  audio.loop = true;
-  audio.play().then(() => { btn.hidden = false; btn.setAttribute("aria-pressed", "true"); }).catch(() => {});
+let musicId = "";
+let startAt = 0;
+async function prepareMusic(c) {
+  const id = [c.music, c._mkey, c._murl, c._mver, c.musicStart].join("|");
+  if (id === musicId) return;
+  musicId = id;
+  startAt = Number(c.musicStart) || 0;
+  let src = "";
+  if (c.music === "upload") {
+    if (slug) src = `/api/m/${slug}`;
+    else {
+      const saved = c._mkey ? await getMusic(c._mkey) : null;
+      src = saved?.blob ? URL.createObjectURL(saved.blob) : c._murl || "";
+    }
+  } else {
+    src = MUSIC.find((m) => m.id === c.music)?.file || "";
+  }
+  if (id !== musicId) return; // تبدلت وإحنا نستنوا
+  if (audio) {
+    audio.pause();
+    if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
+  }
+  audio = null;
+  btn.hidden = true;
+  if (!src) return;
+  audio = new Audio();
+  audio.loop = false; // نعاودوها بروحنا من ثانية البداية (loop يرجعها للصفر)
+  audio.preload = "auto";
+  audio.src = src;
+  // تبدا من الثانية اللي اختارها الزبون (ولما تعاود من الأول بعد اللفة، تبدا من نفس المكان)
+  audio.addEventListener("loadedmetadata", () => { if (audio.currentTime < startAt) audio.currentTime = startAt; }, { once: true });
+  audio.addEventListener("ended", () => { audio.currentTime = startAt; audio.play().catch(() => {}); });
+  if (opened) startMusic();
+}
+function startMusic() {
+  if (!audio) return;
+  audio.play().then(() => { btn.hidden = false; btn.setAttribute("aria-pressed", "true"); }).catch(() => { btn.hidden = false; });
 }
 btn.addEventListener("click", () => {
   if (!audio) return;
@@ -115,19 +157,38 @@ document.addEventListener("visibilitychange", () => {
   else audio.play().catch(() => {});
 });
 
-// ===== الورد اللي يطيح =====
-const fall = document.querySelector(".petals");
-const colors = ["#F1C9CF", "#F7DDE0", "#FFFFFF", "#E5D4F0"];
-for (let i = 0; i < 12; i++) {
-  const p = document.createElement("i");
-  p.className = "petal";
-  p.style.cssText = `left:${(i * 8.3 + 3) % 100}%;--s:${8 + (i % 4) * 2}px;--c:${colors[i % 4]};--t:${11 + (i % 5) * 2}s;--d:${(i * 1.7) % 12}s;--sway:${(i % 2 ? 1 : -1) * (30 + i * 4)}px`;
-  fall.append(p);
+// ===== الحركة في الخلفية: بتلات، لمعة ذهب، نجوم، قصاصات، ولا بلا =====
+// تبدا بعد ما تنفتح الدعوة (invite.css يوقفها قبل). الألوان من لون القالب واللمسة.
+const fx = document.querySelector(".fx");
+let fxKey = "";
+function drawEffect(kind, c, t) {
+  const tone = toneOf(t, c.tone) || TONES.rose;
+  const edge = findEdge(c.frameEdge);
+  const key = [kind, tone.base, edge.id].join();
+  if (key === fxKey) return; // نفسها: ما نعاودوش نرسموا (المعاينة تتحدث مع كل حرف)
+  fxKey = key;
+  fx.className = `fx fx-${kind}`;
+  fx.innerHTML = "";
+  if (kind === "none") return;
+  const palette = {
+    petals: ["#F1C9CF", "#F7DDE0", "#FFFFFF", "#E5D4F0"],
+    gold: [edge.light, edge.color, "#FFF7E2"],
+    stars: ["#FFFFFF", edge.light],
+    confetti: [tone.base, tone.deep, edge.color, edge.light, "#FFFFFF"],
+  }[kind];
+  const n = { petals: 12, gold: 18, stars: 26, confetti: 22 }[kind];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("i");
+    const size = { petals: 8 + (i % 4) * 2, gold: 3 + (i % 3) * 2, stars: 2 + (i % 2), confetti: 7 }[kind];
+    p.style.cssText = `left:${(i * 8.3 + 3) % 100}%;top:${kind === "stars" ? (i * 37) % 100 : 0}%;--s:${size}px;--c:${palette[i % palette.length]};--t:${11 + (i % 5) * 2}s;--d:${(i * 1.7) % 12}s;--sway:${(i % 2 ? 1 : -1) * (30 + i * 4)}px`;
+    fx.append(p);
+  }
 }
 
 // ===== منين نجيبوا المحتوى =====
 async function start() {
-  const [, slug, code] = location.pathname.match(/^\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?/) || [];
+  const [, s, code] = location.pathname.match(/^\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?/) || [];
+  slug = s || "";
   if (slug) {
     const r = await fetch(`/api/i/${slug}${code ? `/${code}` : ""}`).catch(() => null);
     if (!r || !r.ok) {
@@ -156,7 +217,7 @@ async function start() {
     try { c = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
     // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
     const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
-    const first = c && findTemplate(c.template) ? c : demoContent(q.get("tpl") || "bab");
+    const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "sitara");
     pickGuest(first);
     show(first);
     // المحرر يبعت المحتوى الجديد مع كل كتابة
@@ -164,14 +225,14 @@ async function start() {
       if (ev.origin !== location.origin || ev.data?.type !== "kl-content") return;
       opened = ev.data.opened ?? opened;
       pickGuest(ev.data.content);
-      show(ev.data.content);
+      show(placeholders(ev.data.content));
     });
     return;
   }
 
-  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "bab";
-  mark("مثال: البيانات مش حقيقية");
-  guest = "عائلة الورفلي";
+  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "sitara";
+  mark("مثال: نحطوا أسماءكم مكان [ ... ]");
+  guest = "[اسم المعزوم]";
   show(demoContent(tpl));
 }
 start();

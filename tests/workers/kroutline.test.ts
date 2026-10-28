@@ -129,10 +129,14 @@ describe("الإدارة", () => {
     expect((await call("/api/admin/orders", { headers: { authorization: "Bearer wrong" } })).status).toBe(401);
   });
 
+  // 503 مش 401: باش صفحة الإدارة تقول «المفتاح مش محطوط» بدل «المفتاح غلط»
   it("لو ADMIN_KEY مش محطوط في Cloudflare، ما حد يدخل (حتى بمفتاح فاضي)", async () => {
     delete env.ADMIN_KEY;
-    expect((await call("/api/admin/orders", { headers: { authorization: "Bearer " } })).status).toBe(401);
-    expect((await call("/api/admin/orders", { headers: { authorization: "Bearer undefined" } })).status).toBe(401);
+    for (const key of ["", "undefined"]) {
+      const r = await call("/api/admin/orders", { headers: { authorization: `Bearer ${key}` } });
+      expect(r.status).toBe(503);
+      expect((await r.json()).error).toBe("admin_key_missing");
+    }
   });
 
   it("الأدمن يشوف كل الطلبات، الجديد فوق", async () => {
@@ -198,6 +202,88 @@ describe("الدعوة للمعازيم", () => {
     expect((await call("/api/i/pending-one")).status).toBe(404);
     await call(`/api/admin/orders/${token}`, { method: "POST", body: { action: "reject" }, headers: admin });
     expect((await call("/api/i/pending-one")).status).toBe(404);
+  });
+});
+
+describe("الأغنية اللي يرفعها الزبون", () => {
+  // أول بايتات ملف mp3 (ID3) وبعدها أي حاجة
+  const mp3 = (n = 64) => new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, ...new Array(n).fill(7)]);
+  const upload = (token: string, body: Uint8Array) => call(`/api/orders/${token}/music`, { method: "PUT", body });
+
+  it("ترتفع وتتحفظ بمدة الطلب المعلّق، وصفحة الطلب تعرف إنها موجودة", async () => {
+    const { token } = await newOrder({ music: "upload" });
+    expect((await upload(token, mp3())).status).toBe(200);
+    expect(env.ORDERS!.data.get(`music:${token}`)?.ttl).toBe(14 * 86400);
+    const o = await (await call(`/api/orders/${token}`)).json();
+    expect(o.hasMusic).toBe(true);
+    expect(o.content.music).toBe("upload");
+  });
+
+  it("ملف مش صوت يترفض، والكبير فوق 4 ميجا يترفض", async () => {
+    const { token } = await newOrder();
+    expect((await upload(token, new TextEncoder().encode("<html>hi</html>"))).status).toBe(415);
+    const big = new Uint8Array(4 * 1024 * 1024 + 10);
+    big.set([0x49, 0x44, 0x33]);
+    expect((await upload(token, big)).status).toBe(413);
+  });
+
+  it("بعد التأكيد ما تتبدلش، وتولي دايمة، والمعازيم يسمعوها من /api/m/<slug>", async () => {
+    const { token } = await newOrder({ music: "upload" }, { slug: "with-song" });
+    await upload(token, mp3());
+    await call(`/api/admin/orders/${token}`, { method: "POST", body: { action: "activate" }, headers: admin });
+    expect(env.ORDERS!.data.get(`music:${token}`)?.ttl).toBeUndefined();
+    expect((await upload(token, mp3())).status).toBe(409);
+    const r = await call("/api/m/with-song");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("audio/mpeg");
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+
+  it("تدعم Range (سفاري يحتاجها)", async () => {
+    const { token } = await newOrder({ music: "upload" });
+    await upload(token, mp3(100));
+    const r = await call(`/api/orders/${token}/music`, { headers: { range: "bytes=0-9" } });
+    expect(r.status).toBe(206);
+    expect(r.headers.get("content-range")).toBe("bytes 0-9/106");
+    expect((await r.arrayBuffer()).byteLength).toBe(10);
+  });
+
+  it("الدعوة اللي ما تأكدتش: أغنيتها ما تطلعش للعموم", async () => {
+    const { token } = await newOrder({ music: "upload" }, { slug: "not-yet" });
+    await upload(token, mp3());
+    expect((await call("/api/m/not-yet")).status).toBe(404);
+  });
+
+  it("اختار يرفع وما رفعش: الدعوة تطلع بلا موسيقى", async () => {
+    const { token } = await newOrder({ music: "upload" }, { slug: "no-file" });
+    await call(`/api/admin/orders/${token}`, { method: "POST", body: { action: "activate" }, headers: admin });
+    const inv = await (await call("/api/i/no-file")).json();
+    expect(inv.content.music).toBe("");
+  });
+
+  it("يقدر يشيلها قبل التأكيد", async () => {
+    const { token } = await newOrder({ music: "upload" });
+    await upload(token, mp3());
+    expect((await call(`/api/orders/${token}/music`, { method: "DELETE" })).status).toBe(200);
+    expect(env.ORDERS!.data.has(`music:${token}`)).toBe(false);
+    expect((await (await call(`/api/orders/${token}`)).json()).hasMusic).toBe(false);
+  });
+
+  it("أكثر من 10 رفعات للطلب: 429", async () => {
+    const { token } = await newOrder();
+    for (let i = 0; i < 10; i++) expect((await upload(token, mp3())).status).toBe(200);
+    expect((await upload(token, mp3())).status).toBe(429);
+  });
+});
+
+describe("خيارات الشكل", () => {
+  it("اللون والخط والحركة من القائمة بس، والغلط يرجع لاختيار القالب", async () => {
+    const { token } = await newOrder({ template: "maktoob", tone: "navy", font: "kufi", effect: "gold", musicStart: 12.7 });
+    const { content: c } = await env.ORDERS!.get(`order:${token}`, "json");
+    expect(c).toMatchObject({ tone: "navy", font: "kufi", effect: "gold", musicStart: 12 });
+    const bad = await newOrder({ template: "maktoob", tone: "pink!", font: "x", effect: "y", music: "evil.mp3", musicStart: 99999 });
+    const { content: b } = await env.ORDERS!.get(`order:${bad.token}`, "json");
+    expect(b).toMatchObject({ tone: "wine", font: "ruqaa", effect: "petals", music: "", musicStart: 900 });
   });
 });
 

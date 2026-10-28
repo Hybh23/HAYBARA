@@ -4,15 +4,24 @@
 export type FakeKV = ReturnType<typeof fakeKV>;
 
 export function fakeKV() {
-  const data = new Map<string, { value: string; ttl?: number }>();
+  // القيمة نص ولا ملف (ArrayBuffer، زي الأغنية في كروتلاين)، ومعاها metadata زي Cloudflare
+  const data = new Map<string, { value: string | ArrayBuffer; ttl?: number; metadata?: unknown }>();
+  const read = (key: string, type?: "json" | "arrayBuffer") => {
+    const v = data.get(key)?.value ?? null;
+    if (v === null || typeof v !== "string") return v;
+    return type === "json" ? JSON.parse(v) : v;
+  };
   return {
     data,
-    async get(key: string, type?: "json") {
-      const v = data.get(key)?.value ?? null;
-      return v !== null && type === "json" ? JSON.parse(v) : v;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async get(key: string, type?: "json" | "arrayBuffer"): Promise<any> {
+      return read(key, type);
     },
-    async put(key: string, value: string, opts: { expirationTtl?: number } = {}) {
-      data.set(key, { value, ttl: opts.expirationTtl });
+    async getWithMetadata(key: string, type?: "json" | "arrayBuffer") {
+      return { value: read(key, type), metadata: data.get(key)?.metadata ?? null };
+    },
+    async put(key: string, value: string | ArrayBuffer, opts: { expirationTtl?: number; metadata?: unknown } = {}) {
+      data.set(key, { value, ttl: opts.expirationTtl, metadata: opts.metadata });
     },
     async delete(key: string) {
       data.delete(key);
@@ -30,9 +39,11 @@ export const fakeAssets = () => ({
 
 /** طلب للـ Worker. body يتحول JSON لوحده */
 export function req(path: string, { method = "GET", body, headers = {} }: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
+  // ملف (Uint8Array) يمشي زي ما هو، والباقي JSON
+  const raw = body instanceof Uint8Array;
   return new Request(`https://test.ly${path}`, {
     method,
-    headers: { "content-type": "application/json", ...headers },
-    body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
+    headers: { "content-type": raw ? "application/octet-stream" : "application/json", ...headers },
+    body: body === undefined ? undefined : raw ? (body as BodyInit) : typeof body === "string" ? body : JSON.stringify(body),
   });
 }

@@ -4,10 +4,11 @@
 // في آخر خطوة يبعت الطلب للـWorker (POST /api/orders)، ولا يحفظ التعديل (PUT) لو جاي من صفحة طلب.
 
 import {
-  READY as TEMPLATES, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
+  GALLERY, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
   OCCASIONS, findOccasion, HOSTS, RELATIONS, genderOf, withPronoun, composeInvite, NOTE_PRESETS,
-  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES,
+  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES, FONTS, EFFECTS, findFont, effectOf, placeholders, MUSIC_MAX,
 } from "./templates.js";
+import { getMusic, putMusic, dropMusic } from "./music-store.js";
 
 const q = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
@@ -19,12 +20,25 @@ const orderToken = /^[a-z0-9]{24}$/.test(q.get("o") || "") ? q.get("o") : "";
 const EDIT_KEY = `kl-edit-${orderToken}`; // تعديلات طلب موجود لين يحفظها (باش ما تضيعش لما يفتح المعاينة)
 let order = null;
 let content = null;
+// الأغنية من الجهاز: نحطوها في IndexedDB بالمفتاح هذا لين نبعتوا الطلب
+const MKEY = orderToken ? `order-${orderToken}` : "draft";
+let musicVer = 0; // يتبدل مع كل ملف جديد، باش المعاينة تعاود تقراه
+let localSong = null; // { blob, name } لو اختار ملف من جهازه
 
 const blankEvent = () => ({ name: "", date: "", time: "", venue: "", address: "", map: "" });
 const store = {
   get: (st, k) => { try { return JSON.parse(st.getItem(k)); } catch { return null; } },
   set: (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch { /* الجهاز ما يخليش نحفظوا: نكملوا عادي */ } },
 };
+
+// المثال القديم كان بأسماء (قبل ما نديروا [ ... ]). لو المسودة لسا فيها هذوما، نفرغوهم
+const OLD_SAMPLE = ["هديل", "طه عزيز", "أفراح عائلة عزيز", "قاعة الغزالة"];
+function clearOldSample(d) {
+  if (!d) return d;
+  for (const k of ["name", "host", "title"]) if (OLD_SAMPLE.includes(d[k])) d[k] = "";
+  for (const e of d.events || []) if (OLD_SAMPLE.includes(e.venue)) e.venue = "";
+  return d;
+}
 
 // ===== منين نبداو =====
 async function load() {
@@ -43,8 +57,8 @@ async function load() {
     $("#next").textContent = "احفظ التعديل";
     return store.get(sessionStorage, EDIT_KEY) || order.content;
   }
-  const draft = store.get(localStorage, DRAFT_KEY);
-  const tpl = findTemplate(q.get("tpl")) ? q.get("tpl") : draft?.template || "bab";
+  const draft = clearOldSample(store.get(localStorage, DRAFT_KEY));
+  const tpl = findTemplate(q.get("tpl")) ? q.get("tpl") : findTemplate(draft?.template) ? draft.template : GALLERY[0].id;
   // مسودة قديمة من قبل أنواع الدعوات: نبداو من جديد
   if (draft && findTemplate(draft.template) && draft.occasion) return { ...draft, template: tpl };
   return sampleContent(tpl);
@@ -58,7 +72,9 @@ function drawOccasions() {
 }
 
 function drawPicker() {
-  $("#picker").innerHTML = TEMPLATES.map((t) => {
+  // القوالب القديمة ما تطلعش، إلا لو الطلب نفسه عليها
+  const list = GALLERY.some((t) => t.id === content.template) ? GALLERY : [...GALLERY, findTemplate(content.template)].filter(Boolean);
+  $("#picker").innerHTML = list.map((t) => {
     const tooPricey = order && t.price > order.price;
     return `<label>
       <input type="radio" name="template" value="${t.id}" ${t.id === content.template ? "checked" : ""} ${tooPricey ? "disabled" : ""}>
@@ -91,7 +107,7 @@ function drawMode() {
 }
 
 function drawSentence() {
-  const l = composeInvite(content);
+  const l = composeInvite(placeholders(content));
   $("#sentence").textContent = [l.lead, l.name, l.tail].filter(Boolean).join(" ");
 }
 
@@ -106,6 +122,65 @@ function drawTones() {
     <label for="tn-${id}"><i style="background:${TONES[id].dot}"></i><span>${TONES[id].label}</span></label>`
   ).join("");
 }
+
+// ===== خط الأسماء والحركة في الخلفية =====
+function drawLook() {
+  const t = findTemplate(content.template);
+  const font = findFont(content.font, t).id;
+  const fx = effectOf(content, t);
+  $("#fonts").innerHTML = FONTS.map(
+    (f) => `<input type="radio" name="font" id="f-${f.id}" value="${f.id}" ${f.id === font ? "checked" : ""}><label for="f-${f.id}">${f.label}</label>`
+  ).join("");
+  $("#effects").innerHTML = EFFECTS.map(
+    (e) => `<input type="radio" name="effect" id="e-${e.id}" value="${e.id}" ${e.id === fx ? "checked" : ""}><label for="e-${e.id}">${e.label}</label>`
+  ).join("");
+}
+
+// ===== الموسيقى: بلا، ولا من قائمتنا، ولا أغنية من الجهاز =====
+const player = $("#music-player");
+function drawMusic() {
+  const opts = [{ id: "none", name: "بلا موسيقى" }, ...MUSIC, { id: "upload", name: "أغنية من جهازي" }];
+  const cur = content.music || "none";
+  $("#music-opts").innerHTML = opts.map(
+    (m) => `<input type="radio" name="music" id="m-${m.id}" value="${m.id}" ${m.id === cur ? "checked" : ""}><label for="m-${m.id}">${m.name}</label>`
+  ).join("");
+  F.musicStart.value = content.musicStart || 0;
+  drawUpload();
+}
+// اللي يطلع تحت «أغنية من جهازي»: اسم الملف، ومشغل يسمع منه ويختار منين تبدا
+function drawUpload() {
+  const on = content.music === "upload";
+  $("#upload-box").hidden = !on;
+  const server = !localSong && order?.hasMusic;
+  const has = Boolean(localSong) || server;
+  $("#music-pick").textContent = has ? "بدّل الأغنية" : "اختار أغنية من جهازك";
+  $("#music-info").textContent = localSong ? `${localSong.name} (${(localSong.blob.size / 1048576).toFixed(1)} ميجا)` : server ? "الأغنية اللي رفعتها قبل." : "";
+  $("#start-row").hidden = !has;
+  player.hidden = !has;
+  const src = localSong ? URL.createObjectURL(localSong.blob) : server ? `/api/orders/${orderToken}/music` : "";
+  if (player.dataset.src !== String(musicVer) + server) {
+    if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
+    player.dataset.src = String(musicVer) + server;
+    if (src) player.src = src;
+    else player.removeAttribute("src");
+  } else if (src.startsWith("blob:")) URL.revokeObjectURL(src);
+}
+$("#music-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (file.size > MUSIC_MAX) return ($("#music-info").textContent = "الملف أكبر من 4 ميجا. اختار أغنية أقصر ولا بجودة أقل.");
+  if (file.type && !file.type.startsWith("audio/")) return ($("#music-info").textContent = "الملف هذا مش أغنية.");
+  localSong = { blob: file, name: file.name };
+  musicVer = Date.now();
+  await putMusic(MKEY, file, file.name);
+  drawUpload();
+  changed();
+});
+$("#start-here").addEventListener("click", () => {
+  F.musicStart.value = Math.floor(player.currentTime || 0);
+  changed();
+});
 
 // ===== الإطار: شكل ولون، كل واحد برسمة صغيرة باش يختار بعينه =====
 function drawFrame() {
@@ -185,14 +260,11 @@ function fill() {
   F.dua.checked = Boolean(content.dua);
   F.guestsOn.checked = Boolean(content.guestsOn);
   F.guests.value = (content.guests || []).join("\n");
-  if (MUSIC.length) {
-    $("#music-field").hidden = false;
-    F.music.innerHTML = `<option value="">بلا موسيقى</option>` + MUSIC.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
-    F.music.value = content.music || "";
-  }
+  drawMusic();
   drawOccasions();
   drawPicker();
   drawTones();
+  drawLook();
   drawEvents();
   drawNotes();
   drawGuests();
@@ -213,6 +285,8 @@ function read() {
     frameColor: F.frameColor.value || "sage",
     frameEdge: F.frameEdge.value || "gold",
     tone: F.tone?.value || "",
+    font: F.font?.value || "",
+    effect: F.effect?.value || "",
     hostType: F.hostType.value || "family",
     host: F.host.value.trim(),
     side: F.side.value || "bride",
@@ -228,7 +302,8 @@ function read() {
       ...lines(F.notes.value, LIMITS.text * 2),
     ].slice(0, LIMITS.notes),
     closing: F.closing.value.trim(),
-    music: MUSIC.length ? F.music.value : "",
+    music: F.music.value === "none" ? "" : F.music.value,
+    musicStart: Math.max(0, Math.min(900, Math.floor(Number(F.musicStart.value) || 0))),
     countdown: Number($("#countdown").value) || 0,
     guestsOn: F.guestsOn.checked,
     guests: lines(F.guests.value, LIMITS.guest).slice(0, LIMITS.guests),
@@ -242,11 +317,18 @@ function read() {
 
 // ===== الحفظ والمعاينة =====
 const frame = $("#frame");
-const post = () => frame.src && frame.contentWindow?.postMessage({ type: "kl-content", content }, location.origin);
+// المعاينة تحتاج تعرف منين تجيب الأغنية: من الجهاز (_mkey) ولا من الطلب (_murl)
+const forPreview = () => ({
+  ...content,
+  _mkey: localSong ? MKEY : "",
+  _murl: !localSong && order?.hasMusic ? `/api/orders/${orderToken}/music` : "",
+  _mver: musicVer,
+});
+const post = () => frame.src && frame.contentWindow?.postMessage({ type: "kl-content", content: forPreview() }, location.origin);
 frame.addEventListener("load", post);
 let timer;
 function save() {
-  store.set(localStorage, PREVIEW_KEY, content);
+  store.set(localStorage, PREVIEW_KEY, forPreview());
   if (order) store.set(sessionStorage, EDIT_KEY, content);
   else store.set(localStorage, DRAFT_KEY, content);
 }
@@ -271,8 +353,16 @@ form.addEventListener("change", (e) => {
   // الرسمات الصغيرة متاع الأشكال تاخذ اللون المختار
   if (e.target.name === "template") {
     read();
+    const t = findTemplate(content.template);
+    content.font = t.font || "";
+    content.effect = t.effect || "";
     drawTones();
+    drawLook();
     read();
+  }
+  if (e.target.name === "music") {
+    read();
+    drawUpload();
   }
   if (e.target.name === "frameColor" || e.target.name === "frameEdge") {
     read();
@@ -326,9 +416,14 @@ function valid() {
 $("#next").addEventListener("click", async () => {
   if (!valid()) return;
   if (order) {
+    $("#next").disabled = true;
+    const song = await syncSong(orderToken);
+    $("#next").disabled = false;
+    if (!song.ok) return ($("#form-msg").textContent = song.msg);
     const r = await fetch(`/api/orders/${orderToken}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ content }) }).catch(() => null);
     if (r && r.ok) {
       try { sessionStorage.removeItem(EDIT_KEY); } catch { /* عادي */ }
+      await dropMusic(MKEY);
       return (location.href = `/order?o=${orderToken}`);
     }
     const data = r ? await r.json().catch(() => ({})) : {};
@@ -337,6 +432,22 @@ $("#next").addEventListener("click", async () => {
   }
   openPay();
 });
+
+// الأغنية: نرفعوا الملف الجديد لو فيه، ونشيلوا اللي في السيرفر لو بدل لبلا موسيقى
+const SONG_ERR = { too_big: "الأغنية أكبر من 4 ميجا.", not_audio: "الملف هذا مش أغنية نعرفوها (mp3 ولا m4a).", too_many: "رفعت أغاني واجد للطلب هذا.", locked: "الدعوة تقفلت." };
+async function syncSong(token) {
+  const url = `/api/orders/${token}/music`;
+  if (content.music === "upload" && localSong) {
+    const r = await fetch(url, { method: "PUT", headers: { "content-type": localSong.blob.type || "application/octet-stream" }, body: localSong.blob }).catch(() => null);
+    if (!r || !r.ok) {
+      const data = r ? await r.json().catch(() => ({})) : {};
+      return { ok: false, msg: SONG_ERR[data.error] || "ما ترفعتش الأغنية. جرب مرة ثانية." };
+    }
+  } else if (content.music !== "upload" && order?.hasMusic) {
+    await fetch(url, { method: "DELETE" }).catch(() => null);
+  }
+  return { ok: true };
+}
 
 async function openPay() {
   $("#pay").hidden = false;
@@ -383,6 +494,12 @@ $("#pay-form").addEventListener("submit", async (e) => {
     msg.textContent = { too_many: "بعتت طلبات واجد. استنى ساعة وجرب.", payments_closed: "الدفع مسكر توا.", bad_content: "فيه خانة ناقصة. ارجع وراجع البيانات." }[data.error] || "ما وصلش الطلب. جرب مرة ثانية.";
     return;
   }
+  // الأغنية ترتفع بعد الطلب (تحتاج الـtoken). لو ما ترفعتش، صفحة الطلب تقول ويقدر يعاود من «عدّل»
+  if (content.music === "upload" && localSong) {
+    $("#send-step").textContent = "نرفعوا في الأغنية...";
+    await syncSong(data.token);
+    await dropMusic(MKEY);
+  }
   // نحفظوا رابط الطلب في الجهاز باش يلقاه لو سكر الصفحة
   try {
     const list = JSON.parse(localStorage.getItem("kl-orders") || "[]");
@@ -396,6 +513,8 @@ $("#pay-form").addEventListener("submit", async (e) => {
 // ===== البداية =====
 content = await load();
 if (content) {
+  localSong = await getMusic(MKEY);
+  if (localSong) musicVer = Date.now();
   fill();
   read();
   save();

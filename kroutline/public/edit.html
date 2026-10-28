@@ -14,6 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- خطوط الأسماء: نحملوا بس حروف أسمائها (text=) باش أزرار الاختيار تبان بخطها من غير ما نثقلوا الصفحة -->
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&family=El+Messiri:wght@600&family=Rakkas&family=Marhey:wght@600&text=%D9%83%D9%88%D9%81%D9%8A%D8%B9%D8%B5%D8%B1%D9%8A%D9%81%D8%AE%D9%85%D9%85%D8%B1%D8%AD&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/site.css">
   <meta name="robots" content="noindex">
   <title>صمم دعوتك | كروتلاين</title>
@@ -35,9 +37,21 @@
       <section class="panel">
         <h2>القالب</h2>
         <div class="picker" id="picker"></div>
-        <div id="tone-box" hidden>
+        <div id="tone-box" class="opt" hidden>
           <span class="hint">لون القالب</span>
           <div class="swatches" id="tones" role="radiogroup" aria-label="لون القالب"></div>
+        </div>
+        <div class="opt">
+          <span class="hint">اللمسة (الختم والزخرفة والحواف)</span>
+          <div class="swatches" id="edges" role="radiogroup" aria-label="ذهبي ولا فضي"></div>
+        </div>
+        <div class="opt">
+          <span class="hint">خط الأسماء</span>
+          <div class="chips fonts" id="fonts" role="radiogroup" aria-label="خط الأسماء"></div>
+        </div>
+        <div class="opt">
+          <span class="hint">الحركة في الخلفية</span>
+          <div class="chips" id="effects" role="radiogroup" aria-label="الحركة في الخلفية"></div>
         </div>
       </section>
 
@@ -54,11 +68,11 @@
         </div>
         <div class="host-row">
           <label class="f">من<select name="hostType" id="hostType"></select></label>
-          <label class="f">الاسم<input type="text" name="host" maxlength="80" placeholder="أحمد سعد"></label>
+          <label class="f">الاسم<input type="text" name="host" maxlength="80" placeholder="[اسم العائلة]"></label>
         </div>
         <div class="host-row">
           <label class="f">الصلة<select name="relation" id="relation"></select></label>
-          <label class="f" id="name-label"><span>اسم صاحب المناسبة</span><input type="text" name="name" maxlength="80" required></label>
+          <label class="f" id="name-label"><span>اسم صاحب المناسبة</span><input type="text" name="name" maxlength="80" required placeholder="[الاسم]"></label>
         </div>
         <div class="sentence" aria-live="polite"><span class="hint">هكي تطلع:</span><p id="sentence"></p></div>
       </section>
@@ -72,14 +86,12 @@
 
       <section class="panel">
         <h2>العنوان والمقدمة</h2>
-        <label class="f">عنوان صغير فوق (اختياري)<input type="text" name="title" maxlength="80" placeholder="أفراح عائلة مرزوق"></label>
+        <label class="f">عنوان صغير فوق (اختياري)<input type="text" name="title" maxlength="80" placeholder="أفراح عائلة [ ... ]"></label>
         <div id="frame-opts" class="frame-opts">
           <span class="hint">شكل الإطار</span>
           <div class="shapes" id="shapes" role="radiogroup" aria-label="شكل الإطار"></div>
           <span class="hint">لون الإطار</span>
           <div class="swatches" id="swatches" role="radiogroup" aria-label="لون الإطار"></div>
-          <span class="hint">الحافة</span>
-          <div class="swatches" id="edges" role="radiogroup" aria-label="لون الحافة"></div>
         </div>
         <label class="f">سطر قبل الدعوة (اختياري)<textarea name="intro" maxlength="400" rows="2" placeholder="في ليلة يزهو بها الفرح وتزهر فيها الأماني"></textarea></label>
       </section>
@@ -104,14 +116,31 @@
           <label class="check"><input type="checkbox" name="dua"> دعاء «بارك الله لكما»</label>
         </div>
         <label class="f">آخر سطر<input type="text" name="closing" maxlength="80" placeholder="حضوركم يتم لنا الفرح والسرور"></label>
-        <label class="f" id="music-field" hidden>الموسيقى<select name="music"></select></label>
+      </section>
+
+      <section class="panel">
+        <h2>الموسيقى</h2>
+        <div class="chips" id="music-opts" role="radiogroup" aria-label="الموسيقى"></div>
+        <div id="upload-box" class="upload" hidden>
+          <label class="file-btn">
+            <input type="file" id="music-file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav">
+            <span id="music-pick">اختار أغنية من جهازك</span>
+          </label>
+          <p class="hint" id="music-info"></p>
+          <audio id="music-player" controls preload="metadata" hidden></audio>
+          <div class="start-row" id="start-row" hidden>
+            <label class="f">تبدا من الثانية<input type="number" name="musicStart" min="0" max="900" step="1" inputmode="numeric" value="0"></label>
+            <button class="btn small ghost" type="button" id="start-here">من المكان اللي واقفة فيه</button>
+          </div>
+          <p class="hint">mp3 ولا m4a، أقل من 4 ميجا. ارفع أغنية من حقك تستعملها. تشتغل لما المعزوم يفتح الدعوة.</p>
+        </div>
       </section>
 
       <section class="panel">
         <h2>المعازيم</h2>
         <label class="check"><input type="checkbox" name="guestsOn"> كل معزوم برابط فيه اسمه</label>
         <div id="guests-box" hidden>
-          <label class="f">الأسماء، كل اسم في سطر<textarea name="guests" rows="6" placeholder="خالتي فاطمة&#10;عائلة الورفلي"></textarea></label>
+          <label class="f">الأسماء، كل اسم في سطر<textarea name="guests" rows="6" placeholder="[اسم المعزوم الأول]&#10;[اسم المعزوم الثاني]"></textarea></label>
           <p class="hint" id="guests-count"></p>
         </div>
         <p class="hint">نختاروها توا بس. بعد ما يتأكد الدفع، الأسماء ما تتزادش وما تتبدلش. ولو ما نبوهاش، ياخذوا الكل رابط واحد.</p>
@@ -145,10 +174,11 @@
             <input type="radio" name="network" id="n-m" value="madar"><label for="n-m">المدار</label>
           </div>
           <label class="f">الرقم اللي حوّلت منه<input type="tel" name="payer" inputmode="tel" dir="ltr" placeholder="09XXXXXXXX" required></label>
-          <label class="f">اسم الرابط بالإنجليزي (اختياري)<input type="text" name="slug" dir="ltr" maxlength="40" placeholder="sara-mohammed"></label>
-          <p class="hint">يطلع هك: kroutline.hybara.net.ly/i/sara-mohammed. حروف إنجليزية صغيرة وأرقام و- بس.</p>
+          <label class="f">اسم الرابط بالإنجليزي (اختياري)<input type="text" name="slug" dir="ltr" maxlength="40" placeholder="our-wedding"></label>
+          <p class="hint">يطلع هك: kroutline.hybara.net.ly/i/our-wedding. حروف إنجليزية صغيرة وأرقام و- بس.</p>
           <label class="trap" aria-hidden="true">لا تعبي هذي<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
           <button class="btn" type="submit" id="send">حوّلت، أكّد طلبي</button>
+          <p class="hint" id="send-step" aria-live="polite"></p>
         </div>
         <p class="hint" id="pay-closed" hidden>الدفع يفتح قريب. المسودة محفوظة في جهازك.</p>
         <p class="msg err" id="pay-msg" role="alert"></p>

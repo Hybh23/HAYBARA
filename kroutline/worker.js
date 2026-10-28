@@ -5,6 +5,9 @@
 //   PUT  /api/orders/<token>        ← تعديل الدعوة قبل التأكيد بس. بعد التأكيد تتقفل
 //   GET  /api/i/<slug>[/<code>]     ← محتوى الدعوة المفعّلة بس (واسم المعزوم لو فيه رمز)
 //   GET  /i/<slug>[/<code>]         ← صفحة الدعوة، بعنوان ووصف واتساب متاعها
+//   PUT|DELETE /api/orders/<token>/music ← الزبون يرفع أغنيته (ولا يشيلها) قبل التأكيد بس
+//   GET  /api/orders/<token>/music  ← الأغنية المرفوعة (للمعاينة في المحرر)
+//   GET  /api/m/<slug>              ← أغنية الدعوة المفعّلة (للمعازيم)
 //   GET  /api/admin/orders          ← كل الطلبات (admin.html). يحتاج ADMIN_KEY
 //   POST /api/admin/orders/<token>  ← {action: "activate"|"reject", slug?}
 //
@@ -16,7 +19,10 @@
 //   - سر ADMIN_KEY
 //   - PAY_LIBYANA و/أو PAY_MADAR: الأرقام اللي يحوّلوا عليها الرصيد. لو مش موجودين، الطلب مقفول.
 
-import { findTemplate, findOccasion, findHost, findShape, findColor, findEdge, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS } from "./public/js/templates.js";
+import {
+  findTemplate, findOccasion, findHost, findShape, findColor, findEdge, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS,
+  FONTS, EFFECTS, MUSIC, MUSIC_MAX, MUSIC_START_MAX,
+} from "./public/js/templates.js";
 
 const MAX_ORDERS_PER_HOUR = 5;
 const PENDING_DAYS = 14; // الطلب اللي ما تأكدش يتمسح وحده بعد أسبوعين
@@ -69,7 +75,11 @@ function cleanContent(c) {
     verse: Boolean(c.verse) && Boolean(occ.marriage),
     dua: Boolean(c.dua) && Boolean(occ.marriage),
     closing: str(c.closing, LIMITS.text),
-    music: str(c.music, 30),
+    font: FONTS.some((f) => f.id === c.font) ? c.font : t.font || "",
+    effect: EFFECTS.some((e) => e.id === c.effect) ? c.effect : t.effect || "",
+    // «upload» = أغنية رفعها الزبون (الملف بروحه في KV)، ولا وحدة من قائمتنا، ولا بلا
+    music: c.music === "upload" || MUSIC.some((m) => m.id === c.music) ? c.music : "",
+    musicStart: Math.max(0, Math.min(MUSIC_START_MAX, Math.floor(Number(c.musicStart) || 0))),
     guestsOn: Boolean(c.guestsOn),
     guests: [],
   };
@@ -95,7 +105,68 @@ const putOrder = (env, o) =>
   env.ORDERS.put(`order:${o.token}`, JSON.stringify(o), o.status === "active" ? {} : { expirationTtl: PENDING_DAYS * 86400 });
 
 // اللي يشوفه الزبون في صفحة الطلب (من غير بيانات الإدارة)
-const publicOrder = (o) => ({ status: o.status, template: o.template, price: o.price, slug: o.slug || "", content: o.content, guests: o.guestCodes || [], createdAt: o.createdAt });
+const publicOrder = (o) => ({ status: o.status, template: o.template, price: o.price, slug: o.slug || "", content: o.content, guests: o.guestCodes || [], hasMusic: Boolean(o.music), createdAt: o.createdAt });
+
+// ===== الأغنية اللي يرفعها الزبون =====
+// تتحفظ في KV بروحها (music:<token>)، بنفس مدة الطلب. لما يتأكد الطلب تولي دايمة زي الدعوة.
+// نشوفوا أول بايتات الملف باش نتأكدوا إنه صوت فعلاً (ما نخلوش حد يرفع أي ملف ويستعملنا استضافة).
+function audioType(buf) {
+  const b = new Uint8Array(buf.slice(0, 12));
+  const at = (i, txt) => [...txt].every((ch, k) => b[i + k] === ch.charCodeAt(0));
+  if (at(4, "ftyp")) return "audio/mp4"; // m4a
+  if (at(0, "OggS")) return "audio/ogg";
+  if (at(0, "RIFF") && at(8, "WAVE")) return "audio/wav";
+  if (b[0] === 0xff && (b[1] & 0xf6) === 0xf0) return "audio/aac"; // aac بلا غلاف
+  if (at(0, "ID3") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return "audio/mpeg"; // mp3
+  return "";
+}
+const musicKey = (token) => `music:${token}`;
+
+async function putMusic(request, env, o) {
+  if (o.status !== "pending") return json({ error: "locked" }, 409);
+  // كل رفعة تكتب في KV (الحد المجاني 1000 كتابة في اليوم)، فنخلوها 10 رفعات للطلب
+  if ((o.musicUploads || 0) >= 10) return json({ error: "too_many" }, 429);
+  if (Number(request.headers.get("content-length")) > MUSIC_MAX) return json({ error: "too_big" }, 413);
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MUSIC_MAX) return json({ error: "too_big" }, 413);
+  const type = buf.byteLength ? audioType(buf) : "";
+  if (!type) return json({ error: "not_audio" }, 415);
+  await env.ORDERS.put(musicKey(o.token), buf, { expirationTtl: PENDING_DAYS * 86400, metadata: { type } });
+  o.music = { type, size: buf.byteLength, at: new Date().toISOString() };
+  o.musicUploads = (o.musicUploads || 0) + 1;
+  await putOrder(env, o);
+  return json({ ok: true });
+}
+
+async function deleteMusic(env, o) {
+  if (o.status !== "pending") return json({ error: "locked" }, 409);
+  await env.ORDERS.delete(musicKey(o.token));
+  delete o.music;
+  await putOrder(env, o);
+  return json({ ok: true });
+}
+
+// نرجعوا الأغنية، وندعموا Range: سفاري على الآيفون ما يشغلش الصوت من غيرها
+async function serveMusic(request, env, token, cache) {
+  const { value, metadata } = await env.ORDERS.getWithMetadata(musicKey(token), "arrayBuffer");
+  if (!value) return json({ error: "not_found" }, 404);
+  const size = value.byteLength;
+  const headers = {
+    "content-type": metadata?.type || "audio/mpeg",
+    "accept-ranges": "bytes",
+    "x-content-type-options": "nosniff",
+    "cache-control": cache,
+  };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
+  if (range && (range[1] || range[2])) {
+    let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+    let end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (!range[1]) start = Math.max(0, start);
+    if (start >= size || start > end) return new Response(null, { status: 416, headers: { ...headers, "content-range": `bytes */${size}` } });
+    return new Response(value.slice(start, end + 1), { status: 206, headers: { ...headers, "content-range": `bytes ${start}-${end}/${size}`, "content-length": String(end - start + 1) } });
+  }
+  return new Response(value, { headers: { ...headers, "content-length": String(size) } });
+}
 
 async function createOrder(request, env) {
   if (!env.PAY_LIBYANA && !env.PAY_MADAR) return json({ error: "payments_closed" }, 503);
@@ -198,6 +269,12 @@ async function adminAction(request, env, token) {
     }
     o.status = "active";
     o.activatedAt = new Date().toISOString();
+    // الأغنية كانت بمدة الطلب المعلّق: نعاودوا نحفظوها من غير مدة
+    if (o.music) {
+      const { value, metadata } = await env.ORDERS.getWithMetadata(musicKey(o.token), "arrayBuffer");
+      if (value) await env.ORDERS.put(musicKey(o.token), value, { metadata });
+      else delete o.music;
+    }
   } else if (body.action === "reject") {
     o.status = "rejected";
   } else {
@@ -215,6 +292,7 @@ async function invitationBySlug(env, slug, code = "") {
   if (!o || o.status !== "active") return null;
   const { guests: _all, guestsOn: _on, ...content } = o.content;
   const guest = code ? (o.guestCodes || []).find((g) => g.code === code)?.name || "" : "";
+  if (content.music === "upload" && !o.music) content.music = ""; // اختار يرفع وما رفعش: بلا موسيقى
   return { content, guest };
 }
 
@@ -235,7 +313,9 @@ async function invitePage(request, env, slug, code) {
     .on('meta[property="og:title"]', set(title))
     .on('meta[property="og:description"]', set(desc))
     .on('meta[name="description"]', set(desc));
-  if (t.cover) rw = rw.on("head", { element: (el) => el.append(`<meta property="og:image" content="${url.origin}${t.cover}">`, { html: true }) });
+  // الغلاف رابط كامل (صور Unsplash) ولا مسار عندنا (القوالب القديمة)
+  const cover = t.cover && (t.cover.startsWith("https://") ? t.cover : `${url.origin}${t.cover}`);
+  if (cover) rw = rw.on("head", { element: (el) => el.append(`<meta property="og:image" content="${cover.replace(/&/g, "&amp;")}">`, { html: true }) });
   return rw.transform(page);
 }
 
@@ -257,6 +337,23 @@ export default {
     }
     if (p === "/api/orders" && request.method === "POST") return createOrder(request, env);
 
+    const mt = m(/^\/api\/orders\/([a-z0-9]+)\/music$/);
+    if (mt) {
+      const o = await getOrder(env, mt);
+      if (!o) return json({ error: "not_found" }, 404);
+      if (request.method === "PUT") return putMusic(request, env, o);
+      if (request.method === "DELETE") return deleteMusic(env, o);
+      if (request.method === "GET") return serveMusic(request, env, o.token, "no-store");
+    }
+    const ms = m(/^\/api\/m\/([a-z0-9-]+)$/);
+    if (ms && request.method === "GET") {
+      const t = slugOk(ms) && (await env.ORDERS.get(`slug:${ms}`));
+      const o = t && (await getOrder(env, t));
+      if (!o || o.status !== "active" || !o.music) return json({ error: "not_found" }, 404);
+      // الدعوة المفعّلة ما تتبدلش، فالأغنية تتخزن في المتصفح يوم
+      return serveMusic(request, env, o.token, "public, max-age=86400");
+    }
+
     const token = m(/^\/api\/orders\/([a-z0-9]+)$/);
     if (token) {
       if (request.method === "GET") {
@@ -273,6 +370,8 @@ export default {
     }
 
     if (p.startsWith("/api/admin/")) {
+      // نفرقوا بين «المفتاح مش محطوط في Cloudflare» و«المفتاح غلط»، باش نعرفوا وين المشكلة
+      if (!env.ADMIN_KEY) return json({ error: "admin_key_missing" }, 503);
       if (!(await authorized(request, env))) return json({ error: "unauthorized" }, 401);
       if (p === "/api/admin/orders" && request.method === "GET") return json(await listOrders(env));
       const t = m(/^\/api\/admin\/orders\/([a-z0-9]+)$/);

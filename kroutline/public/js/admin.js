@@ -27,7 +27,7 @@ function draw() {
         <div class="row"><b>${esc(shortTitle(c))}</b><span class="hint">${esc(c.host || "")}</span><span class="pill ${o.status}">${ST[o.status]}</span></div>
         <div class="meta">
           <span><span class="num">${o.price}</span> د.ل</span><span>${NET[o.network] || ""}</span>
-          <span class="num">${esc(o.payer)}</span><span>${time}</span><span>${esc(o.template)}</span>${c.guestsOn ? `<span>${(c.guests || []).length} معزوم باسمه</span>` : ""}
+          <span class="num">${esc(o.payer)}</span><span>${time}</span><span>${esc(o.template)}</span>${c.guestsOn ? `<span>${(c.guests || []).length} معزوم باسمه</span>` : ""}${o.music ? "<span>فيها أغنية مرفوعة</span>" : ""}
         </div>
         ${o.status === "active"
           ? `<div class="row"><a class="btn small ghost" href="/i/${o.slug}" target="_blank" rel="noopener">/i/${esc(o.slug)}</a><button class="btn small ghost" type="button" data-copy="${page}">انسخ رابط صفحة الطلب</button></div>`
@@ -43,8 +43,21 @@ function draw() {
 
 async function load() {
   const r = await api("/api/admin/orders").catch(() => null);
-  if (!r || r.status === 401) {
-    $("#msg").textContent = "المفتاح غلط.";
+  // كل سبب برسالته، باش نعرفوا نصلحوه وين
+  const data = r ? await r.clone().json().catch(() => ({})) : {};
+  const problem = !r
+    ? "ما وصلناش للسيرفر. تأكد من الإنترنت وجرب مرة ثانية."
+    : data.error === "admin_key_missing"
+      ? "ADMIN_KEY مش واصل للـWorker. نحطوه في Worker كروتلاين: Settings ← Variables and Secrets (مش في إعدادات الـBuild)، ونوعه Secret."
+      : data.error === "not_ready"
+        ? "الـKV متاع الطلبات مش مربوط بالـWorker."
+        : r.status === 401
+          ? "المفتاح غلط. ننسخوه من غير مسافات قبله ولا بعده."
+          : !r.ok
+            ? `فيه مشكلة في السيرفر (${r.status}).`
+            : "";
+  if (problem) {
+    $("#msg").textContent = problem;
     $("#key-form").hidden = false;
     return;
   }

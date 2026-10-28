@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, TONES } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, toneOf, findFont } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -37,29 +37,44 @@ function frame(c) {
 }
 
 // ===== الفتحة: الشاشة الأولى قبل ما يضغط =====
+// كل القوالب على صورتين حقيقيتين: closed قبل الضغطة، وopen بعدها. الحركة في invite.css على حسب opening:
+//   door  ← الصورة الأولى تقرب لنقطة focus (الباب، الهلال) وتختفي على الثانية، والأسماء تحت
+//   bloom ← الوردة تكبر وتلف لين تختفي على الجنينة
+//   split ← الصورة الأولى (ستارة) تنقسم نصين وكل نص ينسحب لجنب
+//   card  ← الأسماء تنكتب على البطاقة البيضا اللي في الصورة الثانية (t.card: مكانها بالنسبة المئوية)
 function opening(t, c, guest, heroDate) {
-  const img = imagesFor(t, c.tone);
+  const img = imagesFor(t);
   const occ = findOccasion(c.occasion);
   const to = has(guest) ? `<p class="to">إلى: <b>${esc(guest)}</b></p>` : "";
   const pre = esc(c.title || occ.phrase || "دعوة خاصة");
   const big = has(c.name) ? `<p class="pair"><span class="nm">${esc(c.name)}</span></p>` : "";
   const when = heroDate ? `<p class="when">${esc(heroDate)}</p>` : "";
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
+  const hit = `<button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button><p class="tap" aria-hidden="true">${esc(t.hint || "")}</p>`;
+  const shot = (cls, src, extra = "") => `<img class="shot ${cls}" src="${src}" alt="" ${extra}>`;
+  const focus = t.focus ? ` style="transform-origin:${t.focus}"` : "";
 
-  // الفتحات بالصور: door وenvelope بصورتين (مقفول ومفتوح)، bloom وردة تكبر وتختفي على الجنينة
-  if (["door", "envelope", "bloom", "gatefold"].includes(t.opening)) {
-    const two = Boolean(img.open);
+  if (["door", "bloom", "split", "card"].includes(t.opening)) {
+    // البطاقة: الصورة الثانية في صندوق بنفس مقاسها، باش مكان الكتابة يقعد فوق البطاقة بالضبط
+    const card = t.opening === "card" && t.card
+      ? `<div class="pic" style="--ratio:${t.card.ratio}">${shot("open", img.open)}
+           <div class="on-card" style="inset:${t.card.t}% ${t.card.r}% ${t.card.b}% ${t.card.l}%"><p class="pre">${pre}</p>${big}${when}</div></div>`
+      : "";
+    const halves = t.opening === "split"
+      ? `<div class="half l">${shot("", img.closed, 'fetchpriority="high"')}</div><div class="half r">${shot("", img.closed)}</div>`
+      : "";
+    // البطاقة بلا صورة أولى (نفس الصورة): تبان من الأول، والضغطة تكتب الأسماء بس
+    const same = img.closed === img.open;
+    const first = t.opening === "split" || same ? "" : shot("shut", img.closed, `fetchpriority="high"${focus}`);
+    const second = t.opening === "card" ? card : shot("open", img.open);
     return `
-    <header class="gate photo-gate ${t.opening}-gate${two ? " two" : ""}" style="--blur:url('${img.closed}')">
+    <header class="gate photo-gate ${t.opening}-gate two${t.dark ? " dark-gate" : ""}${same ? " same" : ""}" style="--blur:url('${img.closed}')">
       <div class="stage">
-        <img class="shot shut" src="${img.closed}" width="768" height="1376" fetchpriority="high" alt="${esc(t.alt || "")}">
-        ${two ? `<img class="shot open" src="${img.open}" width="768" height="1376" alt="" aria-hidden="true">` : ""}
+        ${second}${first}${halves}
         <div class="flash" aria-hidden="true"></div>
         <div class="veil" aria-hidden="true"></div>
-        ${to}
-        <button class="hit" type="button" aria-label="${esc(t.hint)}"></button>
-        <p class="tap" aria-hidden="true">${esc(t.hint)}</p>
-        <div class="names"><p class="pre">${pre}</p>${big}${when}${down}</div>
+        ${to}${hit}
+        <div class="names">${t.opening === "card" ? "" : `<p class="pre">${pre}</p>${big}${when}`}${down}</div>
       </div>
     </header>`;
   }
@@ -96,16 +111,46 @@ function facts(e, i) {
   return `<div class="facts">${cells.join("")}</div>${btns.length ? `<div class="btns">${btns.join("")}</div>` : ""}`;
 }
 
+// ===== الألوان والخط =====
+// لون القالب يلون الأسماء والعناوين، واللمسة (ذهبي ولا فضي) تلون الزخرفة. القوالب الغامقة (ليلة): الكتابة فاتحة.
+const VARS = ["--ivory", "--brown", "--gold", "--gold-soft", "--ruqaa", "--edge"];
+function theme(t, c) {
+  const st = document.body.style;
+  VARS.forEach((v) => st.removeProperty(v));
+  document.body.classList.toggle("dark-invite", Boolean(t.dark));
+  const edge = findEdge(c.frameEdge);
+  const tone = toneOf(t, c.tone);
+  st.setProperty("--edge", edge.color);
+  if (t.dark) {
+    st.setProperty("--ivory", "#0F1424");
+    st.setProperty("--brown", tone ? tone.dot : edge.light);
+    st.setProperty("--gold", edge.light);
+    st.setProperty("--gold-soft", "rgba(255, 255, 255, .14)");
+  } else if (tone) {
+    st.setProperty("--ivory", tone.soft);
+    st.setProperty("--brown", tone.ink);
+    st.setProperty("--gold", edge.color);
+    st.setProperty("--gold-soft", edge.light);
+  }
+  // خط الأسماء: نحملوه بس لو مش من اللي محملين ديما (Amiri وAref Ruqaa)
+  const font = findFont(c.font, t);
+  st.setProperty("--ruqaa", `"${font.family}", "Aref Ruqaa", "Amiri", serif`);
+  if (!["Amiri", "Aref Ruqaa"].includes(font.family) && !document.querySelector(`link[data-font="${font.id}"]`)) {
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.dataset.font = font.id;
+    l.href = `https://fonts.googleapis.com/css2?family=${font.gf}&display=swap`;
+    document.head.append(l);
+  }
+}
+
 // ===== الدعوة كاملة =====
 export function renderInvite(root, c, { guest = "" } = {}) {
   const t = findTemplate(c.template) || findTemplate("hadi");
   const occ = findOccasion(c.occasion);
-  const img = imagesFor(t, c.tone);
+  const img = imagesFor(t);
   document.body.dataset.tpl = t.id;
-  // لون الاسم الكبير يمشي مع لون القالب
-  const tone = t.tones ? TONES[t.tones.includes(c.tone) ? c.tone : t.tones[0]] : null;
-  if (tone) document.body.style.setProperty("--brown", tone.ink);
-  else document.body.style.removeProperty("--brown");
+  theme(t, c);
 
   const events = (c.events || []).filter((e) => has(e.name) || has(e.date) || has(e.venue));
   // countdown رقم الليلة في قائمة المحرر، ولو ما عندهاش تاريخ ناخذوا أول ليلة فيها تاريخ
@@ -129,7 +174,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         <p class="ref">سورة الروم، الآية 21</p>
       </section>` : ""}
 
-      <section class="sec poster ${img.paper ? "paper" : "card"}${t.tones ? " framed-card" : ""} reveal" ${img.paper ? `style="background-image:url('${img.paper}')"` : ""}>
+      <section class="sec poster ${img.paper ? "paper" : "card"} reveal" ${img.paper ? `style="background-image:url('${img.paper}')"` : ""}>
         ${has(c.title) ? frame(c) : ""}
         ${has(c.intro) ? `<p class="intro">${esc(c.intro)}</p>` : ""}
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}
@@ -174,6 +219,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${has(c.closing) ? `<p class="end-line">${esc(c.closing)}</p>` : ""}
         ${has(c.name) ? `<p class="end-names"><span class="nm">${esc(c.name)}</span></p>` : ""}
         <p class="made"><a href="/">صُممت على كروتلاين</a></p>
+        ${t.credits ? `<p class="credits">الصور: ${t.credits.map((p) => `<a href="${p.page}?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">${esc(p.author)}</a>`).join("، ")} على <a href="https://unsplash.com/?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>` : ""}
       </footer>
     </main>`;
 
