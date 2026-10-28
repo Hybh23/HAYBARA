@@ -64,7 +64,7 @@ a { color: inherit; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .top-row { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; text-decoration: none; }
-.brand svg { width: 28px; height: 28px; color: var(--accent); }
+.brand img { width: 30px; height: 30px; }
 .add-link { font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
 
 /* ===== أول الصفحة والبحث ===== */
@@ -154,3 +154,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* display:grid فوق يغلب hidden، فنرجعوه هني */
 .add-form[hidden], .send[hidden] { display: none; }
 #open-form { margin-top: 16px; }
+
+/* ===== توقيع HYBARA =====
+   نفس البلوك حرف بحرف في بابلاين وتزداني وكروتلاين، والاختبار tests/app-family.test.ts يطيح لو اختلف.
+   لو بدلناه، نبدلوه في الثلاثة مع بعض. الألوان ألوان HYBARA نفسها، مش ألوان التطبيق، باش التوقيع يقعد واحد. */
+.hb-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+.hb-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 700; letter-spacing: .05em; text-decoration: none; unicode-bidi: isolate; }
+.hb-mark:hover { text-decoration: underline; }
+.hb-mark svg { width: 16px; height: 16px; fill: #423878; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hb-mark svg { fill: #6754A8; } }
+:root[data-theme="dark"] .hb-mark svg { fill: #6754A8; }
+/* ===== نهاية توقيع HYBARA ===== */
