@@ -15,6 +15,7 @@ function pending(o) {
       <h1>استلمنا طلبك</h1>
       <p>نتأكدوا إن <b><span class="num">${o.price}</span> د.ل</b> وصلت، وبعدها يطلع رابط الدعوة هني. الصفحة تتحدث وحدها.</p>
       <p class="hint">تقدر تعدل لين يتأكد الدفع. بعدها الدعوة تتقفل.</p>
+      ${o.content.music === "upload" && !o.hasMusic ? `<p class="msg err">الأغنية ما وصلتش. افتح «عدّل الدعوة» وارفعها مرة ثانية قبل التأكيد.</p>` : ""}
     </section>
     <section class="panel">
       <h2>احفظ رابط الصفحة هذي</h2>

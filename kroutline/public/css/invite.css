@@ -69,7 +69,7 @@ a { color: inherit; }
 .opened .tap { opacity: 0; transition: opacity .4s; animation: none; }
 .open-btn {
   margin-top: 18px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
-  padding: 12px 32px; border-radius: 999px; border: 0; color: #FFFFFF; background: var(--brown);
+  padding: 12px 32px; border-radius: 999px; border: 0; color: var(--btn-ink, #FFFFFF); background: var(--brown);
   box-shadow: 0 10px 24px -12px rgba(110, 74, 37, .7);
 }
 .opened .open-btn { display: none; }
@@ -149,28 +149,38 @@ body[data-tpl="warda-beida"] { --ivory: #FAF8F3; }
 .curtain { padding: 0 10%; background: radial-gradient(90% 60% at 50% 40%, #FFFDF8 0%, var(--ivory) 70%); border: 1px solid var(--line); }
 .curtain .orn { margin: 6px auto 14px; }
 
-/* ===== الورد اللي يطيح ===== */
-.petals { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
-.petal {
-  position: absolute; top: -30px; width: var(--s, 12px); height: var(--s, 12px);
-  background: var(--c, #F1C9CF); border-radius: 80% 0 80% 0; opacity: 0;
-  animation: fall var(--t, 12s) linear var(--d, 0s) infinite;
-}
-body:not(.is-open) .petal { animation-play-state: paused; }
+/* ===== الحركة في الخلفية (js/invite-page.js يرسمها) ===== */
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.fx i { position: absolute; top: -30px; width: var(--s, 12px); height: var(--s, 12px); background: var(--c, #F1C9CF); opacity: 0; }
+body:not(.is-open) .fx i { animation-play-state: paused; }
+/* بتلات ورد تطيح */
+.fx-petals i { border-radius: 80% 0 80% 0; animation: fall var(--t, 12s) linear var(--d, 0s) infinite; }
 @keyframes fall {
   10% { opacity: .85; }
   50% { transform: translate(var(--sway, 40px), 50vh) rotate(180deg); }
   90% { opacity: .7; }
   100% { opacity: 0; transform: translate(0, 105vh) rotate(360deg); }
 }
-body[data-tpl="hadi"] .petals { display: none; }
+/* لمعة ذهب: نقاط صغيرة تطلع لفوق بشوية وتلمع */
+.fx-gold i { top: auto; bottom: -20px; border-radius: 50%; box-shadow: 0 0 10px 2px var(--c); animation: rise var(--t, 14s) ease-in-out var(--d, 0s) infinite; }
+@keyframes rise {
+  15% { opacity: .9; }
+  50% { opacity: .35; transform: translate(var(--sway), -55vh); }
+  80% { opacity: .8; }
+  100% { opacity: 0; transform: translate(0, -105vh); }
+}
+/* نجوم: ثابتة وتغمز */
+.fx-stars i { border-radius: 50%; animation: twinkle calc(var(--t) / 4) ease-in-out var(--d) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+/* قصاصات ملونة تطيح وتلف */
+.fx-confetti i { width: calc(var(--s) * .7); height: var(--s); border-radius: 2px; animation: fall var(--t, 12s) linear var(--d, 0s) infinite; }
 
 /* ===== المحتوى ===== */
 .content { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; padding: 24px 16px 40px; }
 .sec { text-align: center; padding: 44px 0; }
 .sec + .sec { border-top: 1px solid var(--line); }
 h2 { font-family: var(--ruqaa); font-weight: 700; font-size: 34px; line-height: 1.4; color: var(--gold); margin-bottom: 14px; }
-.orn { display: block; width: 160px; height: 20px; margin: 10px auto 18px; }
+.orn { display: block; width: 160px; height: 20px; margin: 10px auto 18px; color: var(--gold); }
 .basmala { font-size: 26px; }
 .ayah { font-size: 23px; line-height: 2.2; text-wrap: balance; }
 .ref { margin-top: 10px; font-size: 15px; color: var(--sub); }
@@ -220,7 +230,7 @@ h2 { font-family: var(--ruqaa); font-weight: 700; font-size: 34px; line-height: 
 .btn {
   display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 16px; cursor: pointer;
   padding: 9px 20px; border-radius: 999px; border: 1px solid var(--brown);
-  background: var(--brown); color: #FFFFFF; text-decoration: none;
+  background: var(--brown); color: var(--btn-ink, #FFFFFF); text-decoration: none;
 }
 .btn.ghost { background: transparent; color: var(--brown); }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -264,6 +274,6 @@ h2 { font-family: var(--ruqaa); font-weight: 700; font-size: 34px; line-height: 
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; }
   .opened .shot, .opened .sheet, .opened .curtain { transform: none; }
-  .petals { display: none; }
+  .fx { display: none; }
   .reveal { opacity: 1; transform: none; }
 }

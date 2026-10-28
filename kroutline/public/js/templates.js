@@ -80,6 +80,93 @@ export const TEMPLATES = [
     },
     soon: true, // نستنوا صور متاعنا (الصور اللي جربنا بيها شغل مصمم ثاني)
   },
+  // ===== قوالب مرسومة بالكود (بلا صور): الحركة كلها CSS، والألوان من TONES، واللمسة ذهبي ولا فضي =====
+  // tones: الألوان اللي يختار منهم الزبون (أول واحد هو الأساسي). effect وfont: اللي يبدا بيهم المحرر.
+  {
+    id: "maktoob",
+    name: "الظرف المختوم",
+    price: 40,
+    tag: "ظرف يتفتح وتطلع منه البطاقة، واسم المعزوم على الظرف",
+    opening: "envelope3d",
+    hint: "اضغطوا على الختم",
+    cover: "/img/covers/maktoob.webp",
+    tones: ["wine", "navy", "emerald", "sage", "rose", "blush", "ivory", "black"],
+    effect: "petals",
+    font: "ruqaa",
+  },
+  {
+    id: "qaws",
+    name: "القوس الأندلسي",
+    price: 50,
+    tag: "باب بقوس وزخرفة أندلسية، يتفتح على نور",
+    opening: "doors",
+    hint: "اضغطوا على الباب",
+    cover: "/img/covers/qaws.webp",
+    tones: ["emerald", "navy", "wine", "terracotta", "sage", "black"],
+    effect: "gold",
+    font: "naskh",
+  },
+  {
+    id: "layla",
+    name: "ليلة",
+    price: 40,
+    tag: "سما ونجوم وهلال، للسهرية والحنة",
+    opening: "night",
+    hint: "اضغطوا على الهلال",
+    cover: "/img/covers/layla.webp",
+    tones: ["navy", "black", "wine", "emerald"],
+    effect: "stars",
+    font: "ruqaa",
+    dark: true, // الدعوة كاملة على خلفية غامقة
+  },
+  {
+    id: "sitara",
+    name: "الستارة",
+    price: 40,
+    tag: "ستارة مخمل تنفتح على المسرح",
+    opening: "curtain",
+    hint: "اضغطوا باش تنفتح الستارة",
+    cover: "/img/covers/sitara.webp",
+    tones: ["wine", "emerald", "navy", "rose", "black"],
+    effect: "gold",
+    font: "naskh",
+  },
+  {
+    id: "bitaqa",
+    name: "البطاقة",
+    price: 30,
+    tag: "كرت ورق ينقلب، والأسماء بلمعة ذهب",
+    opening: "flip",
+    hint: "اضغطوا على البطاقة",
+    cover: "/img/covers/bitaqa.webp",
+    tones: ["ivory", "blush", "sage", "sky", "lilac", "champagne", "black"],
+    effect: "none",
+    font: "ruqaa",
+  },
+  {
+    id: "lafafa",
+    name: "اللفافة",
+    price: 30,
+    tag: "مخطوطة مختومة تنفرد قدامك",
+    opening: "scroll",
+    hint: "اضغطوا على الختم",
+    cover: "/img/covers/lafafa.webp",
+    tones: ["champagne", "ivory", "wine", "navy", "emerald"],
+    effect: "none",
+    font: "naskh",
+  },
+  {
+    id: "hdiya",
+    name: "الهدية",
+    price: 20,
+    tag: "علبة هدية تتفتح بقصاصات ملونة، للميلاد والتخرج",
+    opening: "gift",
+    hint: "اضغطوا على الهدية",
+    cover: "/img/covers/hdiya.webp",
+    tones: ["blush", "sky", "lilac", "sage", "champagne", "navy"],
+    effect: "confetti",
+    font: "modern",
+  },
   {
     id: "hadi",
     name: "هادي",
@@ -141,7 +228,7 @@ export function composeInvite(c) {
   return { lead, name: c.name || "", tail: "وذلك بمشيئة الله تعالى" };
 }
 
-// سطر قصير للعناوين ورسالة واتساب: «حنة تسواهم»
+// سطر قصير للعناوين ورسالة واتساب: «حنة» + اسم صاحبة المناسبة
 export function shortTitle(c) {
   const occ = findOccasion(c.occasion);
   return occ.free ? c.title || c.name || "دعوة خاصة" : `${occ.phrase} ${c.name}`.trim();
@@ -171,28 +258,66 @@ export const FRAME_COLORS = [
   { id: "sky", label: "سماوي", fill: "#9DB4C8", ink: "#FFFFFF" },
   { id: "lilac", label: "ليلكي", fill: "#B9A6C9", ink: "#FFFFFF" },
 ];
-// ألوان القوالب اللي عندها tones: اسم اللون، ودائرة صغيرة للمحرر، ولون الاسم الكبير
+// ألوان القوالب: كل قالب عنده tones (أسماء من هني). القوالب بالصور تاخذ صورة باللون (ghilaf)،
+// والقوالب المرسومة تاخذ القيم هذي كـCSS: base اللون نفسه، deep أغمق، soft خلفية فاتحة، ink لون الاسم الكبير،
+// on لون الكتابة فوق base (فاتحة على الغامق، وغامقة على الفاتح). dot الدائرة الصغيرة في المحرر.
+const tone = (label, base, deep, soft, ink, on) => ({ label, dot: base, base, deep, soft, ink, on });
+const CREAM = "#F6EBD6";
+const DARK = "#3E2C22";
 export const TONES = {
-  wine: { label: "عنابي", dot: "#7A2F3C", ink: "#6B2A38" },
-  rose: { label: "وردي", dot: "#D99AA5", ink: "#9A5A66" },
-  sage: { label: "أخضر", dot: "#6F8A66", ink: "#4D6646" },
-  blue: { label: "أزرق", dot: "#6E87A6", ink: "#3E5674" },
-  gold: { label: "ذهبي", dot: "#B49660", ink: "#6E5630" },
+  wine: tone("عنابي", "#6B2A38", "#3E1620", "#F7EFEA", "#6B2A38", CREAM),
+  rose: tone("وردي عتيق", "#A86B74", "#7A4550", "#FBF1F0", "#8A4F5A", "#FFFFFF"),
+  blush: tone("وردي فاتح", "#EBCFCC", "#C99A97", "#FDF6F5", "#8A5560", DARK),
+  sage: tone("زيتوني", "#7F9174", "#56664D", "#F5F6F0", "#4D6646", "#FFFFFF"),
+  emerald: tone("زمردي", "#1F5A48", "#0F3328", "#F2F5F1", "#1F5A48", CREAM),
+  navy: tone("كحلي", "#24324F", "#121A2C", "#F3F4F7", "#24324F", CREAM),
+  blue: tone("أزرق", "#6E87A6", "#3E5674", "#F2F5F9", "#3E5674", "#FFFFFF"),
+  sky: tone("سماوي", "#C4D4E2", "#8EA6BC", "#F5F8FB", "#4A6681", DARK),
+  lilac: tone("ليلكي", "#D3C6DE", "#9C88B1", "#F8F5FA", "#6A5683", DARK),
+  ivory: tone("عاجي", "#F2EADB", "#D9CBB0", "#FBF8F2", "#6E4A25", DARK),
+  champagne: tone("شمبانيا", "#E3D2B2", "#BFA57A", "#FAF6EE", "#5E4422", DARK),
+  gold: tone("ذهبي", "#B49660", "#8C7140", "#FAF6EE", "#6E5630", "#FFFFFF"),
+  terracotta: tone("طوبي", "#A65A42", "#6E3626", "#FAF3EF", "#8A4532", CREAM),
+  black: tone("أسود", "#24211F", "#0E0D0C", "#F6F3EE", "#24211F", "#E6CF9A"),
 };
+// اللون اللي يتطبق: لو اللون المختار مش من ألوان القالب، ناخذوا الأول
+export const toneOf = (t, id) => (t?.tones ? TONES[t.tones.includes(id) ? id : t.tones[0]] : null);
 // صور القالب باللون المختار
 export function imagesFor(t, tone) {
   const pick = t.tones?.includes(tone) ? tone : t.tones?.[0];
-  return Object.fromEntries(Object.entries(t.images).map(([k, v]) => [k, pick ? v.replace("{tone}", pick) : v]));
+  return Object.fromEntries(Object.entries(t.images || {}).map(([k, v]) => [k, pick ? v.replace("{tone}", pick) : v]));
 }
 
-// لون الحافة
+// اللمسة (الحافة والختم والزخرفة): ذهبية ولا فضية. light وdark للمعة في الختم والخطوط
 export const FRAME_EDGES = [
-  { id: "gold", label: "ذهبية", color: "#A88A52" },
-  { id: "silver", label: "فضية", color: "#A3A9B1" },
+  { id: "gold", label: "ذهبية", color: "#A88A52", light: "#EAD7A4", dark: "#7A5C2A" },
+  { id: "silver", label: "فضية", color: "#A3A9B1", light: "#EEF0F3", dark: "#6E747C" },
 ];
 export const findEdge = (id) => FRAME_EDGES.find((f) => f.id === id) || FRAME_EDGES[0];
 export const findShape = (id) => FRAME_SHAPES.find((f) => f.id === id) || FRAME_SHAPES[0];
 export const findColor = (id) => FRAME_COLORS.find((f) => f.id === id) || FRAME_COLORS[0];
+
+// خط الأسماء والعناوين. gf: اسمه في Google Fonts (نحملوه بس لو الزبون اختاره)
+export const FONTS = [
+  { id: "ruqaa", label: "رقعة", family: "Aref Ruqaa", gf: "Aref+Ruqaa:wght@700" },
+  { id: "naskh", label: "نسخ", family: "Amiri", gf: "Amiri:wght@700" },
+  { id: "kufi", label: "كوفي", family: "Reem Kufi", gf: "Reem+Kufi:wght@600" },
+  { id: "modern", label: "عصري", family: "El Messiri", gf: "El+Messiri:wght@600" },
+  { id: "fakhm", label: "فخم", family: "Rakkas", gf: "Rakkas" },
+  { id: "marah", label: "مرح", family: "Marhey", gf: "Marhey:wght@600" },
+];
+export const findFont = (id, t) => FONTS.find((f) => f.id === id) || FONTS.find((f) => f.id === t?.font) || FONTS[0];
+
+// الحركة اللي في الخلفية بعد ما تنفتح الدعوة
+export const EFFECTS = [
+  { id: "petals", label: "بتلات ورد" },
+  { id: "gold", label: "لمعة ذهب" },
+  { id: "stars", label: "نجوم" },
+  { id: "confetti", label: "قصاصات ملونة" },
+  { id: "none", label: "بلا" },
+];
+// القوالب القديمة بالصور كانت ديما بالورد اللي يطيح، و«هادي» بلاش
+export const effectOf = (c, t) => (EFFECTS.some((e) => e.id === c.effect) ? c.effect : t?.effect || (t?.id === "hadi" ? "none" : "petals"));
 
 // تنبيهات جاهزة (يختار منهم، ويقدر يكتب غيرهم)
 export const NOTE_PRESETS = [
@@ -206,41 +331,74 @@ export const NOTE_PRESETS = [
 // أسماء الليالي الجاهزة لو زاد أكثر من ليلة
 export const EVENT_PRESETS = ["ليلة الحنة", "السهرية", "ليلة الزفة", "المحضر", "الجياب", "العشاء", "الصبحية"];
 
-// الموسيقى: نحطوا الملفات في public/music/ ونزيدوها هني. لو القائمة فاضية، خانة الموسيقى تختفي من المحرر.
+// الموسيقى: الزبون يختار وحدة من هني، ولا يرفع أغنيته (music = "upload"، والملف في KV عند الـWorker).
+// نحطوا ملفات بلا حقوق في public/music/ ونزيدوها هني.
 export const MUSIC = [
   // { id: "canon", name: "كانون (هادي)", file: "/music/canon.mp3" },
 ];
+// حد الأغنية المرفوعة: 4 ميجا (دقيقتين لثلاث بجودة عادية)، وتبدا من الثانية اللي يختارها
+export const MUSIC_MAX = 4 * 1024 * 1024;
+export const MUSIC_START_MAX = 900;
 
-// المحتوى اللي يبدا بيه المحرر، ونفسه يطلع في «شوف المثال»
+// المحتوى اللي يبدا بيه المحرر: فاضي، بلا أسماء. المثال والمعاينة يحطوا [ ... ] مكان الفاضي (placeholders تحت)
 export function sampleContent(templateId) {
+  const t = TEMPLATES.find((x) => x.id === templateId);
   return {
     template: templateId,
     occasion: "zifaf",
-    title: "أفراح عائلة عزيز", // عنوان صغير فوق (اختياري)
+    title: "", // عنوان صغير فوق (اختياري)
     frameShape: "cartouche",
-    frameColor: "sage",
+    // لون الإطار يبدا بنفس لون القالب لو موجود في الإطارات
+    frameColor: FRAME_COLORS.some((f) => f.id === t?.tones?.[0]) ? t.tones[0] : "sage",
     frameEdge: "gold",
-    tone: "", // لون القالب (للقوالب اللي عندها ألوان)
+    tone: t?.tones?.[0] || "", // لون القالب
+    effect: t?.effect || "", // الحركة في الخلفية
+    font: t?.font || "", // خط الأسماء
     hostType: "family",
-    host: "طه عزيز",
+    host: "",
     side: "bride", // bride = من أهل العروسة، groom = من أهل العريس
     gender: "f", // للتخرج وعيد الميلاد
-    relation: "أميرة",
-    name: "هديل",
+    relation: "ابنة",
+    name: "",
     intro: "", // سطر شعري اختياري قبل الجملة
     body: "", // نص الدعوة العادية
-    events: [{ name: "", date: "", time: "20:00", venue: "قاعة الغزالة", address: "", map: "" }],
+    events: [{ name: "", date: "", time: "20:00", venue: "", address: "", map: "" }],
     countdown: 0,
     notes: [NOTE_PRESETS[0], NOTE_PRESETS[1]],
     verse: true,
     dua: false,
     closing: "حضوركم يتم لنا الفرح والسرور",
     music: "",
+    musicStart: 0,
     // كل معزوم برابط فيه اسمه: يتحدد قبل الدفع بس، وبعد التأكيد ما يتبدلش
     guestsOn: false,
     guests: [],
   };
 }
+
+// مكان الأسماء الفاضية في المثال والمعاينة: [اسم العروسة]، [اسم العائلة]... الدعوة الحقيقية ما فيهاش هذا.
+// demo: «معاينة» القالب من المعرض، نعبوا حتى العنوان والقاعة باش يبان القالب كامل
+export function placeholders(c, { demo = false } = {}) {
+  const occ = findOccasion(c.occasion);
+  const blank = (v) => typeof v !== "string" || v.trim() === "";
+  const out = { ...c, events: (c.events || []).map((e) => ({ ...e })) };
+  const nameLabel = occ.family ? (c.side === "groom" ? "اسم العريس" : "اسم العروسة") : "الاسم";
+  if (occ.free) {
+    if (blank(out.body)) out.body = "[نص الدعوة]";
+  } else {
+    if (blank(out.name)) out.name = `[${nameLabel}]`;
+    if (blank(out.host)) out.host = c.hostType === "family" || !c.hostType ? "[اسم العائلة]" : "[الاسم]";
+  }
+  if (demo) {
+    if (blank(out.title)) out.title = occ.family ? "أفراح [اسم العائلة]" : "[عنوان صغير]";
+    for (const e of out.events) {
+      if (blank(e.venue)) e.venue = "[اسم القاعة]";
+      if (blank(e.address)) e.address = "[المدينة]";
+    }
+  }
+  return out;
+}
+export const isPlaceholder = (v) => /^\[.*\]$/.test(String(v || "").trim());
 
 // الحدود: نفسها في المحرر وفي الـWorker
 export const LIMITS = { text: 80, long: 400, events: 6, notes: 8, guests: 300, guest: 60 };

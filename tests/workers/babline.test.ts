@@ -13,7 +13,7 @@ const call = (path: string, opts?: Parameters<typeof req>[1], ip = "1.1.1.1") =>
   worker.fetch(req(path, { ...opts, headers: { "cf-connecting-ip": ip, ...(opts?.headers || {}) } }), env as never);
 const submit = (body: Record<string, unknown>, ip?: string) => call("/api/submit", { method: "POST", body }, ip);
 const admin = { authorization: "Bearer k" };
-const saved = () => [...env.SUBMISSIONS!.data.entries()].filter(([k]) => k.startsWith("sub:")).map(([, v]) => JSON.parse(v.value));
+const saved = () => [...env.SUBMISSIONS!.data.entries()].filter(([k]) => k.startsWith("sub:")).map(([, v]) => JSON.parse(String(v.value)));
 
 describe("زيد موقعك", () => {
   it("الطلب الصحيح يتحفظ، والقسم الغلط يتفرغ", async () => {

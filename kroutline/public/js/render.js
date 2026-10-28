@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, TONES } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, toneOf, findFont, isPlaceholder } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -36,6 +36,112 @@ function frame(c) {
     <span>${esc(c.title)}</span></div>`;
 }
 
+// ===== القوالب المرسومة بالكود (css/openings.css) =====
+// كل وحدة ترجع الرسمة بس. الضغطة تحط .opened على الـgate، وopenings.css يدير الحركة.
+// أول حرف من الاسم على الختم. لو الاسم لسا فاضي ([اسم العروسة]) نحطوا وردة صغيرة بداله
+const initial = (c) => (isPlaceholder(c.name) || !has(c.name) ? "✾" : esc([...c.name.trim()][0]));
+const toLine = (guest) => (has(guest) ? `<p class="to">إلى: <b>${esc(guest)}</b></p>` : "");
+// نجوم ثابتة المكان (نفس الأماكن كل مرة باش الشكل ما يتبدلش بين المعاينة والحقيقية)
+function starField(n) {
+  let x = 7, out = "";
+  for (let i = 0; i < n; i++) {
+    x = (x * 9301 + 49297) % 233280;
+    const l = (x / 233280) * 100;
+    x = (x * 9301 + 49297) % 233280;
+    const tp = (x / 233280) * 100;
+    out += `<i style="left:${l.toFixed(1)}%;top:${tp.toFixed(1)}%;--d:${(i % 7) * 0.6}s;--s:${1 + (i % 3)}px"></i>`;
+  }
+  return out;
+}
+// قصاصات الهدية: كل وحدة بزاوية ومسافة ولون
+function confettiBurst(n) {
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const r = 120 + ((i * 37) % 110);
+    out += `<i style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r - 60)}px;--r:${(i * 53) % 360}deg;--c:var(--cf${i % 4});--d:${(i % 5) * 0.03}s"></i>`;
+  }
+  return out;
+}
+const CSS_GATES = {
+  // الظرف: الختم يتكسر، الغطا يتفتح، البطاقة تطلع، والظرف ينزل
+  envelope3d: ({ c, guest, pre, big, when }) => `
+    <div class="env-scene">
+      <div class="env">
+        <div class="env-back"></div>
+        <div class="env-card"><div class="card-in"><p class="pre">${pre}</p>${big}${when}</div></div>
+        <div class="env-front">${has(guest) ? `<p class="env-to">إلى: <b>${esc(guest)}</b></p>` : ""}</div>
+        <div class="env-flap"><i class="flap-out"></i><i class="flap-in"></i></div>
+        <div class="seal"><span>${initial(c)}</span></div>
+      </div>
+    </div>`,
+  // القوس: بابين يتفتحوا لداخل، ومن وراهم نور والأسماء
+  doors: ({ guest, pre, big, when }) => `
+    ${toLine(guest)}
+    <div class="arch-scene">
+      <div class="arch">
+        <div class="arch-in">
+          <div class="arch-light"></div>
+          <div class="arch-names"><p class="pre">${pre}</p>${big}${when}</div>
+          <div class="door l"><i class="panel"></i><i class="panel low"></i><i class="ring"></i></div>
+          <div class="door r"><i class="panel"></i><i class="panel low"></i><i class="ring"></i></div>
+        </div>
+        <svg class="arch-line" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><path d="${ARCH}"/></svg>
+      </div>
+    </div>`,
+  // الليلة: سما ونجوم ونجوم معلقة، والهلال يطلع لفوق وتبان الأسماء
+  night: ({ guest, pre, big, when }) => `
+    <div class="sky">${starField(70)}</div>
+    <div class="hang" aria-hidden="true">${[18, 34, 66, 82].map((l, i) => `<span style="left:${l}%;--h:${[90, 150, 120, 70][i]}px;--d:${i * 0.4}s">${STAR8}</span>`).join("")}</div>
+    ${toLine(guest)}
+    <div class="moon"></div>
+    <div class="night-names"><p class="pre">${pre}</p>${big}${when}</div>`,
+  // الستارة: مخمل ينفتح على مسرح فيه ضو
+  curtain: ({ guest, pre, big, when }) => `
+    <div class="theatre">
+      <div class="spot"></div>
+      <div class="stage-names"><p class="pre">${pre}</p>${big}${when}</div>
+      <div class="drape l"></div><div class="drape r"></div>
+      <div class="valance"></div>
+    </div>
+    ${toLine(guest)}`,
+  // البطاقة: الوجه فيه حرف واسم المعزوم، والضهر فيه الأسماء
+  flip: ({ c, guest, pre, big, when }) => `
+    <div class="flip-scene">
+      <div class="flip-card">
+        <div class="face front">
+          <div class="mono"><span>${initial(c)}</span></div>
+          <p class="front-pre">${pre}</p>
+          ${has(guest) ? `<p class="front-to">إلى: <b>${esc(guest)}</b></p>` : ""}
+        </div>
+        <div class="face back"><p class="pre">${pre}</p>${big}${when}</div>
+      </div>
+    </div>`,
+  // اللفافة: مقفولة بختم وشريطة، وتنفرد لتحت
+  scroll: ({ c, guest, pre, big, when }) => `
+    ${toLine(guest)}
+    <div class="scroll">
+      <div class="rod"></div>
+      <div class="sheet-roll"><div class="roll-in"><p class="pre">${pre}</p>${ORN}${big}${when}</div></div>
+      <div class="rod"></div>
+      <div class="band"></div>
+      <div class="seal"><span>${initial(c)}</span></div>
+    </div>`,
+  // الهدية: الغطا يطير، القصاصات تنفجر، والكرت يطلع من العلبة
+  gift: ({ guest, pre, big, when }) => `
+    ${toLine(guest)}
+    <div class="gift">
+      <div class="gift-card"><p class="pre">${pre}</p>${big}${when}</div>
+      <div class="box"><i class="rib"></i></div>
+      <div class="lid"><i class="rib"></i><i class="bow l"></i><i class="bow r"></i><i class="knot"></i></div>
+      <div class="burst">${confettiBurst(36)}</div>
+    </div>`,
+};
+// شكل القوس الأندلسي (حدوة بتاج مدبب) على 100×170
+const ARCH = "M6 170 V72 C0 54 2 32 18 17 C30 7 42 2 50 0 C58 2 70 7 82 17 C98 32 100 54 94 72 V170 Z";
+// نجمة ثمانية للزخرفة المعلقة
+const STAR8 = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L24.6 11 L34.1 5.9 L29 15.4 L38 20 L29 24.6 L34.1 34.1 L24.6 29 L20 38 L15.4 29 L5.9 34.1 L11 24.6 L2 20 L11 15.4 L5.9 5.9 L15.4 11 Z"/></svg>';
+
 // ===== الفتحة: الشاشة الأولى قبل ما يضغط =====
 function opening(t, c, guest, heroDate) {
   const img = imagesFor(t, c.tone);
@@ -60,6 +166,19 @@ function opening(t, c, guest, heroDate) {
         <button class="hit" type="button" aria-label="${esc(t.hint)}"></button>
         <p class="tap" aria-hidden="true">${esc(t.hint)}</p>
         <div class="names"><p class="pre">${pre}</p>${big}${when}${down}</div>
+      </div>
+    </header>`;
+  }
+  if (CSS_GATES[t.opening]) {
+    const after = `<div class="after">${down}</div>`;
+    const art = CSS_GATES[t.opening]({ c, guest, pre, big, when, hint: esc(t.hint || "") });
+    return `
+    <header class="gate css-gate ${t.opening}-gate">
+      <div class="stage">
+        ${art}
+        <button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button>
+        <p class="tap" aria-hidden="true">${esc(t.hint || "")}</p>
+        ${after}
       </div>
     </header>`;
   }
@@ -96,16 +215,58 @@ function facts(e, i) {
   return `<div class="facts">${cells.join("")}</div>${btns.length ? `<div class="btns">${btns.join("")}</div>` : ""}`;
 }
 
+// ===== الألوان والخط =====
+// اللون المختار يولي متغيرات CSS على body، وكل قالب ياخذ منهم اللي يبيه (css/openings.css).
+const lum = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+};
+const STAR_TILE = (stroke) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='${stroke}' stroke-width='1'><rect x='17' y='17' width='22' height='22'/><rect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/><circle cx='28' cy='28' r='4'/><path d='M0 28H7M49 28H56M28 0V7M28 49V56'/><circle cx='0' cy='0' r='6'/><circle cx='56' cy='0' r='6'/><circle cx='0' cy='56' r='6'/><circle cx='56' cy='56' r='6'/></g></svg>`)}")`;
+const VARS = ["--foil-hi", "--t-base", "--t-deep", "--t-soft", "--t-ink", "--t-on", "--name", "--wax", "--m", "--m-light", "--m-dark", "--pattern", "--ivory", "--brown", "--gold", "--gold-soft", "--ruqaa"];
+function theme(t, c) {
+  const st = document.body.style;
+  VARS.forEach((v) => st.removeProperty(v));
+  document.body.classList.toggle("dark-invite", Boolean(t.dark));
+  const edge = findEdge(c.frameEdge);
+  const tone = toneOf(t, c.tone);
+  if (tone) {
+    const light = lum(tone.base) > 0.62;
+    const set = {
+      "--t-base": tone.base, "--t-deep": tone.deep, "--t-soft": tone.soft, "--t-ink": tone.ink, "--t-on": tone.on,
+      // الاسم الكبير: لون القالب على الورق الفاتح، والذهب على الغامق
+      "--name": light ? tone.ink : edge.light,
+      // الختم (شمع): غامق على الألوان الفاتحة
+      "--wax": light ? tone.deep : tone.base,
+      "--m": edge.color, "--m-light": edge.light, "--m-dark": edge.dark,
+      "--foil-hi": light ? edge.color : edge.light,
+      "--pattern": STAR_TILE(edge.color),
+      "--ivory": t.dark ? tone.deep : tone.soft,
+      "--brown": t.dark ? edge.light : tone.ink,
+      "--gold": t.dark ? edge.light : edge.color,
+      "--gold-soft": t.dark ? "rgba(255, 255, 255, .14)" : edge.light,
+    };
+    for (const [k, v] of Object.entries(set)) st.setProperty(k, v);
+  }
+  // خط الأسماء: نحملوه بس لو مش من اللي محملين ديما (Amiri وAref Ruqaa)
+  const font = findFont(c.font, t);
+  st.setProperty("--ruqaa", `"${font.family}", "Aref Ruqaa", "Amiri", serif`);
+  if (!["Amiri", "Aref Ruqaa"].includes(font.family) && !document.querySelector(`link[data-font="${font.id}"]`)) {
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.dataset.font = font.id;
+    l.href = `https://fonts.googleapis.com/css2?family=${font.gf}&display=swap`;
+    document.head.append(l);
+  }
+}
+
 // ===== الدعوة كاملة =====
 export function renderInvite(root, c, { guest = "" } = {}) {
   const t = findTemplate(c.template) || findTemplate("hadi");
   const occ = findOccasion(c.occasion);
   const img = imagesFor(t, c.tone);
   document.body.dataset.tpl = t.id;
-  // لون الاسم الكبير يمشي مع لون القالب
-  const tone = t.tones ? TONES[t.tones.includes(c.tone) ? c.tone : t.tones[0]] : null;
-  if (tone) document.body.style.setProperty("--brown", tone.ink);
-  else document.body.style.removeProperty("--brown");
+  theme(t, c);
 
   const events = (c.events || []).filter((e) => has(e.name) || has(e.date) || has(e.venue));
   // countdown رقم الليلة في قائمة المحرر، ولو ما عندهاش تاريخ ناخذوا أول ليلة فيها تاريخ
