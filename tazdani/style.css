@@ -3,7 +3,7 @@
  * الوضع الداكن يتبع إعداد الجهاز، ولو حد اختاره يدوي (data-theme) نفس الألوان.
  */
 :root {
-  --accent: #6B4423;     /* بني جلد: الأزرار والعلامة */
+  --accent: #663500;     /* بني: الأزرار والعلامة، بنفس درجة موف HYBARA (docs/APP-FAMILY.md) */
   --accent-soft: #F1E8DF;
   --text: #1E1A16;
   --sub: #6A625A;
@@ -50,7 +50,7 @@ a { color: inherit; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .top-row { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; }
-.brand svg { width: 26px; height: 26px; color: var(--accent); }
+.brand img { width: 30px; height: 30px; }
 .private { font-size: 13px; color: var(--sub); }
 .storage-warn { margin-top: 12px; padding-block: 10px; background: var(--accent-soft); border-radius: 12px; font-size: 14px; }
 
@@ -168,3 +168,14 @@ input[type=number], input[type=text], input[type=date], input[type=month], selec
 .usd-quick { display: flex; align-items: center; gap: 8px; margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; }
 .usd-quick label { font-size: 14px; color: var(--sub); white-space: nowrap; }
 .usd-quick input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; background: transparent; color: var(--text); padding: 6px 4px; }
+
+/* ===== توقيع HYBARA =====
+   نفس البلوك حرف بحرف في بابلاين وتزداني وكروتلاين، والاختبار tests/app-family.test.ts يطيح لو اختلف.
+   لو بدلناه، نبدلوه في الثلاثة مع بعض. الألوان ألوان HYBARA نفسها، مش ألوان التطبيق، باش التوقيع يقعد واحد. */
+.hb-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+.hb-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 700; letter-spacing: .05em; text-decoration: none; unicode-bidi: isolate; }
+.hb-mark:hover { text-decoration: underline; }
+.hb-mark svg { width: 16px; height: 16px; fill: #423878; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hb-mark svg { fill: #6754A8; } }
+:root[data-theme="dark"] .hb-mark svg { fill: #6754A8; }
+/* ===== نهاية توقيع HYBARA ===== */
