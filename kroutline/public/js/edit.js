@@ -6,7 +6,7 @@
 import {
   GALLERY, findTemplate, sampleContent, EVENT_PRESETS, MUSIC, LIMITS,
   OCCASIONS, findOccasion, HOSTS, RELATIONS, genderOf, withPronoun, composeInvite, NOTE_PRESETS,
-  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES, FONTS, EFFECTS, findFont, effectOf, placeholders, MUSIC_MAX,
+  FRAME_SHAPES, FRAME_COLORS, FRAME_EDGES, TONES, FONTS, EFFECTS, findFont, effectOf, placeholders, MUSIC_MAX, fits,
 } from "./templates.js";
 import { getMusic, putMusic, dropMusic } from "./music-store.js";
 
@@ -60,8 +60,12 @@ async function load() {
   const draft = clearOldSample(store.get(localStorage, DRAFT_KEY));
   const tpl = findTemplate(q.get("tpl")) ? q.get("tpl") : findTemplate(draft?.template) ? draft.template : GALLERY[0].id;
   // مسودة قديمة من قبل أنواع الدعوات: نبداو من جديد
-  if (draft && findTemplate(draft.template) && draft.occasion) return { ...draft, template: tpl };
-  return sampleContent(tpl);
+  const c = draft && findTemplate(draft.template) && draft.occasion ? { ...draft, template: tpl } : sampleContent(tpl);
+  // جاي من المعرض بلون معين، ولا القالب مخصص لمناسبة (تخرج، ميلاد): نبداو بيهم
+  const t = findTemplate(tpl);
+  if (t.tones?.includes(q.get("tone"))) c.tone = q.get("tone");
+  if (!fits(t, c.occasion)) c.occasion = t.for[0];
+  return c;
 }
 
 // ===== الاختيارات =====
@@ -73,7 +77,9 @@ function drawOccasions() {
 
 function drawPicker() {
   // القوالب القديمة ما تطلعش، إلا لو الطلب نفسه عليها
-  const list = GALLERY.some((t) => t.id === content.template) ? GALLERY : [...GALLERY, findTemplate(content.template)].filter(Boolean);
+  // اللي يناسبوا نوع الدعوة بس (والقالب المختار ديما يطلع حتى لو مش من نوعها)
+  const ok = GALLERY.filter((t) => fits(t, content.occasion) || t.id === content.template);
+  const list = ok.some((t) => t.id === content.template) ? ok : [...ok, findTemplate(content.template)].filter(Boolean);
   $("#picker").innerHTML = list.map((t) => {
     const tooPricey = order && t.price > order.price;
     return `<label>
@@ -349,6 +355,7 @@ form.addEventListener("change", (e) => {
   if (["occasion", "side", "gender", "hostType"].includes(e.target.name)) {
     read();
     drawMode();
+    if (e.target.name === "occasion") drawPicker();
   }
   // الرسمات الصغيرة متاع الأشكال تاخذ اللون المختار
   if (e.target.name === "template") {

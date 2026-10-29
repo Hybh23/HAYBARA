@@ -2,7 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
-import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, toneOf, findFont } from "./templates.js";
+import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, creditsFor, toneOf, findFont } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -42,8 +42,23 @@ function frame(c) {
 //   bloom ← الوردة تكبر وتلف لين تختفي على الجنينة
 //   split ← الصورة الأولى (ستارة) تنقسم نصين وكل نص ينسحب لجنب
 //   card  ← الأسماء تنكتب على البطاقة البيضا اللي في الصورة الثانية (t.card: مكانها بالنسبة المئوية)
+//   fade  ← الصورة تتبدل بشوية (للقوالب البسيطة)
+// t.panel: الأسماء في إطار ورقي فوق الصورة الثانية، بشكل قوس ولا محراب ولا مزخرف ولا بيضاوي ولا مستطيل
+const PANELS = {
+  arch: "M3 137 V42 C3 20 24 3 50 3 C76 3 97 20 97 42 V137 Z",
+  mihrab: "M3 137 V60 C3 45 9 33 21 23 C33 14 44 9 50 2 C56 9 67 14 79 23 C91 33 97 45 97 60 V137 Z",
+  scallop: "M17 3 H83 Q83 17 97 17 V123 Q83 123 83 137 H17 Q17 123 3 123 V17 Q17 17 17 3 Z",
+  oval: "M50 3 C76 3 97 34 97 70 C97 106 76 137 50 137 C24 137 3 106 3 70 C3 34 24 3 50 3 Z",
+  frame: "M3 3 H97 V137 H3 Z",
+};
+function panel(shape, inner) {
+  const d = PANELS[shape] || PANELS.frame;
+  return `<div class="panel ${shape}">
+    <svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path class="pf" d="${d}"/><path class="pl" d="${d}" transform="translate(50 70) scale(.93 .95) translate(-50 -70)"/></svg>
+    <div class="panel-in">${inner}</div></div>`;
+}
 function opening(t, c, guest, heroDate) {
-  const img = imagesFor(t);
+  const img = imagesFor(t, c.tone);
   const occ = findOccasion(c.occasion);
   const to = has(guest) ? `<p class="to">إلى: <b>${esc(guest)}</b></p>` : "";
   const pre = esc(c.title || occ.phrase || "دعوة خاصة");
@@ -54,7 +69,7 @@ function opening(t, c, guest, heroDate) {
   const shot = (cls, src, extra = "") => `<img class="shot ${cls}" src="${src}" alt="" ${extra}>`;
   const focus = t.focus ? ` style="transform-origin:${t.focus}"` : "";
 
-  if (["door", "bloom", "split", "card"].includes(t.opening)) {
+  if (["door", "bloom", "split", "card", "fade"].includes(t.opening)) {
     // البطاقة: الصورة الثانية في صندوق بنفس مقاسها، باش مكان الكتابة يقعد فوق البطاقة بالضبط
     const card = t.opening === "card" && t.card
       ? `<div class="pic" style="--ratio:${t.card.ratio}">${shot("open", img.open)}
@@ -65,16 +80,18 @@ function opening(t, c, guest, heroDate) {
       : "";
     // البطاقة بلا صورة أولى (نفس الصورة): تبان من الأول، والضغطة تكتب الأسماء بس
     const same = img.closed === img.open;
-    const first = t.opening === "split" || same ? "" : shot("shut", img.closed, `fetchpriority="high"${focus}`);
+    const first = t.opening === "split" || (same && t.opening !== "door") ? "" : shot("shut", img.closed, `fetchpriority="high"${focus}`);
     const second = t.opening === "card" ? card : shot("open", img.open);
+    const words = `<p class="pre">${pre}</p>${big}${when}`;
     return `
-    <header class="gate photo-gate ${t.opening}-gate two${t.dark ? " dark-gate" : ""}${same ? " same" : ""}" style="--blur:url('${img.closed}')">
+    <header class="gate photo-gate ${t.opening}-gate two${t.dark ? " dark-gate" : ""}${same ? " same" : ""}${t.panel ? " has-panel" : ""}" style="--blur:url('${img.closed}')">
       <div class="stage">
         ${second}${first}${halves}
         <div class="flash" aria-hidden="true"></div>
         <div class="veil" aria-hidden="true"></div>
         ${to}${hit}
-        <div class="names">${t.opening === "card" ? "" : `<p class="pre">${pre}</p>${big}${when}`}${down}</div>
+        ${t.panel ? `<div class="panel-wrap">${panel(t.panel, words)}</div>` : ""}
+        <div class="names">${t.opening === "card" || t.panel ? "" : words}${down}</div>
       </div>
     </header>`;
   }
@@ -148,7 +165,7 @@ function theme(t, c) {
 export function renderInvite(root, c, { guest = "" } = {}) {
   const t = findTemplate(c.template) || findTemplate("hadi");
   const occ = findOccasion(c.occasion);
-  const img = imagesFor(t);
+  const img = imagesFor(t, c.tone);
   document.body.dataset.tpl = t.id;
   theme(t, c);
 
@@ -219,7 +236,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${has(c.closing) ? `<p class="end-line">${esc(c.closing)}</p>` : ""}
         ${has(c.name) ? `<p class="end-names"><span class="nm">${esc(c.name)}</span></p>` : ""}
         <p class="made"><a href="/">صُممت على كروتلاين</a></p>
-        ${t.credits ? `<p class="credits">الصور: ${t.credits.map((p) => `<a href="${p.page}?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">${esc(p.author)}</a>`).join("، ")} على <a href="https://unsplash.com/?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>` : ""}
+        ${creditsFor(t, c.tone) ? `<p class="credits">الصور: ${creditsFor(t, c.tone).map((p) => `<a href="${p.page}?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">${esc(p.author)}</a>`).join("، ")} على <a href="https://unsplash.com/?utm_source=kroutline&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>` : ""}
       </footer>
     </main>`;
 
