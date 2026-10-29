@@ -21,7 +21,7 @@
 
 import {
   findTemplate, findOccasion, findHost, findShape, findColor, findEdge, RELATIONS, genderOf, composeInvite, shortTitle, LIMITS,
-  FONTS, EFFECTS, MUSIC, MUSIC_MAX, MUSIC_START_MAX,
+  FONTS, EFFECTS, MUSIC, MUSIC_MAX, MUSIC_START_MAX, imagesFor,
 } from "./public/js/templates.js";
 
 const MAX_ORDERS_PER_HOUR = 5;
@@ -314,7 +314,8 @@ async function invitePage(request, env, slug, code) {
     .on('meta[property="og:description"]', set(desc))
     .on('meta[name="description"]', set(desc));
   // الغلاف رابط كامل (صور Unsplash) ولا مسار عندنا (القوالب القديمة)
-  const cover = t.cover && (t.cover.startsWith("https://") ? t.cover : `${url.origin}${t.cover}`);
+  const first = imagesFor(t, c.tone).closed || t.cover;
+  const cover = first && (first.startsWith("https://") ? first : `${url.origin}${first}`);
   if (cover) rw = rw.on("head", { element: (el) => el.append(`<meta property="og:image" content="${cover.replace(/&/g, "&amp;")}">`, { html: true }) });
   return rw.transform(page);
 }

@@ -23,6 +23,10 @@ function demoContent(tpl) {
   const c = sampleContent(tpl);
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   c.events = [{ name: "", date: day(30), time: "20:00", venue: "", address: "", map: "https://maps.google.com" }];
+  // القالب اللي مخصص لمناسبة (تخرج، ميلاد) يبان بيها، مش بالزفاف
+  const t = findTemplate(tpl);
+  if (t?.for && !t.for.includes(c.occasion)) c.occasion = t.for[0];
+  if (q.get("occasion")) c.occasion = q.get("occasion");
   for (const k of ["tone", "font", "effect"]) if (q.get(k)) c[k] = q.get(k);
   if (q.get("edge")) c.frameEdge = q.get("edge");
   return placeholders(c, { demo: true });

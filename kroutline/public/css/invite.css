@@ -152,10 +152,44 @@ body[data-tpl="warda-beida"] { --ivory: #FAF8F3; }
 .half.l { left: 0; transform-origin: 0 50%; box-shadow: 10px 0 24px rgba(0, 0, 0, .55); }
 .half.r { right: 0; transform-origin: 100% 50%; box-shadow: -10px 0 24px rgba(0, 0, 0, .55); }
 .half .shot { width: 200%; opacity: 1; transform: none !important; }
+/* الصفحة RTL: الصورة العريضة تلصق يمين لو ما حددناش، فنحددوا الجهتين */
+.half.l .shot { left: 0; right: auto; }
 .half.r .shot { left: auto; right: 0; }
 .split-gate.opened .half.l { transform: translateX(-92%) scaleX(.5); }
 .split-gate.opened .half.r { transform: translateX(92%) scaleX(.5); }
 .split-gate .flash, .split-gate .veil { z-index: 2; }
+
+/* fade: الصورة تتبدل بشوية وتقرب ببطء (القوالب البسيطة) */
+.fade-gate .shot.shut { z-index: 1; transition: opacity 1.6s ease .2s, transform 6s ease; }
+.fade-gate.opened .shot.shut { opacity: 0; transform: scale(1.06); }
+.fade-gate .shot.open { transform: scale(1.1); transition: opacity 1.6s ease .2s, transform 9s cubic-bezier(.2, .6, .2, 1) .2s; }
+.fade-gate.opened .shot.open { opacity: 1; transform: scale(1); }
+.fade-gate.same .shot.open { opacity: 1; }
+
+/* الإطار الورقي اللي فيه الأسماء (t.panel): يبان بعد الفتح فوق الصورة الثانية */
+.panel-wrap { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; padding: 64px 0 76px; pointer-events: none; }
+.panel {
+  position: relative; width: min(80%, 360px); aspect-ratio: 100 / 140; max-height: 100%;
+  display: grid; opacity: 0; transform: translateY(18px) scale(.96);
+  transition: opacity 1.3s ease 1.7s, transform 1.6s cubic-bezier(.2, .7, .2, 1) 1.7s;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .28));
+}
+.opened .panel { opacity: 1; transform: none; }
+.panel svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.panel .pf { fill: rgba(255, 252, 246, .94); stroke: var(--edge, #A88A52); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.panel .pl { fill: none; stroke: var(--edge, #A88A52); stroke-width: .8; vector-effect: non-scaling-stroke; opacity: .8; }
+.panel-in {
+  position: relative; display: grid; align-content: center; justify-items: center; text-align: center;
+  padding: 16% 12% 12%; color: #3B2F2A; min-width: 0;
+}
+.panel.arch .panel-in, .panel.mihrab .panel-in { padding-top: 30%; }
+.panel.oval .panel-in { padding-inline: 16%; }
+.panel .pre { font-size: 16px; color: #6A5A50; }
+.panel .pair .nm { font-size: clamp(36px, 11vw, 52px); }
+.panel .when { font-size: 14px; color: #3B2F2A; }
+.has-panel .veil { display: none; }
+.has-panel .names { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+.has-panel .down { padding: 6px 16px; border-radius: 999px; background: rgba(255, 252, 246, .9); color: #3B2F2A; }
 
 /* الصور الغامقة (الليلة والمسرح): ضل غامق تحت، والكتابة فاتحة والاسم ذهبي */
 .dark-gate .veil { background: linear-gradient(to top, rgba(8, 10, 20, .94) 0%, rgba(8, 10, 20, .72) 30%, rgba(8, 10, 20, 0) 62%); }
