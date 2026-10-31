@@ -53,6 +53,7 @@ babline/, tazdani/      ← مواقع بروحها من نفس الـrepo، ك�
 kroutline/              ← كروتلاين: دعوات زفاف يديرها الزبون بروحه ويدفع رصيد. Worker بروحه (Root directory = kroutline)
                            الثلاثة عيلة وحدة: نفس قواعد الأيقونة ونفس توقيع HYBARA تحت (docs/APP-FAMILY.md)
 invites/                ← دعوات مناسبات للعملاء، كل دعوة فولدر بروحها (invites/shaimaa-ahmed/). برا موقع HYBARA
+promo-video/            ← فيديو إعلان HYBARA (موشن جرافيك 9:16). index.html هو الفيديو، render.mjs يطلّعه MP4
 tests/                  ← اختبارات تمر على المشروع كامل (قواعد الهوية، الأسرار، الفولدرات المنشورة) وعلى الـ Workers (tests/workers/)
 .github/workflows/ci.yml ← GitHub Actions: lint، typecheck، test، build، وتجميع كل Worker، مع كل PR
 vitest.config.ts        ← إعداد الاختبارات

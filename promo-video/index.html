@@ -1,0 +1,321 @@
+<!doctype html>
+<!--
+  فيديو إعلان HYBARA (موشن جرافيك، عمودي 9:16، 1080×1920، حوالي 25 ثانية).
+  كل الحركة CSS keyframes على خط زمني واحد، باش render.mjs يقدر يوقفها عند أي لحظة ويصورها فريم بفريم.
+  نفتحوه في المتصفح نشوفوه يمشي، أو نشغلوا render.mjs يطلّعه MP4.
+  النصوص منقولة من src/content/ar (الرئيسية، الخدمات، الباقات) والأسعار من src/data/prices.ts.
+  لو تبدلت الأسعار أو النصوص في الموقع، نبدلوها هني يدوي ونعيدوا الريندر.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>HYBARA promo</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* نفس ألوان الموقع (CLAUDE.md). الفيديو ديما فاتح، ومشهد الشعار بس على خلفية داكنة محايدة */
+  :root {
+    --accent: #423878;
+    --text: #1B1A1F;
+    --sub: #6B6874;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --border: #E7E5EA;
+    --dark: #1B1A1F;
+    --on-dark: #FAFAFA;
+    --success: #2F8F5B;
+    --danger: #C1443E;
+    --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-xl: 28px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --head: "Alexandria", Tahoma, sans-serif;
+    --body: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+    --latin: "Sora", Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  body { font-family: var(--body); color: var(--text); }
+  bdi, .ltr { unicode-bidi: isolate; }
+
+  .scene { position: absolute; inset: 0; opacity: 0; padding: 0 80px;
+    /* fadeIn يتحكم في الظهور، وfadeOut forwards بس باش ما يغطيش عليه قبل وقته */
+    animation: fadeIn .35s linear var(--in) both, fadeOut .35s linear var(--out) forwards; }
+  .scene.last { animation: fadeIn .35s linear var(--in) both; }
+
+  /* أداة حركة وحدة لكل العناصر: --k اسم الحركة، --t وقت البداية، --d المدة */
+  .a { animation: var(--k) var(--d, .7s) var(--ease) var(--t) both; }
+
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+  @keyframes rise { from { opacity: 0; transform: translateY(48px) } to { opacity: 1; transform: none } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-80px) } to { opacity: 1; transform: none } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.5) } 70% { opacity: 1; transform: scale(1.06) } 100% { opacity: 1; transform: scale(1) } }
+  @keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+  @keyframes shake { 0%,100% { transform: translate(0,0) rotate(0) } 25% { transform: translate(5px,-4px) rotate(.8deg) } 50% { transform: translate(-4px,3px) rotate(-.6deg) } 75% { transform: translate(3px,5px) rotate(.4deg) } }
+  @keyframes collapse { to { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(.15) } }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(66,56,120,.35) } 60% { box-shadow: 0 0 0 26px rgba(66,56,120,0) } }
+  @keyframes strike { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+  .h1 { font-family: var(--head); font-weight: 800; font-size: 92px; line-height: 1.25; letter-spacing: -.5px; text-wrap: balance; }
+  /* المشاهد اللي فيها عنوان + بطاقات: نوسّطوها عمودياً، ونخلوا شوية فراغ تحت لأزرار الريلز */
+  #s2, #s4, #s5 { display: flex; flex-direction: column; justify-content: center; padding-bottom: 140px; }
+  #s2 .h1, #s4 .h1, #s5 .h1 { margin-top: 0 !important; }
+  .h2 { font-family: var(--head); font-weight: 700; font-size: 70px; line-height: 1.3; }
+  .lead { font-size: 40px; line-height: 1.6; color: var(--sub); }
+  .card { background: var(--card); border: 2px solid var(--border); border-radius: var(--r-xl);
+    box-shadow: 0 18px 50px -24px rgba(27,26,31,.25); }
+  .badge { display: inline-block; font-size: 28px; font-weight: 600; padding: 6px 22px;
+    border: 2px solid var(--border); border-radius: 999px; color: var(--sub); background: var(--card); }
+  .icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.75;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== المشهد 1: الطلبات جاية من كل مكان ===== */
+  #s1 .h1 { position: absolute; top: 230px; inset-inline: 80px; }
+  .msg { position: absolute; width: 640px; }
+  .msg .shk { animation: shake .5s linear 1.6s 3; }
+  .msg .card { padding: 30px 36px; }
+  .msg .ch { font-size: 28px; font-weight: 600; color: var(--sub); display: flex; justify-content: space-between; }
+  .msg .tx { font-size: 38px; margin-top: 10px; line-height: 1.5; }
+  .msg .tx.missed { color: var(--danger); font-weight: 600; }
+
+  /* ===== المشهد 2: طلب واحد مرتب ===== */
+  #s2 .h1 { margin-top: 230px; }
+  .order { margin-top: 70px; padding: 44px 48px; }
+  .order-head { display: flex; justify-content: space-between; align-items: center; }
+  .order-head b { font-family: var(--head); font-weight: 700; font-size: 50px; }
+  .order-num { font-family: var(--latin); font-weight: 700; font-size: 40px; color: var(--sub); }
+  .row { display: flex; justify-content: space-between; gap: 24px; padding: 26px 0; border-top: 2px solid var(--border); font-size: 38px; }
+  .row:first-of-type { margin-top: 30px; }
+  .row span { color: var(--sub); }
+  .row strong { font-weight: 600; }
+  .status { margin-top: 30px; display: flex; align-items: center; gap: 18px; font-size: 36px; font-weight: 600; color: var(--success); }
+  .status .icon { font-size: 50px; }
+
+  /* ===== المشهد 3: الشعار على خلفية داكنة ===== */
+  #s3 { background: var(--dark); color: var(--on-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .logo { display: flex; align-items: center; gap: 34px; direction: ltr; }
+  .logo svg { width: 190px; height: 190px; overflow: visible; }
+  .logo svg .part { transform-box: fill-box; transform-origin: center; }
+  .wordmark { font-family: var(--latin); font-weight: 700; font-size: 128px; letter-spacing: .05em; display: flex; }
+  .wordmark span { display: inline-block; }
+  #s3 .tag { font-family: var(--head); font-weight: 700; font-size: 84px; margin-top: 110px; }
+  #s3 .lead { color: #9A97A3; margin-top: 26px; }
+
+  /* ===== المشهد 4: الخدمات ===== */
+  #s4 .h1 { margin-top: 210px; }
+  #s4 .h1 .strike { position: relative; display: inline-block; color: var(--sub); }
+  #s4 .h1 .strike::after { content: ""; position: absolute; inset-inline: -6px; top: 54%; height: 8px; border-radius: 4px;
+    background: var(--text); transform-origin: right; animation: strike .5s var(--ease) 11.5s both; }
+  .services { margin-top: 70px; display: grid; gap: 24px; }
+  .svc { display: flex; align-items: center; gap: 32px; padding: 30px 36px; }
+  .svc .ic { flex: none; width: 104px; height: 104px; border: 2px solid var(--border); border-radius: var(--r-lg);
+    display: grid; place-items: center; font-size: 56px; color: var(--text); }
+  .svc b { display: block; font-family: var(--head); font-weight: 700; font-size: 46px; }
+  .svc small { display: block; font-size: 31px; color: var(--sub); margin-top: 4px; }
+
+  /* ===== المشهد 5: الباقات والأسعار ===== */
+  #s5 .h1 { margin-top: 230px; }
+  #s5 .lead { margin-top: 20px; }
+  .packs { margin-top: 80px; display: grid; gap: 30px; }
+  .pack { display: flex; justify-content: space-between; align-items: center; padding: 44px 48px; }
+  .pack b { display: block; font-family: var(--head); font-weight: 800; font-size: 72px; line-height: 1.2; }
+  .pack small { display: block; font-size: 34px; color: var(--sub); }
+  .price { text-align: end; }
+  .price small { font-size: 30px; }
+  .price .n { font-family: var(--latin); font-weight: 700; font-size: 76px; line-height: 1.1; }
+  .price .cur { font-family: var(--head); font-weight: 700; font-size: 40px; margin-inline-start: 10px; }
+  .pack.first { border-color: var(--accent); }
+  .monthly { margin-top: 44px; font-size: 36px; color: var(--sub); line-height: 1.6; }
+  .monthly strong { color: var(--text); font-weight: 600; }
+
+  /* ===== المشهد 6: الدعوة الأخيرة ===== */
+  #s6 .logo { margin-top: 190px; gap: 22px; }
+  #s6 .logo svg { width: 96px; height: 96px; color: var(--accent); }
+  #s6 .wordmark { font-size: 64px; color: var(--text); }
+  #s6 .h1 { margin-top: 80px; font-size: 88px; }
+  .cta { margin-top: 64px; display: flex; align-items: center; justify-content: center; gap: 20px;
+    background: var(--accent); color: #fff; border-radius: var(--r-lg); padding: 36px 40px;
+    font-weight: 600; font-size: 46px; }
+  .cta { animation: pulse 1.6s ease-out 21.2s 3; }
+  .cta .icon { font-size: 54px; }
+  .bottom { margin-top: 60px; display: flex; align-items: flex-end; gap: 40px; }
+  .bottom .contact { flex: 1; display: grid; gap: 26px; padding-bottom: 120px; }
+  .contact .card { padding: 30px 34px; }
+  .contact small { display: block; font-size: 30px; color: var(--sub); }
+  .contact .v { display: flex; align-items: center; gap: 16px; font-family: var(--latin); font-weight: 600; font-size: 46px; margin-top: 6px; }
+  .contact .v .icon { font-size: 46px; flex: none; }
+  .hero-char { height: 900px; flex: none; animation: bob 2.4s ease-in-out 20.6s 3; }
+  .hero-char img { height: 100%; display: block; }
+</style>
+</head>
+<body>
+
+<!-- أيقونات بنفس ستايل lucide (outline، stroke 1.75) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8M7 15.5l1.5 1.5L11 14.5M14 9.5h3M14 16h3"/></symbol>
+    <symbol id="i-brand" viewBox="0 0 24 24"><circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m10 10 4 4"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.01M9 6.5h.01"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  </defs>
+</svg>
+
+<!-- المشهد 1 (0 → 3.6s): الفوضى. الرسايل نفس مثال «قبل» في الرئيسية -->
+<section class="scene" id="s1" style="--in:0s;--out:3.3s">
+  <h1 class="h1 a" style="--k:rise;--t:.15s">الطلبات جاية<br>من كل مكان؟</h1>
+
+  <div class="msg" style="top:610px;inset-inline-start:80px;animation:collapse .5s ease-in 2.9s forwards;--cx:-60px;--cy:300px">
+    <div class="a" style="--k:pop;--t:.55s;--d:.5s;rotate:-3deg"><div class="shk"><div class="card">
+      <div class="ch"><span>ماسنجر</span><span>من 3 ساعات</span></div>
+      <p class="tx">السلام عليكم، بقداش البيتزا الكبيرة يا غالي؟</p>
+    </div></div></div>
+  </div>
+
+  <div class="msg" style="top:900px;inset-inline-end:60px;width:520px;animation:collapse .5s ease-in 2.95s forwards;--cx:180px;--cy:120px">
+    <div class="a" style="--k:pop;--t:.85s;--d:.5s;rotate:4deg"><div class="shk"><div class="card">
+      <div class="ch"><span>مكالمة فائتة</span><span>من ساعتين</span></div>
+      <p class="tx missed">مرتين</p>
+    </div></div></div>
+  </div>
+
+  <div class="msg" style="top:1170px;inset-inline-start:110px;width:660px;animation:collapse .5s ease-in 3s forwards;--cx:-90px;--cy:-120px">
+    <div class="a" style="--k:pop;--t:1.15s;--d:.5s;rotate:-2deg"><div class="shk"><div class="card">
+      <div class="ch"><span>واتساب</span><span>من ساعة</span></div>
+      <p class="tx">نبي نفس الطلب اللي طلبته امس، بس من غير بصل</p>
+    </div></div></div>
+  </div>
+
+  <div class="msg" style="top:1470px;inset-inline-end:90px;width:540px;animation:collapse .5s ease-in 3.05s forwards;--cx:160px;--cy:-400px">
+    <div class="a" style="--k:pop;--t:1.45s;--d:.5s;rotate:3deg"><div class="shk"><div class="card">
+      <div class="ch"><span>إنستغرام</span><span>امس</span></div>
+      <p class="tx">توصلوا لقرقارش؟</p>
+    </div></div></div>
+  </div>
+</section>
+
+<!-- المشهد 2 (3.4 → 6.9s): نفس الطلب، مرتب في مكان واحد. مكتوب عليه «مثال» لأنه مش زبون حقيقي -->
+<section class="scene" id="s2" style="--in:3.4s;--out:6.6s">
+  <h1 class="h1 a" style="--k:rise;--t:3.5s">مكان واحد،<br>وطلب واضح.</h1>
+  <div class="card order a" style="--k:pop;--t:3.75s;--d:.6s">
+    <div class="order-head">
+      <b>طلب جديد <bdi class="order-num">#24</bdi></b>
+      <span class="badge">مثال</span>
+    </div>
+    <div class="row a" style="--k:rise;--t:4.2s;--d:.45s"><span>الاسم</span><strong>أحمد</strong></div>
+    <div class="row a" style="--k:rise;--t:4.4s;--d:.45s"><span>الطلب</span><strong>2 بيتزا كبيرة، من غير بصل</strong></div>
+    <div class="row a" style="--k:rise;--t:4.6s;--d:.45s"><span>التوصيل</span><strong>قرقارش</strong></div>
+    <div class="row a" style="--k:rise;--t:4.8s;--d:.45s"><span>المجموع</span><strong>54 د.ل</strong></div>
+    <div class="status a" style="--k:pop;--t:5.3s;--d:.5s">
+      <svg class="icon"><use href="#i-check"/></svg> وصلك على واتساب، وتأكد
+    </div>
+  </div>
+</section>
+
+<!-- المشهد 3 (6.9 → 10.4s): الشعار. الدايرتين يظهروا، والخط يربطهم (الفكرة + التنفيذ) -->
+<section class="scene" id="s3" style="--in:6.9s;--out:10.1s">
+  <div class="logo">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="part a" style="--k:pop;--t:7.1s;--d:.5s" cx="30" cy="30" r="15" fill="currentColor"/>
+      <circle class="part a" style="--k:pop;--t:7.3s;--d:.5s" cx="70" cy="70" r="15" fill="currentColor"/>
+      <g transform="rotate(45 50 50)">
+        <rect class="part a" style="--k:grow;--t:7.6s;--d:.55s" x="15" y="43" width="70" height="14" rx="7" fill="currentColor"/>
+      </g>
+    </svg>
+    <div class="wordmark">
+      <span class="a" style="--k:rise;--t:7.9s;--d:.5s">H</span>
+      <span class="a" style="--k:rise;--t:7.97s;--d:.5s">Y</span>
+      <span class="a" style="--k:rise;--t:8.04s;--d:.5s">B</span>
+      <span class="a" style="--k:rise;--t:8.11s;--d:.5s">A</span>
+      <span class="a" style="--k:rise;--t:8.18s;--d:.5s">R</span>
+      <span class="a" style="--k:rise;--t:8.25s;--d:.5s">A</span>
+    </div>
+  </div>
+  <p class="tag a" style="--k:rise;--t:8.6s">نصنع حضوراً يشبهك</p>
+  <p class="lead a" style="--k:rise;--t:8.9s">استوديو رقمي من طرابلس</p>
+</section>
+
+<!-- المشهد 4 (10.4 → 14.8s): الخدمات الخمسة بنفس ترتيب الموقع، التجهيز الرقمي أول -->
+<section class="scene" id="s4" style="--in:10.4s;--out:14.5s">
+  <h1 class="h1 a" style="--k:rise;--t:10.5s">نرتّبوا ونشغّلوا،<br>مش بس <span class="strike">نصمموا</span>.</h1>
+  <div class="services">
+    <div class="card svc a" style="--k:slideIn;--t:11.9s;--d:.55s">
+      <span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>
+      <div><b>التجهيز الرقمي للأعمال</b><small>واتساب بيزنس، خرائط جوجل، حجوزات، ودفع محلي</small></div>
+    </div>
+    <div class="card svc a" style="--k:slideIn;--t:12.1s;--d:.55s">
+      <span class="ic"><svg class="icon"><use href="#i-brand"/></svg></span>
+      <div><b>الهوية والعلامة التجارية</b><small>شعار، ألوان، منيو، وقوالب سوشيال</small></div>
+    </div>
+    <div class="card svc a" style="--k:slideIn;--t:12.3s;--d:.55s">
+      <span class="ic"><svg class="icon"><use href="#i-web"/></svg></span>
+      <div><b>المواقع والحلول الرقمية</b><small>مواقع، منيو بـ<bdi>QR</bdi>، وأنظمة حجز</small></div>
+    </div>
+    <div class="card svc a" style="--k:slideIn;--t:12.5s;--d:.55s">
+      <span class="ic"><svg class="icon"><use href="#i-camera"/></svg></span>
+      <div><b>المحتوى</b><small>تصوير، ريلز، وخطة محتوى شهرية</small></div>
+    </div>
+    <div class="card svc a" style="--k:slideIn;--t:12.7s;--d:.55s">
+      <span class="ic"><svg class="icon"><use href="#i-trend"/></svg></span>
+      <div><b>النمو والإعلانات</b><small>إعلانات ممولة مكتوبة بالليبي</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- المشهد 5 (14.8 → 19.2s): باقات القطاع. الأرقام من src/data/prices.ts -->
+<section class="scene" id="s5" style="--in:14.8s;--out:18.9s">
+  <h1 class="h1 a" style="--k:rise;--t:14.9s">أسعار معلنة<br>من البداية.</h1>
+  <p class="lead a" style="--k:rise;--t:15.2s">تعرف شن تاخذ وبقداش، قبل ما تبدا.</p>
+  <div class="packs">
+    <div class="card pack first a" style="--k:rise;--t:15.6s">
+      <div><b>سفرة</b><small>للمطاعم والمقاهي</small></div>
+      <div class="price"><small>يبدأ من</small><span class="n">1,050</span><span class="cur">د.ل</span></div>
+    </div>
+    <div class="card pack a" style="--k:rise;--t:15.85s">
+      <div><b>موعد</b><small>للعيادات</small></div>
+      <div class="price"><small>يبدأ من</small><span class="n">1,650</span><span class="cur">د.ل</span></div>
+    </div>
+    <div class="card pack a" style="--k:rise;--t:16.1s">
+      <div><b>دكان</b><small>للمتاجر</small></div>
+      <div class="price"><small>يبدأ من</small><span class="n">1,500</span><span class="cur">د.ل</span></div>
+    </div>
+  </div>
+  <p class="monthly a" style="--k:rise;--t:16.7s">وبعد الإطلاق، <strong>«ديما معاك»</strong>: صيانة ومحتوى وإعلانات كل شهر.</p>
+</section>
+
+<!-- المشهد 6 (19.2s → الآخر): الدعوة. الرقم والدومين من src/config/site.ts -->
+<section class="scene last" id="s6" style="--in:19.2s">
+  <div class="logo a" style="--k:rise;--t:19.3s">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="30" cy="30" r="15" fill="currentColor"/>
+      <circle cx="70" cy="70" r="15" fill="currentColor"/>
+      <rect x="15" y="43" width="70" height="14" rx="7" fill="currentColor" transform="rotate(45 50 50)"/>
+    </svg>
+    <div class="wordmark">HYBARA</div>
+  </div>
+  <h1 class="h1 a" style="--k:rise;--t:19.5s">نحوّل مشروعك إلى حضور رقمي يليق به.</h1>
+  <div class="cta-wrap a" style="--k:pop;--t:20.1s;--d:.55s">
+    <div class="cta"><svg class="icon"><use href="#i-search"/></svg> اطلب تدقيقك الرقمي المجاني</div>
+  </div>
+  <div class="bottom">
+    <div class="contact">
+      <div class="card a" style="--k:rise;--t:20.5s">
+        <small>ابعتلنا على واتساب</small>
+        <div class="v"><svg class="icon"><use href="#i-chat"/></svg><bdi dir="ltr">+218 94 234 3513</bdi></div>
+      </div>
+      <div class="card a" style="--k:rise;--t:20.7s">
+        <small>الموقع</small>
+        <div class="v"><svg class="icon"><use href="#i-globe"/></svg><bdi dir="ltr">hybara.net.ly</bdi></div>
+      </div>
+    </div>
+    <div class="a" style="--k:rise;--t:20.3s;--d:.8s">
+      <div class="hero-char"><img src="../public/characters/hybara-front.png" alt=""></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
