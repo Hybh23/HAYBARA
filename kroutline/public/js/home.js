@@ -33,7 +33,7 @@ function card(t) {
 
 function draw() {
   const list = TEMPLATES.filter((t) => (!filters.occasion || fits(t, filters.occasion)) && (!filters.style || t.style === filters.style));
-  grid.innerHTML = list.length ? list.map(card).join("") : `<p class="hint">ما فيش قالب بالفلتر هذا توا. جرب ستايل ثاني.</p>`;
+  grid.innerHTML = list.length ? list.map(card).join("") : `<p class="hint">${TEMPLATES.length ? "ما فيش قالب بالفلتر هذا توا. جرب ستايل ثاني." : "القوالب الجديدة قريب."}</p>`;
   document.getElementById("count").textContent = `${list.length} قالب`;
 }
 

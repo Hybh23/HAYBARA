@@ -3,6 +3,13 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../../kroutline/worker.js";
+import { READY } from "../../kroutline/public/js/templates.js";
+
+// القوالب الحقيقية تتبدل، فالاختبارات عندها قوالبها: واحد بـ20 وواحد أغلى بألوان وخط وحركة
+(READY as unknown[]).push(
+  { id: "t-cheap", name: "رخيص", price: 20, opening: "plain", images: {} },
+  { id: "t-dear", name: "غالي", price: 50, opening: "plain", images: {}, tones: ["wine", "navy"], font: "ruqaa", effect: "petals" },
+);
 import { fakeAssets, fakeKV, req, type FakeKV } from "./fake-env";
 
 type Env = { ORDERS?: FakeKV; ASSETS: ReturnType<typeof fakeAssets>; ADMIN_KEY?: string; PAY_LIBYANA?: string; PAY_MADAR?: string };
@@ -17,7 +24,7 @@ const call = (path: string, opts?: Parameters<typeof req>[1], ip = "1.1.1.1") =>
 const admin = { authorization: "Bearer secret-key" };
 
 const content = (over: Record<string, unknown> = {}) => ({
-  template: "hadi",
+  template: "t-cheap",
   occasion: "zifaf",
   name: "أحمد وشيماء",
   host: "عائلة الفلاني",
@@ -110,8 +117,8 @@ describe("صفحة الطلب والتعديل", () => {
   });
 
   it("ما يقدرش يبدل لقالب أغلى من اللي دفع عليه", async () => {
-    const { token } = await newOrder(); // hadi = 20
-    const r = await call(`/api/orders/${token}`, { method: "PUT", body: { content: content({ template: "bab" }) } });
+    const { token } = await newOrder(); // t-cheap = 20
+    const r = await call(`/api/orders/${token}`, { method: "PUT", body: { content: content({ template: "t-dear" }) } });
     expect(r.status).toBe(409);
   });
 
@@ -320,10 +327,10 @@ describe("سجل التهاني", () => {
 
 describe("خيارات الشكل", () => {
   it("اللون والخط والحركة من القائمة بس، والغلط يرجع لاختيار القالب", async () => {
-    const { token } = await newOrder({ template: "maktoob", tone: "navy", font: "kufi", effect: "gold", musicStart: 12.7 });
+    const { token } = await newOrder({ template: "t-dear", tone: "navy", font: "kufi", effect: "gold", musicStart: 12.7 });
     const { content: c } = await env.ORDERS!.get(`order:${token}`, "json");
     expect(c).toMatchObject({ tone: "navy", font: "kufi", effect: "gold", musicStart: 12 });
-    const bad = await newOrder({ template: "maktoob", tone: "pink!", font: "x", effect: "y", music: "evil.mp3", musicStart: 99999 });
+    const bad = await newOrder({ template: "t-dear", tone: "pink!", font: "x", effect: "y", music: "evil.mp3", musicStart: 99999 });
     const { content: b } = await env.ORDERS!.get(`order:${bad.token}`, "json");
     expect(b).toMatchObject({ tone: "wine", font: "ruqaa", effect: "petals", music: "", musicStart: 900 });
   });
