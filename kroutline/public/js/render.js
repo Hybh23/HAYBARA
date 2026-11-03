@@ -2,6 +2,7 @@
 // يستعمله: js/invite-page.js. المحتوى يجي من المحرر (localStorage) ولا من الـWorker (/api/i/<slug>).
 // الصياغة («تتشرف عائلة ... بدعوتكم لحضور حنة ابنتهم») تتركب في templates.js.
 
+import { renderRich } from "./rich.js";
 import { findTemplate, findOccasion, composeInvite, findShape, findColor, findEdge, imagesFor, creditsFor, toneOf, findFont } from "./templates.js";
 
 const TZ = "Africa/Tripoli";
@@ -17,9 +18,11 @@ const fmtDay = fmt({ weekday: "long" });
 const fmtShort = fmt({ day: "numeric", month: "long", year: "numeric" });
 const fmtTime = fmt({ hour: "numeric", minute: "2-digit" });
 
-const VERSE =
+export const VERSE =
   "﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ﴾";
 const ORN = '<svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>';
+// القوالب الكاملة (rich.js) تستعمل نفس الأدوات
+export const H = { has: (v) => has(v), esc: (v) => esc(v), fmtDate: (d) => fmtDate(d), fmtDay: (d) => fmtDay(d), fmtShort: (d) => fmtShort(d), fmtTime: (d) => fmtTime(d), VERSE: "" };
 const ICON = {
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -164,6 +167,12 @@ function theme(t, c) {
 // ===== الدعوة كاملة =====
 export function renderInvite(root, c, { guest = "" } = {}) {
   const t = findTemplate(c.template) || findTemplate("hadi");
+  // القوالب الكاملة (بزخارف في كل قسم) ترسم من rich.js
+  if (t.rich) {
+    document.body.dataset.tpl = t.id;
+    theme(t, c);
+    return renderRich(root, c, { guest, t });
+  }
   const occ = findOccasion(c.occasion);
   const img = imagesFor(t, c.tone);
   document.body.dataset.tpl = t.id;

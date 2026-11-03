@@ -8,6 +8,8 @@
 //   PUT|DELETE /api/orders/<token>/music ← الزبون يرفع أغنيته (ولا يشيلها) قبل التأكيد بس
 //   GET  /api/orders/<token>/music  ← الأغنية المرفوعة (للمعاينة في المحرر)
 //   GET  /api/m/<slug>              ← أغنية الدعوة المفعّلة (للمعازيم)
+//   GET|POST /api/i/<slug>/wishes   ← سجل التهاني: المعازيم يقروا ويكتبوا (الدعوة المفعّلة بس)
+//   POST /api/orders/<token>/wishes ← صاحبة الدعوة تمسح تهنئة {remove: id}
 //   GET  /api/admin/orders          ← كل الطلبات (admin.html). يحتاج ADMIN_KEY
 //   POST /api/admin/orders/<token>  ← {action: "activate"|"reject", slug?}
 //
@@ -80,6 +82,7 @@ function cleanContent(c) {
     // «upload» = أغنية رفعها الزبون (الملف بروحه في KV)، ولا وحدة من قائمتنا، ولا بلا
     music: c.music === "upload" || MUSIC.some((m) => m.id === c.music) ? c.music : "",
     musicStart: Math.max(0, Math.min(MUSIC_START_MAX, Math.floor(Number(c.musicStart) || 0))),
+    wishes: c.wishes !== false, // سجل التهاني: مفتوح لو ما قفلتهوش
     guestsOn: Boolean(c.guestsOn),
     guests: [],
   };
@@ -320,6 +323,54 @@ async function invitePage(request, env, slug, code) {
   return rw.transform(page);
 }
 
+// ===== سجل التهاني =====
+// كل دعوة عندها قائمة وحدة في KV (wishes:<slug>)، الجديد فوق، 300 تهنئة بالأكثر.
+// المعزوم يكتب 5 مرات في الساعة بالأكثر من نفس الجهاز، باش ما حد يغرّق السجل.
+const MAX_WISHES = 300;
+const wishKey = (slug) => `wishes:${slug}`;
+const publicWishes = (list) => list.map(({ id, name, text, at }) => ({ id, name, text, at }));
+
+async function activeBySlug(env, slug) {
+  if (!slugOk(slug)) return null;
+  const token = await env.ORDERS.get(`slug:${slug}`);
+  const o = token && (await getOrder(env, token));
+  return o && o.status === "active" ? o : null;
+}
+
+async function wishesRoute(request, env, slug) {
+  const o = await activeBySlug(env, slug);
+  if (!o || o.content.wishes === false) return json({ error: "not_found" }, 404);
+  const list = (await env.ORDERS.get(wishKey(slug), "json")) || [];
+  if (request.method === "GET") return json({ wishes: publicWishes(list) });
+  if (request.method !== "POST") return json({ error: "not_found" }, 404);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
+  if (body.company) return json({ wishes: publicWishes(list) }); // فخ للبوتات
+  const name = str(body.name, 40);
+  const text = String(body.text ?? "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 280);
+  if (!name || !text) return json({ error: "bad_content" }, 400);
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const rl = `rlw:${slug}:${ip}:${new Date().toISOString().slice(0, 13)}`;
+  const n = Number(await env.ORDERS.get(rl)) || 0;
+  if (n >= 5) return json({ error: "too_many" }, 429);
+  await env.ORDERS.put(rl, String(n + 1), { expirationTtl: 3600 });
+  list.unshift({ id: randomId(8), name, text, at: new Date().toISOString() });
+  await env.ORDERS.put(wishKey(slug), JSON.stringify(list.slice(0, MAX_WISHES)));
+  return json({ wishes: publicWishes(list.slice(0, MAX_WISHES)) });
+}
+
+// صاحبة الدعوة (برابط صفحة طلبها) تشوف التهاني وتمسح اللي ما تبيهاش
+async function ownerWishes(request, env, o) {
+  if (!o.slug) return json({ wishes: [] });
+  const list = (await env.ORDERS.get(wishKey(o.slug), "json")) || [];
+  if (request.method === "GET") return json({ wishes: publicWishes(list) });
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_request" }, 400); }
+  const next = list.filter((w) => w.id !== body.remove);
+  await env.ORDERS.put(wishKey(o.slug), JSON.stringify(next));
+  return json({ wishes: publicWishes(next) });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -362,6 +413,14 @@ export default {
         return o ? json(publicOrder(o)) : json({ error: "not_found" }, 404);
       }
       if (request.method === "PUT") return updateOrder(request, env, token);
+    }
+
+    const wm = m(/^\/api\/i\/([a-z0-9-]+)\/wishes$/);
+    if (wm) return wishesRoute(request, env, wm);
+    const ow = m(/^\/api\/orders\/([a-z0-9]+)\/wishes$/);
+    if (ow) {
+      const o = await getOrder(env, ow);
+      return o ? ownerWishes(request, env, o) : json({ error: "not_found" }, 404);
     }
 
     const im = p.match(/^\/api\/i\/([a-z0-9-]+)(?:\/([a-z0-9]{6}))?$/);

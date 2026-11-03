@@ -276,6 +276,48 @@ describe("الأغنية اللي يرفعها الزبون", () => {
   });
 });
 
+describe("سجل التهاني", () => {
+  async function active(over: Record<string, unknown> = {}) {
+    const { token } = await newOrder(over, { slug: "farah" });
+    await call(`/api/admin/orders/${token}`, { method: "POST", body: { action: "activate" }, headers: admin });
+    return token;
+  }
+  const wish = (body: Record<string, unknown>, ip = "1.1.1.1") => call("/api/i/farah/wishes", { method: "POST", body }, ip);
+
+  it("المعزوم يكتب، والكل يشوفها، الجديد فوق", async () => {
+    await active();
+    expect((await wish({ name: "سالم", text: "مبروك" })).status).toBe(200);
+    await wish({ name: "مريم", text: "ألف مبروك" });
+    const r = await (await call("/api/i/farah/wishes")).json();
+    expect(r.wishes.map((w: { name: string }) => w.name)).toEqual(["مريم", "سالم"]);
+  });
+
+  it("الدعوة اللي ما تأكدتش، ولا اللي قفلت السجل: ما فيش سجل", async () => {
+    await newOrder({}, { slug: "farah" });
+    expect((await call("/api/i/farah/wishes")).status).toBe(404);
+  });
+
+  it("اللي قفلت السجل: 404", async () => {
+    await active({ wishes: false });
+    expect((await wish({ name: "س", text: "م" })).status).toBe(404);
+  });
+
+  it("فاضي يترفض، وأكثر من 5 في الساعة من نفس الجهاز: 429", async () => {
+    await active();
+    expect((await wish({ name: "", text: "م" })).status).toBe(400);
+    for (let i = 0; i < 5; i++) expect((await wish({ name: "س", text: `${i}` })).status).toBe(200);
+    expect((await wish({ name: "س", text: "6" })).status).toBe(429);
+    expect((await wish({ name: "س", text: "7" }, "9.9.9.9")).status).toBe(200);
+  });
+
+  it("صاحبة الدعوة تمسح تهنئة برابط طلبها", async () => {
+    const token = await active();
+    const { wishes } = await (await wish({ name: "س", text: "كلام مش حلو" })).json();
+    const r = await (await call(`/api/orders/${token}/wishes`, { method: "POST", body: { remove: wishes[0].id } })).json();
+    expect(r.wishes).toHaveLength(0);
+  });
+});
+
 describe("خيارات الشكل", () => {
   it("اللون والخط والحركة من القائمة بس، والغلط يرجع لاختيار القالب", async () => {
     const { token } = await newOrder({ template: "maktoob", tone: "navy", font: "kufi", effect: "gold", musicStart: 12.7 });

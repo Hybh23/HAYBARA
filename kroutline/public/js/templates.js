@@ -11,6 +11,30 @@ export const photo = (u, w = 1080) => (u && u.startsWith("https://images.unsplas
 // variants: نفس القالب بأكثر من لون، كل لون بصوره (closed وopen) وأسماء مصوريه. الزبون يختار اللون في المحرر.
 const WEDDING = ["zifaf", "henna", "sahriya", "mahdar", "jiyab", "hammam"];
 export const TEMPLATES = [
+  // ===== القوالب الكاملة: الدعوة كلها مزخرفة (rich.js وcss/rich.css) =====
+  // rich: صور القالب. closed وopen الظرف (مقصوصين بلا خلفية)، bg الخلفية، garland شريط الورد فوق كل قسم، corner الورد في الزوايا
+  {
+    id: "lulu-ward",
+    name: "اللؤلؤ والورد",
+    price: 50,
+    for: WEDDING,
+    style: "raqi",
+    opening: "envelope",
+    hint: "اضغطوا على اللؤلؤة باش تنفتح الدعوة",
+    tag: "ظرف دانتيل بلؤلؤة يتفتح وتطلع منه البطاقة، والدعوة كاملة على ستان بورد ولؤلؤ",
+    effect: "petals",
+    font: "ruqaa",
+    rich: {
+      closed: "/img/lulu/env-closed.webp",
+      open: "/img/lulu/env-open.webp",
+      bg: "/img/lulu/satin.webp",
+      garland: "/img/lulu/garland.webp",
+      corner: "/img/lulu/corner.webp",
+      hint: "اضغطوا على اللؤلؤة باش تنفتح الدعوة",
+      openMs: 3500,
+    },
+    images: { closed: "/img/lulu/cover.webp" },
+  },
   {
     id: "ghilaf",
     name: "الغلاف المربوط",
@@ -833,6 +857,7 @@ export function sampleContent(templateId) {
     closing: "حضوركم يتم لنا الفرح والسرور",
     music: "",
     musicStart: 0,
+    wishes: true, // سجل التهاني (في القوالب الكاملة)
     // كل معزوم برابط فيه اسمه: يتحدد قبل الدفع بس، وبعد التأكيد ما يتبدلش
     guestsOn: false,
     guests: [],

@@ -40,7 +40,7 @@ function mark(text) {
 
 function show(c) {
   clearInterval(timer);
-  const { events, target, template } = renderInvite(root, c, { guest });
+  const { events, target, template, openMs = 2200 } = renderInvite(root, c, { guest });
   drawEffect(effectOf(c, template), c, template);
   prepareMusic(c);
   const gate = root.querySelector(".gate");
@@ -60,7 +60,7 @@ function show(c) {
       setTimeout(() => {
         document.body.classList.add("is-open");
         window.scrollTo(0, 0);
-      }, 2200);
+      }, openMs);
     })
   );
 
@@ -104,6 +104,54 @@ function show(c) {
     { threshold: 0.12 }
   );
   root.querySelectorAll(".reveal").forEach((s) => io.observe(s));
+  wishes();
+}
+
+// ===== سجل التهاني (القوالب الكاملة) =====
+// في الدعوة الحقيقية: /api/i/<slug>/wishes. في المثال والمعاينة ما يتبعتش شي
+const escText = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+async function wishes() {
+  const form = document.getElementById("wish-form");
+  const list = document.getElementById("wishes");
+  if (!form) return;
+  const msg = form.querySelector(".r-wish-msg");
+  const paint = (items) => {
+    list.innerHTML = items.length
+      ? items.map((w) => `<li><b>${escText(w.name)}</b><p>${escText(w.text)}</p></li>`).join("")
+      : `<li class="empty"><p>كونوا أول من يكتب تهنئة</p></li>`;
+  };
+  if (!slug) {
+    paint([]);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      msg.textContent = "في المعاينة ما تتبعتش. في الدعوة الحقيقية تطلع هني للكل.";
+    });
+    return;
+  }
+  const r = await fetch(`/api/i/${slug}/wishes`).catch(() => null);
+  paint(r && r.ok ? (await r.json()).wishes || [] : []);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = form.elements;
+    const name = f.name.value.trim();
+    const text = f.text.value.trim();
+    if (!name || !text) return (msg.textContent = "اكتبوا الاسم والتهنئة.");
+    form.querySelector("button").disabled = true;
+    const res = await fetch(`/api/i/${slug}/wishes`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, text, company: f.company.value }),
+    }).catch(() => null);
+    form.querySelector("button").disabled = false;
+    if (!res || !res.ok) {
+      const d = res ? await res.json().catch(() => ({})) : {};
+      msg.textContent = d.error === "too_many" ? "بعتّوا واجد، جربوا بعد شوية." : "ما وصلتش، جربوا مرة ثانية.";
+      return;
+    }
+    paint((await res.json()).wishes || []);
+    form.reset();
+    msg.textContent = "وصلت تهنئتكم، شكراً";
+  });
 }
 
 // ===== الموسيقى: تبدا مع ضغطة الفتح (المتصفح يمنعها قبل) =====

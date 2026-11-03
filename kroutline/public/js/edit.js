@@ -101,6 +101,8 @@ function drawRelations() {
 // الخانات اللي تبان وتختفي على حسب نوع الدعوة
 function drawMode() {
   const occ = findOccasion(content.occasion);
+  // سجل التهاني في القوالب الكاملة بس
+  $("#wishes-field").hidden = !findTemplate(content.template)?.rich;
   $("#composed").hidden = Boolean(occ.free);
   $("#free").hidden = !occ.free;
   $("#side-seg").hidden = !occ.family;
@@ -264,6 +266,7 @@ function fill() {
   F.gender.value = content.gender;
   F.verse.checked = Boolean(content.verse);
   F.dua.checked = Boolean(content.dua);
+  F.wishes.checked = content.wishes !== false;
   F.guestsOn.checked = Boolean(content.guestsOn);
   F.guests.value = (content.guests || []).join("\n");
   drawMusic();
@@ -303,6 +306,7 @@ function read() {
     body: F.body.value.trim(),
     verse: F.verse.checked,
     dua: F.dua.checked,
+    wishes: F.wishes.checked,
     notes: [
       ...[...document.querySelectorAll("[data-note]:checked")].map((b) => NOTE_PRESETS[Number(b.dataset.note)]),
       ...lines(F.notes.value, LIMITS.text * 2),
@@ -365,6 +369,7 @@ form.addEventListener("change", (e) => {
     content.effect = t.effect || "";
     drawTones();
     drawLook();
+    drawMode();
     read();
   }
   if (e.target.name === "music") {

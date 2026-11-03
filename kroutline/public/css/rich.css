@@ -1,0 +1,154 @@
+/*
+ * القوالب الكاملة (js/rich.js): الفتحة بالظرف، والدعوة كلها على نفس الخلفية والزخارف.
+ * الألوان هني متغيرات، وكل قالب يقدر يبدلهم تحت body[data-tpl="<id>"].
+ * أوقات حركة الظرف: الختم 0-0.5ث، الظرف يتفتح 0.5-1.1ث، البطاقة تطلع 1.2-2.4ث، والمشهد يختفي 2.8ث.
+ * لو بدلنا الأوقات هني، نبدلوا openMs في templates.js باش الدعوة تبان في وقتها.
+ */
+body[data-tpl] .r-page, .r-gate {
+  --r-ink: #8A5560;     /* الأسماء والعناوين */
+  --r-text: #5B4A47;    /* الكلام العادي */
+  --r-sub: #8E7B76;
+  --r-gold: #B99A6B;    /* الخطوط الرقيقة */
+  --r-paper: rgba(255, 251, 247, .82);
+}
+
+/* ===== الفتحة ===== */
+.r-gate { position: fixed; inset: 0; z-index: 10; background: #F6ECE6; }
+body.is-open .r-gate { display: none; }
+.r-stage {
+  position: absolute; inset: 0; overflow: hidden; display: grid; align-content: center; justify-items: center; gap: 4vh;
+  background: #F6ECE6 center / cover;
+}
+.opened .r-stage { animation: r-leave .8s ease 2.7s forwards; }
+@keyframes r-leave { to { opacity: 0; transform: scale(1.04); } }
+.r-top { text-align: center; color: var(--r-ink); transition: opacity .6s ease .3s; padding: 0 16px; }
+.opened .r-top { opacity: 0; }
+.r-to { font-size: 15px; color: var(--r-sub); margin-bottom: 6px; }
+.r-to b { color: var(--r-ink); }
+.r-got { font-size: 17px; }
+.r-line { display: block; width: 90px; height: 1px; margin: 10px auto; background: linear-gradient(90deg, transparent, var(--r-gold), transparent); }
+.r-top-names { font-family: var(--ruqaa); font-weight: 700; font-size: clamp(30px, 9vw, 42px); line-height: 1.3; }
+
+/* الظرف: الطبقات فوق بعض بنفس المقاس */
+.r-env { position: relative; width: min(84vw, 380px); aspect-ratio: 760 / 976; }
+.r-env > * { position: absolute; }
+/* المفتوح يبان طول تحت المقفول، والمقفول يختفي بسرعة: هكي ما يبانوش الاثنين فوق بعض */
+.r-env-back, .r-env-front { inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .15s linear .5s; }
+.r-env-back { z-index: 1; }
+/* الجيب اللي قدام: نفس الصورة، بس اللي تحت خط الـV */
+.r-env-front { z-index: 3; clip-path: polygon(0 40%, 50% 64.4%, 100% 40%, 100% 100%, 0 100%); }
+.r-env-closed {
+  z-index: 4; left: 0; bottom: 0; width: 100%; filter: drop-shadow(0 18px 24px rgba(90, 50, 50, .22));
+  transition: opacity .3s ease .55s, transform .5s ease;
+  transform-origin: 50% 40%;
+}
+.r-env-back { filter: drop-shadow(0 18px 24px rgba(90, 50, 50, .22)); }
+.r-env-card {
+  z-index: 2; left: 8%; width: 84%; top: 43%; height: 46%; border-radius: 4px;
+  display: grid; align-content: center; justify-items: center; text-align: center; gap: 6px;
+  background: #FFFDFB; color: var(--r-ink);
+  box-shadow: 0 4px 14px rgba(90, 50, 50, .12), inset 0 0 0 7px #FFFDFB, inset 0 0 0 8px var(--r-gold), inset 0 0 0 11px #FFFDFB, inset 0 0 0 11.6px var(--r-gold);
+  opacity: 0; transition: opacity .15s linear .5s, transform 1.3s cubic-bezier(.3, .1, .2, 1) 1.1s;
+}
+.r-card-names { font-family: var(--ruqaa); font-weight: 700; font-size: clamp(22px, 6.4vw, 30px); line-height: 1.3; padding: 0 10%; }
+.r-card-date { font-size: 13px; letter-spacing: .08em; color: var(--r-sub); }
+.opened .r-env-closed { opacity: 0; animation: r-seal .5s ease; }
+@keyframes r-seal { 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
+.opened .r-env-back, .opened .r-env-front, .opened .r-env-card { opacity: 1; }
+.opened .r-env-card { transform: translateY(-64%); }
+.r-hint { font-size: 15px; color: var(--r-sub); animation: r-breathe 2.4s ease-in-out infinite; }
+.opened .r-hint { opacity: 0; transition: opacity .3s; animation: none; }
+@keyframes r-breathe { 50% { opacity: .5; } }
+.r-gate .hit { position: absolute; inset: 0; z-index: 6; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.opened .hit { display: none; }
+
+/* ===== الصفحة ===== */
+.r-bg { position: fixed; inset: 0; z-index: 0; background: #F6ECE6 center / cover; }
+.r-page { position: relative; z-index: 2; max-width: 520px; margin: 0 auto; padding: 0 14px 40px; color: var(--r-text); }
+body.is-open .r-page { display: block; }
+
+.r-hero { position: relative; min-height: 100svh; display: grid; align-content: center; justify-items: center; text-align: center; padding: 22vh 6px 18px; }
+.r-corner { position: absolute; top: -6px; width: 52%; max-width: 270px; pointer-events: none; }
+.r-corner.tl { left: -14px; }
+.r-corner.tr { right: -14px; transform: scaleX(-1); }
+.r-hero-pre { font-size: 16px; color: var(--r-sub); max-width: 30ch; }
+.r-hero-name { margin: 10px 0 6px; font-family: var(--ruqaa); font-weight: 700; font-size: clamp(54px, 17vw, 80px); line-height: 1.25; color: var(--r-ink); text-wrap: balance; }
+.r-hero-date { font-size: 17px; letter-spacing: .02em; }
+.r-hero-venue { font-size: 15px; color: var(--r-sub); }
+.r-hero-garland { width: 112%; max-width: none; margin-top: 4vh; }
+.r-down { margin-top: 10px; display: inline-flex; gap: 6px; align-items: center; padding: 6px 16px; border-radius: 999px; font-size: 14px; color: var(--r-ink); background: var(--r-paper); text-decoration: none; }
+.r-down span { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+
+/* كل قسم: بطاقة ورق، فوقها شريط ورد */
+.r-card {
+  position: relative; margin: 74px 4px 0; padding: 54px 20px 30px; text-align: center; border-radius: 20px;
+  background: var(--r-paper); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  box-shadow: 0 18px 40px -26px rgba(90, 50, 50, .35), inset 0 0 0 1px rgba(185, 154, 107, .55), inset 0 0 0 7px var(--r-paper), inset 0 0 0 8px rgba(185, 154, 107, .35);
+}
+.r-garland { position: absolute; top: -52px; left: 50%; width: 96%; transform: translateX(-50%); pointer-events: none; }
+.r-h { font-family: var(--ruqaa); font-weight: 700; font-size: 30px; line-height: 1.4; color: var(--r-ink); margin-bottom: 12px; }
+.r-body { display: grid; gap: 8px; justify-items: center; }
+.r-basmala { font-size: 19px; }
+.r-ayah { font-size: 19px; line-height: 2.1; text-wrap: balance; color: var(--r-ink); }
+.r-lead { margin-top: 10px; font-size: 18px; line-height: 1.8; text-wrap: balance; }
+.r-big { font-family: var(--ruqaa); font-weight: 700; font-size: clamp(44px, 13vw, 60px); line-height: 1.3; color: var(--r-ink); }
+.r-tail { font-size: 17px; }
+.r-sub { font-size: 14px; color: var(--r-sub); }
+
+/* العد التنازلي: أرقام في لؤلؤ */
+.r-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 4px 0 10px; }
+.r-count div {
+  aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center;
+  background: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #F7F0EC 38%, #E6D9D2 78%, #D6C5BC 100%);
+  box-shadow: 0 6px 12px -6px rgba(90, 50, 50, .35), inset 0 -3px 6px rgba(150, 120, 110, .25);
+}
+.r-count b { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--r-ink); font-variant-numeric: tabular-nums; }
+.r-count span { font-size: 11px; color: var(--r-sub); }
+.r-arrived { font-size: 20px; color: var(--r-ink); }
+.r-day { font-size: 18px; font-weight: 700; color: var(--r-ink); }
+.r-date { font-size: 16px; }
+.r-time { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; color: var(--r-sub); }
+.r-time svg, .r-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.r-venue { font-size: 20px; font-weight: 700; color: var(--r-ink); }
+.r-addr { font-size: 15px; color: var(--r-sub); }
+.r-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.r-btn {
+  display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; cursor: pointer; text-decoration: none;
+  padding: 9px 20px; border-radius: 999px; border: 1px solid var(--r-ink); background: var(--r-ink); color: #FFFFFF;
+}
+.r-btn.ghost { background: transparent; color: var(--r-ink); }
+.r-events { list-style: none; display: grid; gap: 18px; width: 100%; }
+.r-events li { padding-bottom: 16px; border-bottom: 1px solid rgba(185, 154, 107, .35); }
+.r-events li:last-child { border-bottom: 0; }
+.r-events h3 { font-family: var(--ruqaa); font-size: 24px; color: var(--r-ink); }
+.r-notes { list-style: none; display: grid; gap: 10px; text-align: start; width: 100%; }
+.r-notes li { position: relative; padding-inline-start: 22px; font-size: 16px; line-height: 1.7; }
+.r-notes li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .62em; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFFFF, #E6D9D2); box-shadow: 0 0 0 1px rgba(185, 154, 107, .6); }
+.r-dua { font-size: 19px; line-height: 2; color: var(--r-ink); }
+.r-ref { font-size: 13px; color: var(--r-sub); }
+
+/* سجل التهاني */
+.r-wish { display: grid; gap: 8px; width: 100%; }
+.r-wish input, .r-wish textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--r-text); padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(185, 154, 107, .55); background: #FFFFFF;
+}
+.r-wish .r-btn { justify-self: center; }
+.r-wish-msg { min-height: 1.4em; font-size: 14px; color: var(--r-sub); }
+.r-wishes { list-style: none; display: grid; gap: 10px; width: 100%; text-align: start; }
+.r-wishes li { padding: 12px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(185, 154, 107, .35); }
+.r-wishes b { display: block; color: var(--r-ink); font-size: 15px; }
+.r-wishes p { font-size: 15px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.trap { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.r-end { position: relative; text-align: center; padding: 70px 0 20px; }
+.r-end-line { font-size: 18px; text-wrap: balance; }
+.r-end-name { font-family: var(--ruqaa); font-weight: 700; font-size: 42px; color: var(--r-ink); line-height: 1.4; }
+.r-end-flowers { width: 46%; max-width: 220px; margin: 8px auto 0; display: block; transform: rotate(180deg) scaleX(-1); }
+.r-made { margin-top: 18px; font-size: 13px; color: var(--r-sub); }
+.r-made a { text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .r-gate * { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+}

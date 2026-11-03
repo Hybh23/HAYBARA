@@ -49,6 +49,11 @@ function active(o) {
         ${guests.map((g) => `<li data-code="${g.code}"><span>${esc(g.name)}</span><a class="btn small" data-name="${g.code}" href="${msgFor(g.name, `${link}/${g.code}`)}" target="_blank" rel="noopener">ابعت</a></li>`).join("")}
       </ul>
     </section>` : ""}
+    ${c.wishes !== false ? `<section class="panel" id="wishes-panel" hidden>
+      <h2>التهاني</h2>
+      <p class="hint">اللي كتبوه المعازيم في دعوتك. تقدر تمسح أي وحدة.</p>
+      <ul class="guests" id="wish-list"></ul>
+    </section>` : ""}
     <section class="panel">
       <h2>احفظ رابط الصفحة هذي</h2>
       <p class="hint">منها تبعت للمعازيم. ما فيش حساب ولا كلمة سر.</p>
@@ -77,6 +82,26 @@ function markSent() {
   paint();
 }
 
+// التهاني: نجيبوهم، وكل وحدة بزر «امسح»
+function paintWishes(list) {
+  const panel = document.getElementById("wishes-panel");
+  if (!panel) return;
+  panel.hidden = !list.length;
+  document.getElementById("wish-list").innerHTML = list
+    .map((w) => `<li><span><b>${esc(w.name)}</b>: ${esc(w.text)}</span><button class="btn small ghost" type="button" data-wish="${esc(w.id)}">امسح</button></li>`)
+    .join("");
+}
+async function loadWishes() {
+  const r = await fetch(`/api/orders/${token}/wishes`).catch(() => null);
+  if (r && r.ok) paintWishes((await r.json()).wishes || []);
+}
+box.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-wish]");
+  if (!b || !confirm("نمسحوا التهنئة هذي؟")) return;
+  const r = await fetch(`/api/orders/${token}/wishes`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ remove: b.dataset.wish }) }).catch(() => null);
+  if (r && r.ok) paintWishes((await r.json()).wishes || []);
+});
+
 async function load() {
   const r = /^[a-z0-9]{24}$/.test(token) ? await fetch(`/api/orders/${token}`).catch(() => null) : null;
   if (!r || !r.ok) {
@@ -88,6 +113,7 @@ async function load() {
     clearInterval(poll);
     box.innerHTML = active(o);
     markSent();
+    loadWishes();
   } else if (o.status === "rejected") {
     clearInterval(poll);
     box.innerHTML = `<section class="status rejected"><h1>ما وصلناش التحويل</h1><p>لو حوّلت فعلاً، كلمنا وابعتلنا الرقم اللي حوّلت منه.</p></section>`;
