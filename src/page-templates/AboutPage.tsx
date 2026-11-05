@@ -31,7 +31,7 @@ export function AboutPage({ lang }: { lang: Lang }) {
       </section>
 
       <Section id="values" title={t.valuesTitle}>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="reveal-grid grid gap-4 md:grid-cols-3">
           {t.values.map((v) => (
             <li key={v.title} className="rounded-lg border border-line bg-card p-6">
               <h3 className="text-lg font-bold text-ink">{v.title}</h3>

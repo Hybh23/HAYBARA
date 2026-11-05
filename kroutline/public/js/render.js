@@ -19,7 +19,12 @@ const fmtTime = fmt({ hour: "numeric", minute: "2-digit" });
 
 const VERSE =
   "﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ﴾";
-const ORN = '<svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><use href="#orn"/></svg>';
+// الزخرفة مكتوبة هني مش <use href="#orn">، باش كل وحدة ترسم نفسها لما قسمها يبان (invite.css).
+// pathLength="1" يخلي طول كل خط 1، فالرسم يمشي بنفس السرعة مهما كان طول الخط.
+const ORN = `<svg class="orn" viewBox="0 0 160 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+  <path pathLength="1" d="M4 10 H58 M102 10 H156"/>
+  <path pathLength="1" d="M80 2 C86 6 86 14 80 18 C74 14 74 6 80 2 Z"/>
+  <path pathLength="1" d="M66 10 C70 5 75 6 76 10 C75 14 70 15 66 10 Z M94 10 C90 5 85 6 84 10 C85 14 90 15 94 10 Z"/></g></svg>`;
 const ICON = {
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -216,13 +221,13 @@ export function renderInvite(root, c, { guest = "" } = {}) {
       <section class="sec reveal">
         <h2>المواعيد</h2>
         ${ORN}
-        <ol class="events">${events.map((e, i) => `<li class="event"><h3>${esc(e.name || occ.phrase || "الموعد")}</h3>${facts(e, i) || '<p class="soon">الموعد والمكان قريب</p>'}</li>`).join("")}</ol>
+        <ol class="events">${events.map((e, i) => `<li class="event" style="--i:${i}"><h3>${esc(e.name || occ.phrase || "الموعد")}</h3>${facts(e, i) || '<p class="soon">الموعد والمكان قريب</p>'}</li>`).join("")}</ol>
       </section>` : ""}
 
       ${notes.length ? `
       <section class="sec notes-sec reveal">
         <h2>تنبيهات</h2>
-        <ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+        <ul class="notes">${notes.map((n, i) => `<li style="--i:${i}">${esc(n)}</li>`).join("")}</ul>
       </section>` : ""}
 
       ${marriage && c.dua ? `

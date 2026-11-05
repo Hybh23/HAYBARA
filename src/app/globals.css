@@ -166,6 +166,73 @@ p {
     }
   }
 }
+/*
+ * البطاقات (reveal-grid على الأب): كل بطاقة تطلع من تحت لما تدخل الشاشة. على الشاشة العريضة (3 في الصف)
+ * الثانية والثالثة يتأخروا شوية، فالصف يطلع موجة. الحركة مربوطة بالنزول نفسه، فاللي ظاهر من الأول يطلع كامل.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal-grid > * {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @media (min-width: 64rem) {
+      .reveal-grid > :nth-child(3n + 2) {
+        animation-range: entry 10% entry 80%;
+      }
+      .reveal-grid > :nth-child(3n) {
+        animation-range: entry 20% entry 90%;
+      }
+    }
+
+    /*
+     * طريقة الشغل: الخط اللي يربط الخطوات يتعبى بالإندكو مع النزول، والرقم يولّي إندكو لما نوصلوله،
+     * باش الزائر يحس إنه ماشي في الطريق خطوة بخطوة.
+     */
+    .steps-progress {
+      animation: fill-down linear both;
+      animation-timeline: view();
+      animation-range: cover 10% cover 65%;
+    }
+    .step-dot {
+      animation: dot-on linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 45%;
+    }
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fill-down {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes dot-on {
+  from {
+    background-color: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  to {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
 @keyframes connect-line {
   from {
     transform: scale(0);
@@ -195,4 +262,3 @@ p {
     animation-duration: 0.01ms !important;
   }
 }
-

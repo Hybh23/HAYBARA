@@ -21,7 +21,7 @@ export function ServiceOrder({ lang }: { lang: Lang }) {
         </h2>
 
         {/* <ol> لأن الترتيب هني هو المعنى نفسه */}
-        <ol className="mt-14 grid gap-14 lg:grid-cols-3 lg:gap-10">
+        <ol className="reveal-grid mt-14 grid gap-14 lg:grid-cols-3 lg:gap-10">
           {t.steps.map((step) => (
             <li key={step.when}>
               <p className="font-heading text-[28px] font-bold text-ink">{step.when}</p>

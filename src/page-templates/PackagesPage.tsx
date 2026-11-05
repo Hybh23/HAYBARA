@@ -111,7 +111,7 @@ export function PackagesPage({ lang }: { lang: Lang }) {
           <h2 id="sector-packages-title" className="sr-only">
             {t.eyebrow}
           </h2>
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="reveal-grid grid gap-4 lg:grid-cols-3">
             {packages.map((p) => (
               <PackageCard key={p.slug} pkg={p} lang={lang} />
             ))}
