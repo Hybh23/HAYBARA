@@ -77,6 +77,30 @@ describe("أوزان الخط", () => {
   });
 });
 
+describe("الحركة", () => {
+  it("كل حركة مع السكرول (animation-timeline) داخل prefers-reduced-motion: no-preference", () => {
+    // CLAUDE.md: الحركة تحترم إعداد «تقليل الحركة». نعدّوا الأقواس باش نعرفوا كل سطر داخل أي @media
+    const css = read("src/app/globals.css");
+    let depth = 0;
+    const open: { text: string; depth: number }[] = [];
+    for (const line of css.split("\n")) {
+      if (/animation-timeline:/.test(line) && !/@supports/.test(line)) {
+        expect(open.some((o) => /prefers-reduced-motion:\s*no-preference/.test(o.text)), line.trim()).toBe(true);
+      }
+      for (const ch of line) {
+        if (ch === "{") open.push({ text: line, depth: ++depth });
+        if (ch === "}") (open.pop(), depth--);
+      }
+    }
+  });
+
+  it("الحركة بـ CSS: ما فيش مكتبة حركة ثقيلة", () => {
+    const pkg = JSON.parse(read("package.json"));
+    const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+    for (const lib of ["framer-motion", "motion", "gsap", "lenis", "three", "@react-three/fiber"]) expect(deps, lib).not.toContain(lib);
+  });
+});
+
 describe("زوايا الانحناء", () => {
   it("أربع مقاسات بس في التوكنز (sm md lg xl)", () => {
     const css = read("src/app/globals.css");

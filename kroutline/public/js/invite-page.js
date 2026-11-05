@@ -69,6 +69,14 @@ function show(c) {
     const cells = {};
     root.querySelectorAll(".count b").forEach((b) => (cells[b.dataset.u] = b));
     const end = eventDate(target);
+    const parts = (left) => {
+      const s = Math.floor(left / 1000);
+      return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+    };
+    const show = (v) => Object.keys(cells).forEach((u) => (cells[u].textContent = v[u]));
+    // الأرقام تعدّ من الصفر لين وقتها الحقيقي أول ما العداد يبان، وبعدها يمشي ثانية بثانية.
+    // قبل ما يبان يقعد صفر، باش المعزوم يشوف العدّة. لو الجهاز طافي الحركة، يطلع الرقم طول.
+    let counted = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tick = () => {
       const left = end - Date.now();
       if (left <= 0) {
@@ -76,12 +84,27 @@ function show(c) {
         root.querySelector(".arrived").hidden = false;
         return clearInterval(timer);
       }
-      const s = Math.floor(left / 1000);
-      cells.d.textContent = Math.floor(s / 86400);
-      cells.h.textContent = Math.floor((s % 86400) / 3600);
-      cells.m.textContent = Math.floor((s % 3600) / 60);
-      cells.s.textContent = s % 60;
+      if (counted) show(parts(left));
     };
+    const countUp = () => {
+      const goal = parts(end - Date.now());
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / 1400);
+        const ease = 1 - (1 - p) ** 3; // تبدا بسرعة وتهدا في الآخر
+        show(Object.fromEntries(Object.entries(goal).map(([u, n]) => [u, Math.round(n * ease)])));
+        if (p < 1) requestAnimationFrame(step);
+        else (counted = true), tick();
+      };
+      requestAnimationFrame(step);
+    };
+    const box = root.querySelector(".count");
+    if (!counted && box) {
+      const seen = new IntersectionObserver((list) => {
+        if (list.some((en) => en.isIntersecting)) seen.disconnect(), countUp();
+      }, { threshold: 0.5 });
+      seen.observe(box);
+    }
     timer = setInterval(tick, 1000);
     tick();
   }
