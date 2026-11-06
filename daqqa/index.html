@@ -1,0 +1,308 @@
+<!doctype html>
+<!--
+  دقّة: تمرين في الحوش على إيقاع أغنيتك. يختار الهدف والأغنية، والتطبيق يسمعها ويركّب عليها حركات،
+  وشخصية ثلاثية الأبعاد تتمرن معاه على الدقة. فيه كارديو ويوم تقوية بالعدّات، ويتدرج من أسبوع لأسبوع.
+  الكود في app.js، والشكل في style.css. يتثبت كتطبيق (manifest.webmanifest + sw.js) ويخدم بلا نت.
+  نجربوه: من فولدر daqqa  npx serve .
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دقّة · تمرين على إيقاع أغنيتك</title>
+<meta name="description" content="دقّة: تمرين في الحوش على إيقاع أغنيتك. كارديو ويوم تقوية بالعدّات، يتدرج معاك من أسبوع لأسبوع. بياناتك تقعد في موبايلك.">
+<meta name="theme-color" content="#1F427B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دقّة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="shell" dir="rtl" lang="ar">
+  <header class="top">
+    <span class="brand"><img src="icon.svg" alt="" width="30" height="30">دقّة</span>
+    <span class="tag">تمرين في الحوش على دقّة أغنيتك</span>
+  </header>
+
+  <main class="layout">
+    <div id="stageWrap" class="stage-wrap">
+      <div id="stage" class="stage" role="img" aria-label="شخصية ثلاثية الأبعاد تتمرن على الإيقاع"></div>
+      <p id="stageNote" class="stage-note">مثال: «خطوة جنب ولمّة» على 110 دقة في الدقيقة.</p>
+
+      <div id="hud" class="hud" hidden>
+        <div class="hud-head">
+          <div class="hud-top">
+            <button id="btnExit" class="icon-btn" type="button" aria-label="اطلع من التمرين">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div class="hud-time"><b id="tElapsed">0:00</b> <span>/ <span id="tTotal">0:00</span></span></div>
+            <div class="hud-actions">
+            <button id="btnSync" class="icon-btn" type="button" aria-label="ظبط التوقيت" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+            </button>
+            <button id="btnPause" class="icon-btn" type="button" aria-label="وقّف">
+              <svg id="icPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <svg id="icPlay" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            </button>
+            </div>
+          </div>
+          <div class="hud-progress"><i id="progBar"></i></div>
+          <div id="hudKcal" class="hud-kcal">0 سعرة تقريباً</div>
+          <div class="hud-move" aria-live="polite">
+            <span id="hudLvl" class="pill p1">خفيف</span>
+            <h2 id="hudName">جاهز؟</h2>
+            <p id="hudCue"></p>
+          </div>
+        </div>
+        <div class="hud-bottom">
+          <div id="reps" class="reps" hidden></div>
+          <div id="syncPanel" class="sync" hidden>
+            <button id="syncEarlier" class="btn ghost sm" type="button">الشخصية متأخرة</button>
+            <output id="syncVal">0 ms</output>
+            <button id="syncLater" class="btn ghost sm" type="button">الشخصية سابقة</button>
+          </div>
+          <div id="eight" class="eight" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+          <div id="next" class="next">الجاية: <b id="nextName"></b></div>
+        </div>
+        <div id="countdown" class="countdown" hidden>3</div>
+        <div id="paused" class="paused" hidden><p>واقف. اضغط ▶ باش تكمّل</p></div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <section id="setup" class="panel" aria-labelledby="setupTitle">
+        <h1 id="setupTitle">ركّب تمرينك</h1>
+        <p class="lede">تختار أغنيتك، ودقّة تسمعها وتركّب عليها حركات تناسبك. كل حركة ماشية على الإيقاع.</p>
+        <form id="form" novalidate>
+          <fieldset>
+            <legend>انت</legend>
+            <div class="seg">
+              <label class="chip"><input type="radio" name="sex" value="f" checked><span>بنت</span></label>
+              <label class="chip"><input type="radio" name="sex" value="m"><span>شاب</span></label>
+            </div>
+            <p class="hint">تفرق في السعرات، والشخصية، وطريقة الكلام معاك.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>نوع التمرين</legend>
+            <div class="seg">
+              <label class="chip"><input type="radio" name="type" value="cardio" checked><span>كارديو على الإيقاع</span></label>
+              <label class="chip"><input type="radio" name="type" value="strength"><span>تقوية بالعدّات</span></label>
+            </div>
+            <p id="typeHint" class="hint">منظمة الصحة العالمية توصي بيومين تقوية في الأسبوع على الأقل.</p>
+            <div id="strOpts" class="sub" hidden>
+              <div>
+                <p class="sub-label">مدة التقوية</p>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="smins" value="10"><span>10 دقايق</span></label>
+                  <label class="chip"><input type="radio" name="smins" value="15" checked><span>15 دقيقة</span></label>
+                  <label class="chip"><input type="radio" name="smins" value="20"><span>20 دقيقة</span></label>
+                </div>
+              </div>
+              <p class="hint" style="margin:0">الحركات بالراحة: نزول في عدّتين وطلوع في عدّتين، وبين كل مجموعة راحة. لو عندك قراعي ماء ولا أوزان خفيفة، شدهم في حركات اليدين. لو اخترت أغنية، تتعاود لين يكمل الوقت.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>شن تبي تقوّي؟</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="focus" value="full" checked><span>الجسم كله</span></label>
+              <label class="chip"><input type="radio" name="focus" value="legs"><span>رجلين</span></label>
+              <label class="chip"><input type="radio" name="focus" value="arms"><span>ذراعين وكتاف</span></label>
+              <label class="chip"><input type="radio" name="focus" value="core"><span>بطن وجذع</span></label>
+            </div>
+            <p class="hint">التمرين يقوّي العضلة اللي تختارها. الدهون ما تنقصش من مكان واحد بالتمرين، تنقص من الجسم كله.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>الهدف</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="goal" value="fit" checked><span>لياقة عامة</span></label>
+              <label class="chip is-soon"><input type="radio" name="goal" value="loss" disabled><span>نقص وزن <small>قريب</small></span></label>
+              <label class="chip is-soon"><input type="radio" name="goal" value="gain" disabled><span>بناء عضل <small>قريب</small></span></label>
+            </div>
+          </fieldset>
+
+          <div class="row2">
+            <fieldset>
+              <legend>العمر</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="age" value="u18"><span>أقل من 18</span></label>
+                <label class="chip"><input type="radio" name="age" value="18" checked><span>18–39</span></label>
+                <label class="chip"><input type="radio" name="age" value="40"><span>40–54</span></label>
+                <label class="chip"><input type="radio" name="age" value="55"><span>55 وفوق</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>المستوى</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="level" value="new"><span>أول مرة</span></label>
+                <label class="chip"><input type="radio" name="level" value="mid" checked><span>ساعات نتمرن</span></label>
+                <label class="chip"><input type="radio" name="level" value="pro"><span>متعوّد</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <fieldset>
+            <legend><label for="weight">الوزن</label> <span class="opt">اختياري، للسعرات بس</span></legend>
+            <div class="num"><input id="weight" name="weight" type="number" inputmode="numeric" min="30" max="200" step="1" placeholder="70"><span>كيلو</span></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>في حاجة لازم نعرفوها؟ <span class="opt">اختياري</span></legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="knee"><span>وجع في الركبة</span></label>
+              <label class="chip"><input type="checkbox" name="back"><span>وجع في الظهر</span></label>
+              <label class="chip"><input type="checkbox" name="heart"><span>ضغط ولا قلب</span></label>
+              <label class="chip" id="pregChip"><input type="checkbox" name="preg"><span>حمل</span></label>
+            </div>
+          </fieldset>
+
+          <label class="switch">
+            <input type="checkbox" name="nojump" id="nojump">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span><b>بلا نط</b><small>ساكنين في شقة؟ الجيران اللي تحتكم بيدعولكم.</small></span>
+          </label>
+
+          <fieldset>
+            <legend>الموسيقى</legend>
+            <div class="seg">
+              <label class="chip"><input type="radio" name="music" value="song" checked><span>أغنية من جهازك</span></label>
+              <label class="chip"><input type="radio" name="music" value="beat"><span>إيقاع بس، بلا موسيقى</span></label>
+            </div>
+            <div id="songOpts" class="sub">
+              <div>
+                <input id="file" class="sr" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac">
+                <label for="file" id="fileLabel" class="file">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  <span id="fileName">اختار أغنية (mp3، m4a، wav)</span>
+                </label>
+              </div>
+              <p class="hint" style="margin:0">الأغنية تتحلل في جهازك. ما تتخزنش وما تطلعش لأي مكان.</p>
+            </div>
+            <div class="sub">
+              <div>
+                <p class="sub-label">الصوت طالع من</p>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="out" value="wired" checked><span>سبيكر ولا سماعة سلك</span></label>
+                  <label class="chip"><input type="radio" name="out" value="bt"><span>سماعة بلوتوث</span></label>
+                </div>
+              </div>
+            </div>
+            <div id="beatOpts" class="sub" hidden>
+              <div>
+                <p class="sub-label">السرعة</p>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="bpm" value="100"><span>هادية · 100</span></label>
+                  <label class="chip"><input type="radio" name="bpm" value="120" checked><span>متوسطة · 120</span></label>
+                  <label class="chip"><input type="radio" name="bpm" value="135"><span>سريعة · 135</span></label>
+                </div>
+              </div>
+              <div id="beatMins">
+                <p class="sub-label">المدة</p>
+                <div class="chips">
+                  <label class="chip"><input type="radio" name="mins" value="5"><span>5 دقايق</span></label>
+                  <label class="chip"><input type="radio" name="mins" value="10" checked><span>10 دقايق</span></label>
+                  <label class="chip"><input type="radio" name="mins" value="15"><span>15 دقيقة</span></label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <p id="formErr" class="err" role="alert" hidden></p>
+          <button class="btn primary" type="submit">ركّب التمرين</button>
+          <p class="fine">لو حسّيت بدوخة ولا وجع في صدرك ولا ضيق نفس، وقّف فوراً.</p>
+        </form>
+        <div class="backup">
+          <p class="sub-label" style="margin:0">نقل التقدم لموبايل جديد</p>
+          <div class="actions">
+            <button id="btnExport" class="btn ghost sm" type="button">احفظ نسخة</button>
+            <label class="btn ghost sm" for="importFile">رجّع نسخة</label>
+            <input id="importFile" class="sr" type="file" accept="application/json,.json">
+          </div>
+          <p id="backupMsg" class="hint" hidden></p>
+        </div>
+      </section>
+
+      <section id="analyzing" class="panel" hidden aria-live="polite">
+        <h1>نسمعوا في أغنيتك</h1>
+        <p id="anStep" class="lede">نقروا الملف…</p>
+        <div class="bar"><i></i></div>
+      </section>
+
+      <section id="plan" class="panel" hidden>
+        <h1>تمرينك جاهز</h1>
+        <p id="planSub" class="lede"></p>
+        <p id="planSafety" class="warn" hidden>قبل ما تبدا، شاور طبيبك. خلّينا التمرين خفيف وبلا نط.</p>
+        <dl class="stats">
+          <div><dt>الإيقاع</dt><dd><span id="sBpm">0</span> <small>دقة/دقيقة</small></dd></div>
+          <div><dt>المدة</dt><dd id="sDur" dir="ltr" style="text-align:end">0:00</dd></div>
+          <div><dt>الحركات</dt><dd id="sMoves">0</dd></div>
+          <div><dt>السعرات</dt><dd><span id="sKcal">0</span> <small>تقريباً</small></dd></div>
+        </dl>
+        <p id="kcalNote" class="kcal-note"></p>
+        <p id="planDaily" class="kcal-note"></p>
+        <p id="planProg" class="kcal-note" hidden></p>
+        <div id="bpmFix" class="bpmfix">
+          <span>الحركات أسرع ولا أبطأ من الأغنية؟</span>
+          <button type="button" id="bpmHalf" class="btn ghost sm">بطّئ للنص</button>
+          <button type="button" id="bpmDouble" class="btn ghost sm">سرّع للضعف</button>
+        </div>
+        <div id="strip" class="strip" aria-hidden="true"></div>
+        <div class="legend"><span><i class="l1"></i>خفيف</span><span><i class="l2"></i>متوسط</span><span><i class="l3"></i>قوي</span></div>
+        <ol id="moveList" class="moves"></ol>
+        <div class="actions">
+          <button id="btnStart" class="btn primary" type="button">يلا نبدوا</button>
+          <button id="btnShuffle" class="btn ghost" type="button">بدّل الحركات</button>
+          <button id="btnBack" class="btn ghost" type="button">غيّر الإعدادات</button>
+        </div>
+      </section>
+
+      <section id="done" class="panel" hidden>
+        <h1>كمّلت التمرين</h1>
+        <p id="doneMsg" class="lede"></p>
+        <dl class="stats">
+          <div><dt>المدة</dt><dd id="dDur" dir="ltr" style="text-align:end">0:00</dd></div>
+          <div><dt>الحركات</dt><dd id="dMoves">0</dd></div>
+          <div><dt>السعرات</dt><dd><span id="dKcal">0</span> <small>تقريباً</small></dd></div>
+          <div><dt>أيام ورا بعض</dt><dd id="dStreak">1</dd></div>
+        </dl>
+        <div class="daily">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle id="ringFg" class="ring-fg" cx="60" cy="60" r="50"/></svg>
+          <div><p class="daily-num"><b id="dayMin">0</b> من <span id="dayGoal">30</span> دقيقة اليوم</p><p id="dayMsg" class="hint"></p></div>
+        </div>
+        <div class="rpe">
+          <p class="rpe-q">التمرين كان كيف؟</p>
+          <div class="rpe-opts" id="rpeOpts">
+            <button type="button" data-rpe="easy" aria-pressed="false"><b>سهل</b><small>نتكلم ونغني عادي</small></button>
+            <button type="button" data-rpe="ok" aria-pressed="false"><b>مظبوط</b><small>نتكلم، بس ما نقدرش نغني</small></button>
+            <button type="button" data-rpe="hard" aria-pressed="false"><b>صعب</b><small>ما نقدرش نكمّل جملة</small></button>
+          </div>
+          <p id="rpeMsg" class="hint" hidden></p>
+        </div>
+        <div class="actions">
+          <button id="btnRest" class="btn primary" type="button" hidden></button>
+          <button id="btnAgain" class="btn ghost" type="button">عاود نفس التمرين</button>
+          <button id="btnNew" class="btn ghost" type="button">تمرين جديد</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="foot"><p class="hb-sign">دقّة · صنعناه في <a class="hb-mark" href="https://hybara.net.ly" dir="ltr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="30" cy="30" r="15"/><circle cx="70" cy="70" r="15"/><rect x="15" y="43" width="70" height="14" rx="7" transform="rotate(45 50 50)"/></svg>HYBARA</a></p></footer>
+</div>
+
+<script>
+  // service worker: يخلي التطبيق ينزل على الموبايل ويخدم بلا نت
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // نطلبوا من المتصفح ما يمسحش التقدم المحفوظ لو المساحة قلّت
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// عيلة تطبيقات HYBARA: بابلاين، تزداني، كروتلاين.
+// عيلة تطبيقات HYBARA: بابلاين، تزداني، كروتلاين، دقّة.
 // القواعد في docs/APP-FAMILY.md. الاختبار هذا يطيح لو تطبيق خرج عليها، باش العيلة تقعد عيلة.
 
 import { readFileSync } from "node:fs";
@@ -10,6 +10,7 @@ const apps = [
   { name: "بابلاين", icon: "babline/icon.svg", copy: "public/work-icons/babline.svg", page: "babline/index.html", css: "babline/style.css" },
   { name: "تزداني", icon: "tazdani/icon.svg", copy: "public/work-icons/tazdani.svg", page: "tazdani/index.html", css: "tazdani/style.css" },
   { name: "كروتلاين", icon: "kroutline/public/icon.svg", copy: "public/work-icons/kroutline.svg", page: "kroutline/public/index.html", css: "kroutline/public/css/site.css" },
+  { name: "دقّة", icon: "daqqa/icon.svg", copy: "public/work-icons/daqqa.svg", page: "daqqa/index.html", css: "daqqa/style.css" },
 ];
 
 // القيم مأخوذة من أيقونة HYBARA (src/app/icon.svg) على شبكة 64: الزاوية 25%، الخط سمك عصاية العلامة، والنقطة مقاس دايرتها
@@ -70,7 +71,7 @@ describe("عيلة تطبيقات HYBARA", () => {
     });
   }
 
-  it("بلوك التوقيع في الـ CSS نفسه في الثلاثة", () => {
+  it("بلوك التوقيع في الـ CSS نفسه في الكل", () => {
     const [first, ...rest] = apps.map((a) => signBlock(read(a.css)));
     for (const block of rest) expect(block).toBe(first);
   });

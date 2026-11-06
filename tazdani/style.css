@@ -170,8 +170,8 @@ input[type=number], input[type=text], input[type=date], input[type=month], selec
 .usd-quick input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; background: transparent; color: var(--text); padding: 6px 4px; }
 
 /* ===== توقيع HYBARA =====
-   نفس البلوك حرف بحرف في بابلاين وتزداني وكروتلاين، والاختبار tests/app-family.test.ts يطيح لو اختلف.
-   لو بدلناه، نبدلوه في الثلاثة مع بعض. الألوان ألوان HYBARA نفسها، مش ألوان التطبيق، باش التوقيع يقعد واحد. */
+   نفس البلوك حرف بحرف في بابلاين وتزداني وكروتلاين ودقّة، والاختبار tests/app-family.test.ts يطيح لو اختلف.
+   لو بدلناه، نبدلوه في الكل مع بعض. الألوان ألوان HYBARA نفسها، مش ألوان التطبيق، باش التوقيع يقعد واحد. */
 .hb-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
 .hb-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 700; letter-spacing: .05em; text-decoration: none; unicode-bidi: isolate; }
 .hb-mark:hover { text-decoration: underline; }

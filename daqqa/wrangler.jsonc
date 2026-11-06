@@ -1,0 +1,8 @@
+{
+  // دقّة على Cloudflare Workers: ملفات ثابتة بس من هذا الفولدر، ما فيش worker.js لأن ما عندناش سيرفر.
+  // في Cloudflare: Deploy command = npx wrangler deploy --config daqqa/wrangler.jsonc
+  "name": "daqqa",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "daqqa.hybara.net.ly", "custom_domain": true }]
+}
