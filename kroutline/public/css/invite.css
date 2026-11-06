@@ -348,6 +348,13 @@ body.dark-invite .fact svg { stroke: var(--text); }
 
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s ease; }
 .reveal.in { opacity: 1; transform: none; }
+/* الزخرفة ترسم نفسها لما القسم يبان: الخطين للجناب أول، وبعدهم الوردة اللي في النص */
+.reveal .orn path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease .3s; }
+.reveal .orn path + path { transition-delay: .9s; }
+.reveal.in .orn path { stroke-dashoffset: 0; }
+/* المواعيد والتنبيهات تطلع وحدة ورا وحدة (--i رقمها، من render.js) */
+.reveal .events > li, .reveal .notes > li { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; transition-delay: calc(.35s + var(--i, 0) * .15s); }
+.reveal.in .events > li, .reveal.in .notes > li { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -355,4 +362,6 @@ body.dark-invite .fact svg { stroke: var(--text); }
   .opened .shot, .opened .sheet, .opened .curtain { transform: none; }
   .fx { display: none; }
   .reveal { opacity: 1; transform: none; }
+  .reveal .orn path { stroke-dashoffset: 0; transition: none; }
+  .reveal .events > li, .reveal .notes > li { opacity: 1; transform: none; transition: none; }
 }
