@@ -1,7 +1,7 @@
 name: CI
 
 # النشر يصير من Cloudflare (كل مشروع مربوط بالريبو بروحه). هذا بس يتأكد إن الكود سليم قبل ما ندمجوا:
-# موقع HYBARA (فحص، أنواع، اختبارات، بناء)، والـ Workers متاع كروتلاين وبابلاين وتزداني والدعوات.
+# موقع HYBARA (فحص، أنواع، اختبارات، بناء)، والـ Workers متاع كروتلاين وبابلاين وتزداني ودقّة والدعوات.
 on:
   push:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
       # نفس التجميع اللي يديره Cloudflare وقت النشر، من غير ما ننشروا. لو import غلط يطيح هني مش في النشر
       - name: تجميع الـ Workers
         run: |
-          for config in wrangler.jsonc babline/wrangler.jsonc tazdani/wrangler.jsonc kroutline/wrangler.jsonc invites/*/wrangler.jsonc; do
+          for config in wrangler.jsonc babline/wrangler.jsonc tazdani/wrangler.jsonc daqqa/wrangler.jsonc kroutline/wrangler.jsonc invites/*/wrangler.jsonc; do
             echo "::group::$config"
             npx wrangler deploy --dry-run --config "$config" --outdir ".wrangler/dry-run/$(dirname "$config")"
             echo "::endgroup::"

@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(new URL(p, ROOT), "utf8");
 // wrangler.jsonc فيه تعليقات، فنشيلوها قبل JSON.parse
 const jsonc = (p: string) => JSON.parse(read(p).replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
 
-const folders = ["babline", "tazdani", "invites/shaimaa-ahmed"];
+const folders = ["babline", "tazdani", "daqqa", "invites/shaimaa-ahmed"];
 
 describe.each(folders)("%s", (dir) => {
   const config = jsonc(`${dir}/wrangler.jsonc`);
