@@ -830,13 +830,15 @@ function buildPlan(track, prefs){
   // التسخين والتبريد يطولوا مع طول التمرين، لحد 5 دقايق كل واحد (ACSM)
   const secs = beatTime(track, total) - beatTime(track, 0);
   const warmS = clamp(secs * .15, 36, 300), coolS = clamp(secs * .12, 28, 300);
-  // لو التسخين طويل نخلوا كل حركة 32 دقة، باش ما تتبدلش كل كم ثانية
-  const WL = warmS > 60 ? 32 : 16, CL = coolS > 60 ? 32 : 16;
+  // كل حركة حوالي 30 ثانية (مضاعفات 16 دقة باش تبدا على أول المازورة).
+  // أقل من هكي الحركات يتبدلوا قبل ما الواحد يفهمها ويدير منها كم عدّة
+  const SEG = Math.max(32, Math.round(32 / per / 16) * 16);
+  const WL = SEG, CL = SEG;
   const warmN = Math.max(1, Math.round(warmS / (WL * per))), coolN = Math.max(1, Math.round(coolS / (CL * per)));
-  const mainN = Math.floor((total - warmN * WL - coolN * CL) / 32);
+  const mainN = Math.floor((total - warmN * WL - coolN * CL) / SEG);
   if (mainN < 1){
-    const n = Math.max(1, Math.floor(total / 16));
-    for (let i = 0; i < n; i++) push(pick(i < n / 2 ? warmPool : coolPool, ctx), 16, i < n / 2 ? 'warm' : 'cool');
+    const n = Math.max(1, Math.floor(total / 32));
+    for (let i = 0; i < n; i++) push(pick(i < n / 2 ? warmPool : coolPool, ctx), 32, i < n / 2 ? 'warm' : 'cool');
   } else {
     for (let i = 0; i < warmN; i++) push(pick(warmPool, ctx), WL, 'warm');
     const levels = mainLevels(track, b, mainN, r.cap, progress().step);
@@ -845,15 +847,68 @@ function buildPlan(track, prefs){
       if (streak3 >= 2 && lv === 3) lv = 2; // بعد حركتين قويات ورا بعض، وحدة أخف باش يرتاح
       const m = pickLevel(usable, lv, ctx);
       streak3 = m.int === 3 ? streak3 + 1 : 0;
-      push(m, 32, 'main');
+      push(m, SEG, 'main');
     }
     for (let i = 0; i < coolN; i++) push(pick(coolPool, ctx), CL, 'cool');
   }
   const last = segs[segs.length - 1];
   last.beats += Math.max(0, total - b);
+  addPreps(segs, per, prefs);
   const endBeat = last.start + last.beats;
   const endTime = Math.min(track.duration, beatTime(track, endBeat));
-  return {segs, endBeat, endTime, half, medical: r.medical, unique: new Set(segs.map(s => s.move.id)).size};
+  return {segs, endBeat, endTime, half, medical: r.medical, unique: new Set(segs.filter(x => x.phase !== 'prep').map(x => x.move.id)).size};
+}
+/* ---------- التجهيز: قبل أي أداة جديدة، حوالي 10 ثواني يجيبها ويحطها في مكانها ----------
+   الشخصية توقف ترتاح، والأداة تبان في مكانها، والشاشة تقول شن يجيب ووين يحطها. */
+const PREP_CUE = {
+  'chair:b': ['جيب كرسي ثابت وحطه وراك', 'جيبي كرسي ثابت وحطيه وراك'],
+  'chair:f': ['جيب كرسي ثابت وحطه قدامك', 'جيبي كرسي ثابت وحطيه قدامك'],
+  'weights:': ['شد شيشة مية في كل يد', 'شدي شيشة مية في كل يد'],
+  'band:feet': ['اوقف على نص حبل المقاومة وشد طرفاته', 'اوقفي على نص حبل المقاومة وشدي طرفاته'],
+  'band:front': ['اربط الحبل في باب قدامك على طول صدرك', 'اربطي الحبل في باب قدامك على طول صدرك'],
+  'band:back': ['اربط الحبل في باب وراك على طول صدرك', 'اربطي الحبل في باب وراك على طول صدرك'],
+  'band:hands': ['شد الحبل بين يديك قدامك', 'شدي الحبل بين يديك قدامك'],
+  'rope:': ['شد حبل النط، وشوف المساحة حواليك فاضية', 'شدي حبل النط، وشوفي المساحة حواليك فاضية'],
+};
+// الأداة اللي الحركة تحتاجها، ووين تقعد (الكرسي وراه ولا قدامه، الحبل وين مربوط)
+function eqKey(m, prefs){
+  const e = m.eq || (m.eqOpt && prefs.eq.includes(m.eqOpt) ? m.eqOpt : null);
+  if (!e) return null;
+  return e + ':' + (e === 'chair' ? (m.chair < 0 ? 'b' : 'f') : e === 'band' ? m.band : '');
+}
+function prepMove(m, key, prefs){
+  const [e] = key.split(':');
+  return {...REST, id:'prep', name:'جهّز: ' + EQ[e], cue: PREP_CUE[key][prefs.sex === 'f' ? 1 : 0],
+    eq: m.eq, eqOpt: m.eqOpt, chair: m.chair, band: m.band, view: m.view, ropeOff: .5, prepFor: e};
+}
+function addPreps(segs, per, prefs){
+  const PB = Math.max(8, Math.round(10 / per / 4) * 4);
+  // الأداة اللي جابها مرة تقعد عنده؛ نجهزوا بس لو أداة جديدة ولا مكانها تبدل (الكرسي من ورا لقدام مثلاً)
+  const ready = {};
+  for (let i = 0; i < segs.length; i++){
+    const s = segs[i];
+    if (s.phase === 'rest') continue;
+    const key = eqKey(s.move, prefs);
+    if (key && ready[key.split(':')[0]] !== key){
+      const prev = segs[i - 1];
+      const move = prepMove(s.move, key, prefs);
+      if (prev && prev.phase === 'rest'){
+        // الراحة اللي قبلها تولي تجهيز
+        Object.assign(prev, {move, phase:'prep', beats: prev.beats});
+      } else if (prev && prev.beats - PB >= 16){
+        // ناخذوا آخر 10 ثواني من الحركة اللي قبلها
+        prev.beats -= PB;
+        segs.splice(i, 0, {start: prev.start + prev.beats, beats: PB, move, phase:'prep', cycle:4});
+        i++;
+      } else {
+        // في البداية: ناخذوا أول 10 ثواني من الحركة نفسها
+        segs.splice(i, 0, {start: s.start, beats: PB, move, phase:'prep', cycle:4});
+        s.start += PB; s.beats -= PB;
+        i++;
+      }
+    }
+    if (key) ready[key.split(':')[0]] = key;
+  }
 }
 // حرق الجسم وهو مرتاح في الدقيقة (Mifflin-St Jeor). 1 MET = الحرق وهو مرتاح، فالحركة تحرق MET × هذا.
 // الطول متوسط تقريبي حسب الجنس، والعمر نص الفترة اللي اختارها
@@ -915,6 +970,7 @@ function buildStrength(track, prefs){
   for (let i = 0; i < coolLeft; i++) pushMove(pick(coolPool, ctx), 32, 'cool');
   const last = segs[segs.length - 1];
   last.beats = Math.max(8, last.beats + (total - b));
+  addPreps(segs, per, prefs);
   const endBeat = last.start + last.beats;
   return {segs, endBeat, endTime: Math.min(track.duration, beatTime(track, endBeat)), half:false, medical:r.medical,
     unique: exercises, strength:true, reps, sets, restS};
@@ -933,7 +989,7 @@ function creditUntil(t){
   const {plan, track} = S; let m = 0;
   for (const s of plan.segs){
     const a = beatTime(track, s.start), z = Math.min(beatTime(track, s.start + s.beats), plan.endTime);
-    const w = s.phase === 'rest' ? 0 : s.str ? 1 : s.move.int === 3 ? 2 : 1;
+    const w = s.phase === 'rest' || s.phase === 'prep' ? 0 : s.str ? 1 : s.move.int === 3 ? 2 : 1;
     m += clamp(Math.min(t, z) - a, 0, z - a) / 60 * w;
   }
   return m;
@@ -956,7 +1012,7 @@ function kcalUntil(t){
     const a = beatTime(track, s.start), z = Math.min(beatTime(track, s.start + s.beats), plan.endTime);
     const dt = clamp(Math.min(t, z) - a, 0, z - a);
     // الراحة بين المجموعات حوالي 1.5 MET، ومجموعات التقوية 3.5 MET (resistance training، 8-15 عدّة)
-    const met = s.phase === 'rest' ? 1.5 : s.str ? 3.5 : s.move.met || MET[s.move.int];
+    const met = s.phase === 'rest' || s.phase === 'prep' ? 1.5 : s.str ? 3.5 : s.move.met || MET[s.move.int];
     k += met * rest * dt / 60;
   }
   return k;
@@ -1088,7 +1144,8 @@ function renderPlan(){
   // أمان الأدوات اللي في التمرين هذا
   const used = [...new Set(plan.segs.flatMap(x => [x.move.eq, hasEq(x.move, prefs) && x.move.eqOpt].filter(Boolean)))];
   const box = $('#eqSafety'); box.hidden = !used.length;
-  box.textContent = used.map(e => EQ_SAFE[e]).join(' ');
+  box.textContent = (used.length ? 'التمرين هذا يحتاج: ' + used.map(e => EQ[e]).join('، ') + '. خليهم قريب منك، وقبل كل أداة فيه 10 ثواني تجهيز. ' : '')
+    + used.map(e => EQ_SAFE[e]).join(' ');
   // لما العدّات توصل الحد، نزيدوا الوزن مش العدّات
   if (plan.strength && prefs.eq.includes('weights') && plan.reps >= 14) box.textContent += ' العدّات وصلت ' + plan.reps + '، وقت تعبّي الشيشة أكثر ولا تاخذ وزن أثقل.';
   if (plan.strength && prefs.eq.includes('weights') && plan.reps >= 14) box.hidden = false;
@@ -1098,6 +1155,13 @@ function renderPlan(){
   for (const s of plan.segs){
     const i = document.createElement('i'); i.className = 'l' + (s.str ? 2 : s.move.int); i.style.flexGrow = s.beats; strip.appendChild(i);
     if (s.phase === 'rest' || (s.str && s.setNo > 1)) continue;
+    if (s.phase === 'prep'){
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="t"></span><span class="nm"></span><span class="pill p1">تجهيز</span>';
+      li.children[0].textContent = fmt(beatTime(track, s.start));
+      li.children[1].textContent = s.move.name;
+      list.appendChild(li); continue;
+    }
     const li = document.createElement('li');
     if (s.str){
       li.innerHTML = '<span class="t"></span><span class="nm"></span><span class="pill p2">تقوية</span>';
@@ -1138,6 +1202,7 @@ async function startWorkout(){
   $('#tTotal').textContent = fmt(S.plan.endTime);
   W.segIdx = -1; W.beatIdx = null; W.nextSoon = null; W.kcalShown = -1; W.repTxt = ''; $('#reps').hidden = true;
   hudSeg(0);
+  requestAnimationFrame(fitStageToHud);
   try { W.wake = await navigator.wakeLock?.request('screen'); } catch (e) { W.wake = null; }
   W.phase = 'count';
   const cd = $('#countdown'); cd.hidden = false;
@@ -1178,6 +1243,7 @@ function stopAudio(){
 }
 function leaveWorkout(){
   W.phase = 'off'; stopAudio();
+  stageEl.style.top = stageEl.style.bottom = '';
   if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {});
   document.body.classList.remove('workout'); $('#hud').hidden = true; $('#countdown').hidden = true;
 }
@@ -1265,13 +1331,23 @@ function hudSeg(i){
   const s = S.plan.segs[i], n = S.plan.segs[i + 1];
   $('#hudName').textContent = s.move.name;
   $('#hudCue').textContent = cueFor(s.move);
-  const l = $('#hudLvl'); l.className = 'pill p' + (s.str ? 2 : s.phase === 'rest' ? 1 : s.move.int);
-  l.textContent = s.phase === 'warm' ? 'تسخين' : s.phase === 'cool' ? 'تبريد' : s.phase === 'rest' ? 'راحة'
+  const l = $('#hudLvl'); l.className = 'pill p' + (s.str ? 2 : s.phase === 'rest' || s.phase === 'prep' ? 1 : s.move.int);
+  l.textContent = s.phase === 'warm' ? 'تسخين' : s.phase === 'cool' ? 'تبريد' : s.phase === 'rest' ? 'راحة' : s.phase === 'prep' ? 'تجهيز'
     : s.str ? 'مجموعة ' + s.setNo + ' من ' + s.sets : LVL[s.move.int];
   $('#nextName').textContent = n ? n.move.name + (n.str && n.sets > 1 ? ' · مجموعة ' + n.setNo : '') : 'آخر حركة، كمّل للآخر';
-  $('#reps').hidden = !(s.str || s.phase === 'rest'); W.repTxt = '';
+  $('#reps').hidden = !(s.str || s.phase === 'rest' || s.phase === 'prep'); W.repTxt = '';
 }
 const eightEls = [...document.querySelectorAll('#eight span')];
+// وقت التمرين: المسرح ياخذ المساحة بين الكلام فوق والعدّاد تحت بس، باش الكلام ما يغطيش الوجه
+function fitStageToHud(){
+  if (!document.body.classList.contains('workout')) return;
+  const head = $('.hud-head').getBoundingClientRect(), foot = $('.hud-bottom').getBoundingClientRect(), wrap = $('#stageWrap').getBoundingClientRect();
+  stageEl.style.top = Math.max(0, head.bottom - wrap.top + 4) + 'px';
+  stageEl.style.bottom = Math.max(0, wrap.bottom - foot.top + 4) + 'px';
+}
+new ResizeObserver(fitStageToHud).observe($('.hud-head'));
+new ResizeObserver(fitStageToHud).observe($('.hud-bottom'));
+addEventListener('resize', fitStageToHud);
 
 /* ---------- الرسم كل فريم ---------- */
 const previewSeg = {start:0, cycle:4, move:MOVES.find(m => m.id === 'steptouch')};
@@ -1290,14 +1366,14 @@ function frame(){
     const b = timeBeat(S.track, t), bc = Math.max(0, b);
     const i = segAt(bc), s = segs[i];
     if (i !== W.segIdx){ W.segIdx = i; hudSeg(i); }
-    if (s.str || s.phase === 'rest'){
+    if (s.str || s.phase === 'rest' || s.phase === 'prep'){
       // في المجموعة نعدّوا العدّات، وفي الراحة الثواني الباقية
       const txt = s.str
         ? Math.min(s.reps, Math.floor((bc - s.start) / (s.cycle / s.rpc)) + 1) + '<small>من ' + s.reps + ' عدّة</small>'
-        : Math.max(0, Math.ceil(beatTime(S.track, s.start + s.beats) - t)) + '<small>ثانية راحة</small>';
+        : Math.max(0, Math.ceil(beatTime(S.track, s.start + s.beats) - t)) + '<small>' + (s.phase === 'prep' ? 'ثانية تجهيز' : 'ثانية راحة') + '</small>';
       if (txt !== W.repTxt){ $('#reps').innerHTML = txt; W.repTxt = txt; }
     }
-    W.eqMove = s.move; W.eqPhase = s.move.eq === 'rope' ? (bc - s.start) / (s.cycle / s.move.cycle) + s.move.ropeOff : 0;
+    W.eqMove = s.move; W.eqPhase = s.move.eq === 'rope' ? (s.phase === 'prep' ? .5 : (bc - s.start) / (s.cycle / s.move.cycle) + s.move.ropeOff) : 0;
     pose = poseAt(s, bc);
     const into = bc - s.start;
     if (i > 0 && into < 1) pose = lerpPose(poseAt(segs[i - 1], bc), pose, ease(into));
