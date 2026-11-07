@@ -105,7 +105,7 @@
                   <label class="chip"><input type="radio" name="smins" value="20"><span>20 دقيقة</span></label>
                 </div>
               </div>
-              <p class="hint" style="margin:0">الحركات بالراحة: نزول في عدّتين وطلوع في عدّتين، وبين كل مجموعة راحة. لو عندك قراعي ماء ولا أوزان خفيفة، شدهم في حركات اليدين. لو اخترت أغنية، تتعاود لين يكمل الوقت.</p>
+              <p class="hint" style="margin:0">الحركات بالراحة: نزول في عدّتين وطلوع في عدّتين، وبين كل مجموعة راحة. لو عندك شيش مية، علّمها تحت في «شن عندك في الحوش؟». لو اخترت أغنية، تتعاود لين يكمل الوقت.</p>
             </div>
           </fieldset>
           <fieldset>
@@ -147,6 +147,17 @@
               </div>
             </fieldset>
           </div>
+
+          <fieldset>
+            <legend>شن عندك في الحوش؟ <span class="opt">اختياري</span></legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="eq" value="chair"><span>كرسي</span></label>
+              <label class="chip"><input type="checkbox" name="eq" value="weights"><span>شيش مية</span></label>
+              <label class="chip"><input type="checkbox" name="eq" value="band"><span>حبل مقاومة</span></label>
+              <label class="chip"><input type="checkbox" name="eq" value="rope"><span>حبل نط</span></label>
+            </div>
+            <p class="hint">التمرين يتركّب من اللي عندك بس. شيشة مية لتر ونص وزنها حوالي كيلو ونص.</p>
+          </fieldset>
 
           <fieldset>
             <legend><label for="weight">الوزن</label> <span class="opt">اختياري، للسعرات بس</span></legend>
@@ -238,6 +249,7 @@
       <section id="plan" class="panel" hidden>
         <h1>تمرينك جاهز</h1>
         <p id="planSub" class="lede"></p>
+        <p id="eqSafety" class="warn" hidden></p>
         <p id="planSafety" class="warn" hidden>قبل ما تبدا، شاور طبيبك. خلّينا التمرين خفيف وبلا نط.</p>
         <dl class="stats">
           <div><dt>الإيقاع</dt><dd><span id="sBpm">0</span> <small>دقة/دقيقة</small></dd></div>
