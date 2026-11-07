@@ -5,7 +5,7 @@
   --bg:#EDEFF3; --surface:#FFFFFF; --fg:#14161B; --muted:#565C68; --text:var(--fg); --sub:var(--muted); --line:#D6DAE2;
   --accent: #1F427B; --accent-ink:#FFFFFF; --accent-soft:#E2E7FF;
   --figure:#2944D6; --figure-2:#18268A; --floor:#E3E6EC;
-  --shirt-f:#D23F5E; --pants:#1E2333; --shoe:#F5F6F8; --hair:#2B1D17; --outline:#101218;
+  --shirt-f:#D23F5E; --pants:#1E2333; --chair:#9A6440; --band:#E5533D; --rope:#2B2F38; --shoe:#F5F6F8; --hair:#2B1D17; --outline:#101218;
   --lvl1:#1D8456; --lvl2:#A86A08; --lvl3:#C2361F;
   --font:"Rubik", Tahoma, "Segoe UI", sans-serif;
   --display:"Lalezar", "Rubik", Tahoma, sans-serif;
@@ -15,7 +15,7 @@
   :root:not([data-theme="light"]){
     --bg:#0E1014; --surface:#171A20; --fg:#ECEEF3; --muted:#9BA2AE; --line:#2A2F39;
     --accent:#7088FF; --accent-ink:#0A0C12; --accent-soft:#1C2342;
-    --figure:#7088FF; --figure-2:#C8D1FF; --floor:#1C2028; --shirt-f:#F07A8E; --pants:#46506C; --shoe:#E4E7EE; --hair:#2B1D17; --outline:#05060A;
+    --figure:#7088FF; --figure-2:#C8D1FF; --floor:#1C2028; --shirt-f:#F07A8E; --pants:#46506C; --chair:#B98058; --band:#F0705C; --rope:#D7DBE3; --shoe:#E4E7EE; --hair:#2B1D17; --outline:#05060A;
     --lvl1:#4CC48D; --lvl2:#E3A740; --lvl3:#F26B56;
     color-scheme:dark;
   }
@@ -23,7 +23,7 @@
 :root[data-theme="dark"]{
   --bg:#0E1014; --surface:#171A20; --fg:#ECEEF3; --muted:#9BA2AE; --line:#2A2F39;
   --accent:#7088FF; --accent-ink:#0A0C12; --accent-soft:#1C2342;
-  --figure:#7088FF; --figure-2:#C8D1FF; --floor:#1C2028; --shirt-f:#F07A8E; --pants:#46506C; --shoe:#E4E7EE; --hair:#2B1D17; --outline:#05060A;
+  --figure:#7088FF; --figure-2:#C8D1FF; --floor:#1C2028; --shirt-f:#F07A8E; --pants:#46506C; --chair:#B98058; --band:#F0705C; --rope:#D7DBE3; --shoe:#E4E7EE; --hair:#2B1D17; --outline:#05060A;
   --lvl1:#4CC48D; --lvl2:#E3A740; --lvl3:#F26B56;
   color-scheme:dark;
 }

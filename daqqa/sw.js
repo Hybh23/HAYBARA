@@ -1,6 +1,6 @@
 // يخلي دقّة تخدم بلا نت: نخزنوا ملفات التطبيق أول مرة، وبعدها نخدموا منهم.
 // لما نبدلوا أي ملف، نزيدوا رقم VERSION باش الموبايلات ياخذوا النسخة الجديدة.
-const VERSION = "daqqa-v1";
+const VERSION = "daqqa-v2";
 const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest", "vendor/three.module.min.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

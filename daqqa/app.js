@@ -16,10 +16,12 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
    dx/dy/dz: حركة الجسم كله. tw: لفة الورك. sp: [ميلة لقدام، ميلة لجنب، لفة الصدر].
    la/ra اليدين: [رفعة لقدام، رفعة لجنب، ثنية الكوع، مرجحة لقدام].
    lf/rf الرجلين: [x، الطول عن الأرض، z]. "l" هي يسار الشخصية، وتطلع يمين الشاشة (زي المراية). */
-const BASE = {dx:0, dy:0, dz:0, tw:0, sp:[0,0,0], la:[0,10,12,0], ra:[0,10,12,0], lf:[.12,0,0], rf:[-.12,0,0]};
+const BASE = {dx:0, dy:0, dz:0, tw:0, bp:0, sp:[0,0,0], la:[0,10,12,0], ra:[0,10,12,0], lf:[.12,0,0], rf:[-.12,0,0], lh:null, rh:null};
+// bp: ميلة الجسم كله لقدام (بوش أب). lh/rh: لو فيهم مكان [x، الطول، z]، اليد تمشيله بالزبط (على الكرسي مثلاً)
 const P = o => ({...BASE, ...o});
-const M = p => ({dx:-p.dx, dy:p.dy, dz:p.dz, tw:-p.tw, sp:[p.sp[0], -p.sp[1], -p.sp[2]], la:p.ra, ra:p.la,
-  lf:[-p.rf[0], p.rf[1], p.rf[2]], rf:[-p.lf[0], p.lf[1], p.lf[2]]});
+const flipX = v => v && [-v[0], v[1], v[2]];
+const M = p => ({dx:-p.dx, dy:p.dy, dz:p.dz, tw:-p.tw, bp:p.bp, sp:[p.sp[0], -p.sp[1], -p.sp[2]], la:p.ra, ra:p.la,
+  lf:[-p.rf[0], p.rf[1], p.rf[2]], rf:[-p.lf[0], p.lf[1], p.lf[2]], lh:flipX(p.rh), rh:flipX(p.lh)});
 const ease = s => (1 - Math.cos(Math.PI * s)) / 2;
 // نوقفوا على الوضعية لحظة بعد الدقة، وبعدها نتحركوا ونوصلوا مع الدقة الجاية بالزبط، باش الحركة تبان ضاربة
 const HOLD = .14;
@@ -28,7 +30,9 @@ function lerpPose(a, b, s){
   const o = {};
   for (const k in BASE){
     const va = a[k], vb = b[k];
-    o[k] = Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * s) : va + (vb - va) * s;
+    // لو وضعية فيها مكان لليد والتانية لا (بين حركتين)، ناخذوا الأقرب
+    if (va == null || vb == null) o[k] = s < .5 ? va : vb;
+    else o[k] = Array.isArray(va) ? va.map((x, i) => x + (vb[i] - x) * s) : va + (vb - va) * s;
   }
   // الرجل اللي تمشي على الأرض نرفعوها شوية في الطريق، باش ما تبانش تتزحلق
   for (const k of ['lf','rf']){
@@ -72,10 +76,10 @@ const MOVES = [
     const f = {lf:[.18,0,0], rf:[-.18,0,0]};
     return [P({...f, la:[0,100,0,0], ra:[0,100,0,0]}), P({...f, la:[0,90,0,18], ra:[0,90,0,18]}),
             P({...f, la:[0,80,0,0], ra:[0,80,0,0]}), P({...f, la:[0,90,0,-18], ra:[0,90,0,-18]})];}),
-  mv('frontraise','رفع اليدين لقدام','يديك مدودين، ارفعهم لحد كتافك ونزلهم بالراحة',['arms'],1,4,{warm:1},()=>{
+  mv('frontraise','رفع اليدين لقدام','يديك مدودين، ارفعهم لحد كتافك ونزلهم بالراحة',['arms'],1,4,{warm:1, eqOpt:'weights'},()=>{
     const f = {dy:-.02, lf:[.18,0,0], rf:[-.18,0,0]};
     return [P({...f, la:[5,10,5,0], ra:[5,10,5,0]}), P({...f, la:[90,10,5,0], ra:[90,10,5,0]})];}),
-  mv('lateralraise','رفع اليدين لجنب','ارفع يديك لجنب لحد كتافك ونزلهم بالراحة',['arms'],1,4,{},()=>{
+  mv('lateralraise','رفع اليدين لجنب','ارفع يديك لجنب لحد كتافك ونزلهم بالراحة',['arms'],1,4,{eqOpt:'weights'},()=>{
     const f = {dy:-.02, lf:[.18,0,0], rf:[-.18,0,0]};
     return [P({...f, la:[0,15,10,0], ra:[0,15,10,0]}), P({...f, la:[0,88,10,0], ra:[0,88,10,0]})];}),
   mv('chestfly','فتح وسكّر الصدر','يديك على طول كتافك، افتحهم وسكّرهم قدام صدرك',['arms'],1,2,{warm:1},()=>{
@@ -102,6 +106,71 @@ const MOVES = [
     const S = P({sp:[14,0,0], la:[40,15,100,0], ra:[40,15,100,0]});
     const K = P({dz:.03, sp:[24,0,0], lf:[.12,.2,-.42], la:[40,15,100,0], ra:[40,15,100,0]});
     return [S,K,S,M(K)];}),
+
+  /* ----- الأدوات -----
+     eq: الأداة اللي لازمة. eqOpt: الأداة تبان لو عنده بس الحركة تمشي بلاها.
+     chair: z مكان الكرسي (سالب = وراه). view: نلفوا المسرح باش الحركة تبان من جنب. slow: تقوية بس، مش كارديو */
+  mv('chairsquat','اقعد وقوم من الكرسي','الكرسي وراك. اقعد بالراحة وقوم من غير ما تتسند بيديك',['legs'],1,4,{eq:'chair', chair:-.42, warm:1},()=>{
+    const f = {lf:[.2,0,.08], rf:[-.2,0,.08]};
+    return [P({...f, la:[15,10,20,0], ra:[15,10,20,0]}), P({...f, dy:-.352, dz:-.3, sp:[28,0,0], la:[70,10,10,0], ra:[70,10,10,0]})];}),
+  mv('seatedmarch','مشية وانت قاعد','اقعد على طرف الكرسي وظهرك مستقيم، وارفع ركبة ركبة',['legs'],1,2,{eq:'chair', chair:-.42, warm:1, cool:1},()=>{
+    const f = {dy:-.352, dz:-.32, sp:[4,0,0]};
+    const A = P({...f, lf:[.15,.16,.22], rf:[-.15,0,.16], la:[-10,10,80,0], ra:[40,10,80,0]});
+    const S = P({...f, lf:[.15,0,.16], rf:[-.15,0,.16], la:[15,10,80,0], ra:[15,10,80,0]});
+    return [A,S,M(A),S];}),
+  mv('dips','ديبس على الكرسي','يديك على طرف الكرسي وراك، انزل بكوعك لورا واطلع',['arms'],2,4,{eq:'chair', chair:-.5, view:70, slow:1},()=>{
+    const f = {sp:[6,0,0], lf:[.15,0,.4], rf:[-.15,0,.4], lh:[.2,.48,-.31], rh:[-.2,.48,-.31]};
+    return [P({...f, dy:-.44, dz:-.06}), P({...f, dy:-.63, dz:-.05})];}),
+  mv('inclinepush','بوش أب على الكرسي','يديك على الكرسي، جسمك خط واحد، انزل بصدرك للكرسي واطلع',['arms','core'],2,4,{eq:'chair', chair:.62, view:-70, slow:1},()=>{
+    const f = {lf:[.12,0,-.6], rf:[-.12,0,-.6], lh:[.22,.48,.47], rh:[-.22,.48,.47]};
+    return [P({...f, bp:51, dy:-.31, dz:.05}), P({...f, bp:61, dy:-.43, dz:.13})];}),
+  mv('stepup','طلعة على الكرسي','رجل على الكرسي، اطلع بيها، وانزل بالراحة، وبدّل',['legs'],2,8,{eq:'chair', chair:.45, view:-65, knee:1},()=>{
+    const S = P({la:[15,10,30,0], ra:[15,10,30,0]});
+    const A = P({dz:.1, sp:[12,0,0], lf:[.1,.47,.4], la:[40,10,60,0], ra:[-10,10,60,0]});
+    const B = P({dy:.47, dz:.4, lf:[.1,.47,.42], rf:[-.1,.47,.42], la:[15,10,30,0], ra:[15,10,30,0]});
+    const C = P({dy:.08, dz:.16, sp:[6,0,0], lf:[.1,.47,.4], rf:[-.12,0,0], la:[15,10,30,0], ra:[15,10,30,0]});
+    return [S,A,B,C,S,M(A),M(B),M(C)];}),
+  mv('curl','رفع الشيش للكتف','كوعك لاصق في جنبك، ارفع الشيشة لكتفك ونزلها بالراحة',['arms'],2,4,{eq:'weights', slow:1},()=>{
+    const f = {lf:[.16,0,0], rf:[-.16,0,0]};
+    return [P({...f, la:[6,8,10,0], ra:[6,8,10,0]}), P({...f, la:[12,8,140,0], ra:[12,8,140,0]})];}),
+  mv('row','سحب الشيش لورا','ميل لقدام بظهر مستقيم، واسحب الشيش لجنبك',['arms','core'],2,4,{eq:'weights', slow:1, back:1},()=>{
+    const f = {dy:-.06, dz:-.08, sp:[45,0,0], lf:[.18,0,0], rf:[-.18,0,0]};
+    return [P({...f, la:[45,8,0,0], ra:[45,8,0,0]}), P({...f, la:[-15,10,60,0], ra:[-15,10,60,0]})];}),
+  mv('goblet','سكوات بالشيشة','شد الشيشة قدام صدرك وانزل سكوات',['legs'],2,4,{eq:'weights', knee:1, slow:1},()=>{
+    const ar = [40,10,140,18];
+    return [P({lf:[.22,0,0], rf:[-.22,0,0], la:ar, ra:ar}), P({dy:-.3, dz:-.12, sp:[34,0,0], lf:[.24,0,.02], rf:[-.24,0,.02], la:[20,10,150,18], ra:[20,10,150,18]})];}),
+  mv('rdl','ميلة بالشيش','الشيش قدام رجليك، ميل لقدام بظهر مستقيم وركبك مرخية، وارجع',['legs','core'],2,4,{eq:'weights', back:1, slow:1},()=>{
+    const f = {lf:[.16,0,0], rf:[-.16,0,0]};
+    return [P({...f, la:[2,6,0,0], ra:[2,6,0,0]}), P({...f, dy:-.05, dz:-.12, sp:[50,0,0], la:[50,6,0,0], ra:[50,6,0,0]})];}),
+  mv('triceps','شيشة ورا الراس','شد الشيشة فوق راسك، نزلها ورا راسك بكوعك وارفعها',['arms'],2,4,{eq:'weights', slow:1},()=>{
+    const f = {lf:[.16,0,0], rf:[-.16,0,0]};
+    return [P({...f, la:[170,12,10,0], ra:[170,12,10,0]}), P({...f, la:[165,14,140,0], ra:[165,14,140,0]})];}),
+  mv('wlunge','لنج بالشيش','الشيش في يديك جنبك، رجل لورا وانزل، وبدّل',['legs'],2,8,{eq:'weights', knee:1, slow:1},()=>{
+    const ar = [2,8,5,0];
+    const S = P({la:ar, ra:ar});
+    const L = P({dy:-.3, dz:-.06, sp:[4,0,0], lf:[.12,0,.16], rf:[-.12,.07,-.62], la:ar, ra:ar});
+    return [S,L,S,M(L)];}),
+  mv('bcurl','كيرل بالحبل','اوقف على الحبل، ارفع يديك لكتفك ونزلهم بالراحة',['arms'],2,4,{eq:'band', band:'feet', slow:1},()=>{
+    const f = {lf:[.16,0,0], rf:[-.16,0,0]};
+    return [P({...f, la:[6,8,10,0], ra:[6,8,10,0]}), P({...f, la:[12,8,140,0], ra:[12,8,140,0]})];}),
+  mv('bsquat','سكوات بالحبل','اوقف على الحبل ويديك عند كتافك، انزل سكوات واطلع',['legs'],2,4,{eq:'band', band:'feet', knee:1, slow:1},()=>{
+    return [P({lf:[.2,0,0], rf:[-.2,0,0], la:atShoulder, ra:atShoulder}), P({dy:-.3, dz:-.12, sp:[34,0,0], lf:[.22,0,.02], rf:[-.22,0,.02], la:[10,25,150,0], ra:[10,25,150,0]})];}),
+  mv('brow','سحب الحبل','الحبل مربوط قدامك، اسحبه لصدرك وكوعك لورا',['arms','core'],2,4,{eq:'band', band:'front', slow:1},()=>{
+    const f = {dy:-.04, lf:[.16,0,.08], rf:[-.16,0,-.08]};
+    return [P({...f, la:[85,10,0,0], ra:[85,10,0,0]}), P({...f, la:[20,12,110,0], ra:[20,12,110,0]})];}),
+  mv('bpress','دفع الحبل لقدام','الحبل مربوط وراك، ادفع يديك لقدام وارجعهم بالراحة',['arms'],2,4,{eq:'band', band:'back', slow:1},()=>{
+    const f = {dy:-.03, lf:[.16,0,.1], rf:[-.16,0,-.1]};
+    return [P({...f, la:[55,35,120,0], ra:[55,35,120,0]}), P({...f, la:[88,8,0,0], ra:[88,8,0,0]})];}),
+  mv('pullapart','فتح الحبل','الحبل بين يديك قدامك، افتحه لجنب لين يلمس صدرك',['arms'],1,4,{eq:'band', band:'hands', slow:1},()=>{
+    const f = {lf:[.16,0,0], rf:[-.16,0,0]};
+    return [P({...f, la:[0,86,0,80], ra:[0,86,0,80]}), P({...f, la:[0,86,0,22], ra:[0,86,0,22]})];}),
+  mv('rope','نط الحبل','نطات صغيرة على أطراف صوابعك، والحبل يدور من رسغك',['legs'],3,1,{eq:'rope', impact:1, met:11.8, ropeOff:0},()=>{
+    const ar = [12,35,70,0];
+    return [P({dy:-.03, lf:[.1,0,0], rf:[-.1,0,0], la:ar, ra:ar}), P({dy:.07, lf:[.1,.07,0], rf:[-.1,.07,0], la:ar, ra:ar})];}),
+  mv('ropeskip','نط الحبل رجل رجل','زي الملاكمين: كل نطة على رجل',['legs'],3,2,{eq:'rope', impact:1, met:11.8, ropeOff:.5},()=>{
+    const ar = [12,35,70,0];
+    const A = P({dy:.03, lf:[.1,.08,.02], rf:[-.1,0,0], la:ar, ra:ar});
+    return [A,M(A)];}),
 
   /* ----- متوسط ----- */
   mv('buttkicks','كعب لورا','كعبك يطلع لورا قريب من مؤخرتك، رجل رجل',['legs'],2,2,{},()=>{
@@ -154,7 +223,7 @@ const MOVES = [
   mv('uppercut','أبركت','انزل شوية وطلّع قبضتك لفوق قدام وجهك',['arms','core'],2,2,{},()=>{
     const f = {lf:[.2,0,0], rf:[-.2,0,0]};
     return [P({...f, dy:-.1, sp:[10,0,-22], la:[70,10,100,0], ra:guard}), P({...f, dy:-.1, sp:[10,0,22], la:guard, ra:[70,10,100,0]})];}),
-  mv('uppunch','ضرب لفوق','ادفع يد لفوق والتانية عند كتفك، وبدّل',['arms'],2,2,{},()=>{
+  mv('uppunch','ضرب لفوق','ادفع يد لفوق والتانية عند كتفك، وبدّل',['arms'],2,2,{eqOpt:'weights'},()=>{
     const f = {dy:-.03, lf:[.2,0,0], rf:[-.2,0,0]};
     return [P({...f, la:up, ra:atShoulder}), P({...f, la:atShoulder, ra:up})];}),
   mv('speedbag','دوّامة اليدين','يديك قدام صدرك، ودورهم على بعض بسرعة',['arms'],2,1,{},()=>{
@@ -201,6 +270,15 @@ const MOVES = [
     return [A,H,M(A),M(H)];}),
 ];
 const CUE_F = {
+  chairsquat:'الكرسي وراك. اقعدي بالراحة وقومي من غير ما تتسندي بيديك', seatedmarch:'اقعدي على طرف الكرسي وظهرك مستقيم، وارفعي ركبة ركبة',
+  dips:'يديك على طرف الكرسي وراك، انزلي بكوعك لورا واطلعي', inclinepush:'يديك على الكرسي، جسمك خط واحد، انزلي بصدرك للكرسي واطلعي',
+  stepup:'رجل على الكرسي، اطلعي بيها، وانزلي بالراحة، وبدّلي', curl:'كوعك لاصق في جنبك، ارفعي الشيشة لكتفك ونزليها بالراحة',
+  row:'ميلي لقدام بظهر مستقيم، واسحبي الشيش لجنبك', goblet:'شدي الشيشة قدام صدرك وانزلي سكوات',
+  rdl:'الشيش قدام رجليك، ميلي لقدام بظهر مستقيم وركبك مرخية، وارجعي', triceps:'شدي الشيشة فوق راسك، نزليها ورا راسك بكوعك وارفعيها',
+  wlunge:'الشيش في يديك جنبك، رجل لورا وانزلي، وبدّلي', bcurl:'اوقفي على الحبل، ارفعي يديك لكتفك ونزليهم بالراحة',
+  bsquat:'اوقفي على الحبل ويديك عند كتافك، انزلي سكوات واطلعي', brow:'الحبل مربوط قدامك، اسحبيه لصدرك وكوعك لورا',
+  bpress:'الحبل مربوط وراك، ادفعي يديك لقدام ورجعيهم بالراحة', pullapart:'الحبل بين يديك قدامك، افتحيه لجنب لين يلمس صدرك',
+  rope:'نطات صغيرة على أطراف صوابعك، والحبل يدور من رسغك',
   march:'ارفعي ركبة ركبة، ويديك عكس رجليك', steptouch:'خطوة لجنب، وجيبي الرجل التانية لعندها وصفّقي',
   boxstep:'رجل لقدام، التانية لقدام، ورجّعيهم لورا وحدة وحدة', armswing:'مرجحي يديك لفوق ولورا، وركبك تنزل مع الدقة',
   circles:'افتحي يديك لجنب وارسمي دواير صغيرة', frontraise:'يديك مدودين، ارفعيهم لحد كتافك ونزليهم بالراحة',
@@ -224,8 +302,19 @@ const REST = {id:'rest', name:'راحة', cue:'نفّس بالراحة واشر�
   keys:[P({la:[0,12,15,0], ra:[0,12,15,0]}), P({dy:-.012, la:[0,15,15,0], ra:[0,15,15,0]})]};
 /* يوم التقوية: الحركات اللي تنفع بالراحة، وكم عدّة في لفة وحدة من الحركة (1، ولا 2 للحركات اللي تبدّل الجنب) */
 const STR = {squat:1, sumo:1, rlunge:2, slunge:2, hinge:1, calf:1, sideleg:2, kickback:2,
+  chairsquat:1, dips:1, inclinepush:1, stepup:2, curl:1, row:1, goblet:1, rdl:1, triceps:1, wlunge:2,
+  bcurl:1, bsquat:1, brow:1, bpress:1, pullapart:1,
   frontraise:1, lateralraise:1, uppunch:2, chestfly:1, kneepull:2, sidecrunch:2, crosscrunch:2};
 const MUS = {legs:'رجلين', arms:'ذراعين وكتاف', core:'بطن وجذع'};
+const EQ = {chair:'كرسي', weights:'شيش مية', band:'حبل مقاومة', rope:'حبل نط'};
+// يطلعوا في صفحة التمرين لو الأداة فيه
+const EQ_SAFE = {
+  chair: 'الكرسي: ثابت ومن غير عجلات، ومسنود للحيط باش ما يتزحلقش.',
+  weights: 'شيش المية: نبداو بشيشة لتر ونص (كيلو ونص تقريباً)، والظهر مستقيم ديما.',
+  band: 'حبل المقاومة: نشوفوه قبل كل تمرين لو فيه قطع، ولو مربوط في باب نسكروا الباب كويس.',
+  rope: 'حبل النط: مساحة فاضية وسقف عالي، وجزمة رياضة. لو ساكن في شقة، نطّة صغيرة على أطراف الصوابع.'
+};
+const hasEq = (m, p) => p.eq.includes(m.eq) || (m.eqOpt && p.eq.includes(m.eqOpt));
 const LVL = {1:'خفيف', 2:'متوسط', 3:'قوي'};
 /* الجهد (MET) لكل مستوى، من Adult Compendium of Physical Activities:
    تمارين خفيفة 3.5، أيروبيك خفيف 5.0، أيروبيك قوي 7.3 */
@@ -239,7 +328,7 @@ function poseAt(seg, b){
 }
 
 /* ---------- المسرح ثلاثي الأبعاد ---------- */
-let THREE = null, renderer, scene, camera, rig, ring, shadow, floor, mats = {}, outlineMat, gradMap;
+let THREE = null, renderer, scene, camera, rig, ring, shadow, floor, mats = {}, outlineMat, gradMap, stageG;
 try { THREE = await import('three'); } catch (e) { THREE = null; }
 const stageEl = $('#stage');
 const SKIN = '#C98F62';
@@ -251,6 +340,9 @@ function syncColors(){
   mats.shirt.color.set(cssVar(look.look === 'short' ? '--figure' : '--shirt-f'));
   mats.pants.color.set(cssVar('--pants'));
   mats.shoe.color.set(cssVar('--shoe'));
+  mats.chair.color.set(cssVar('--chair'));
+  mats.band.color.set(cssVar('--band'));
+  mats.rope.color.set(cssVar('--rope'));
   mats.hair.color.set(cssVar('--hair'));
   mats.skin.color.set(SKIN);
   outlineMat.uniforms.c.value.set(cssVar('--outline'));
@@ -297,7 +389,12 @@ function buildRig(cfg){
     const el = new THREE.Group(); el.position.y = -UA; sh.add(el);
     el.add(limb(FA, .043, skin));
     const hand = mesh(new THREE.SphereGeometry(.055,16,12), skin); hand.position.y = -FA - .02; hand.scale.set(.9,1.1,.8); el.add(hand);
-    return {sh, el};
+    // شيشة مية في اليد، تبان بس في حركات الشيش
+    const bottle = new THREE.Group(); bottle.position.set(0, -FA - .02, .02); bottle.rotation.x = Math.PI / 2; el.add(bottle);
+    const body = mesh(new THREE.CylinderGeometry(.04, .04, .2, 16), mats.bottle); bottle.add(body);
+    const cap = mesh(new THREE.CylinderGeometry(.018, .018, .03, 10), mats.cap); cap.position.y = .115; bottle.add(cap);
+    bottle.visible = false;
+    return {sh, el, hand, bottle};
   };
   const leg = s => {
     const hip = new THREE.Group(); hip.position.set(s*HIPX, 0, 0); pelvis.add(hip);
@@ -316,14 +413,15 @@ function buildRig(cfg){
 function setLook(cfg){
   look = cfg;
   if (!THREE || !scene) return;
-  if (rig) scene.remove(rig.root);
-  rig = buildRig(cfg); scene.add(rig.root); syncColors();
+  if (rig) stageG.remove(rig.root);
+  rig = buildRig(cfg); stageG.add(rig.root); syncColors();
 }
 
-let _v, _down, _up, _ax, _q, _qx, _qi;
+let _v, _down, _up, _ax, _q, _qx, _qi, _pq, _a, _b;
 function legTo(leg, f, s, p){
   _v.set(f[0] - p.dx, ANK + f[1] - (H0 + p.dy), f[2] - p.dz);
-  _v.applyAxisAngle(_up, -p.tw * D2R);
+  // نحسبوا مكان الرجل من جوا الحوض، حتى لو الحوض لاف ولا مايل
+  _v.applyQuaternion(_pq.copy(rig.pelvis.quaternion).invert());
   _v.x -= s * HIPX;
   const D = clamp(_v.length(), .2, L1 + L2 - 1e-3);
   _v.normalize();
@@ -334,8 +432,21 @@ function legTo(leg, f, s, p){
   leg.hip.quaternion.copy(_q).multiply(_qx);
   leg.knee.rotation.set(Math.PI - inner, 0, 0);
   // الرجل تقعد مسطحة على الأرض مهما دارت الساق
-  _qi.copy(leg.hip.quaternion).multiply(leg.knee.quaternion).invert();
+  _qi.copy(rig.pelvis.quaternion).multiply(leg.hip.quaternion).multiply(leg.knee.quaternion).invert();
   leg.foot.quaternion.copy(_qi);
+}
+// اليد تمشي لمكان محدد (على الكرسي): نفس حساب الرجل، بس الكوع يتني لورا
+function armIK(a, target){
+  _v.set(target[0], target[1], target[2]); stageG.localToWorld(_v); rig.spine.worldToLocal(_v);
+  _v.sub(a.sh.position);
+  const D = clamp(_v.length(), .1, UA + FA - 1e-3);
+  _v.normalize();
+  _q.setFromUnitVectors(_down, _v);
+  const alpha = Math.acos(clamp((UA*UA + D*D - FA*FA) / (2*UA*D), -1, 1));
+  const inner = Math.acos(clamp((UA*UA + FA*FA - D*D) / (2*UA*FA), -1, 1));
+  _qx.setFromAxisAngle(_ax, alpha);
+  a.sh.quaternion.copy(_q).multiply(_qx);
+  a.el.rotation.set(-(Math.PI - inner), 0, 0);
 }
 function armTo(a, v, s){
   a.sh.rotation.set(-v[0]*D2R, -s*v[3]*D2R, s*v[1]*D2R);
@@ -343,13 +454,88 @@ function armTo(a, v, s){
 }
 function applyPose(p, beat){
   rig.root.position.set(p.dx, H0 + p.dy, p.dz);
-  rig.pelvis.rotation.y = p.tw * D2R;
+  rig.pelvis.rotation.set(p.bp * D2R, p.tw * D2R, 0);
   rig.spine.rotation.set(p.sp[0]*D2R, p.sp[2]*D2R, -p.sp[1]*D2R);
   armTo(rig.lArm, p.la, 1); armTo(rig.rArm, p.ra, -1);
+  if (p.lh || p.rh){
+    stageG.updateMatrixWorld(true);
+    if (p.lh) armIK(rig.lArm, p.lh);
+    if (p.rh) armIK(rig.rArm, p.rh);
+  }
   legTo(rig.lLeg, p.lf, 1, p); legTo(rig.rLeg, p.rf, -1, p);
   shadow.position.set(p.dx, .003, p.dz);
   const sc = 1 - clamp(p.dy, 0, .2) * 1.5;
   shadow.scale.set(sc, sc, 1);
+}
+
+/* ---------- الأدوات: الكرسي، شيش المية، حبل المقاومة، حبل النط ---------- */
+let chair, bandA, bandB, anchor, rope, viewYaw = 0;
+function buildEquipment(){
+  // الكرسي: مقعدة على طول 47 سم، وظهر من الجنب البعيد على الشخصية
+  chair = new THREE.Group();
+  const part = (geo, x, y, z) => { const m = new THREE.Mesh(geo, mats.chair); m.position.set(x, y, z); m.add(new THREE.Mesh(geo, outlineMat)); chair.add(m); return m; };
+  part(new THREE.BoxGeometry(.44, .04, .42), 0, .45, 0);
+  for (const x of [-.19, .19]) for (const z of [-.18, .18]) part(new THREE.CylinderGeometry(.018, .018, .43, 8), x, .215, z);
+  part(new THREE.BoxGeometry(.44, .36, .03), 0, .65, -.2);
+  for (const x of [-.19, .19]) part(new THREE.CylinderGeometry(.018, .018, .2, 8), x, .54, -.2);
+  chair.visible = false; stageG.add(chair);
+  // حبل المقاومة: أسطوانة رقيقة نمطوها بين نقطتين كل فريم
+  const strand = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), mats.band); m.visible = false; scene.add(m); return m; };
+  bandA = strand(); bandB = strand();
+  anchor = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .06), mats.band); anchor.visible = false; scene.add(anchor);
+  // حبل النط: نص دايرة بين اليدين، تدور حوالين الخط اللي بيناتهم
+  rope = new THREE.Mesh(new THREE.TorusGeometry(1, .012, 6, 48, Math.PI), mats.rope); rope.visible = false; scene.add(rope);
+}
+function stretch(m, a, b){
+  const len = a.distanceTo(b);
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(_up, _v.copy(b).sub(a).normalize());
+  // كل ما يتمط يرق شوية
+  const r = clamp(.016 - len * .004, .007, .014);
+  m.scale.set(r, len, r); m.visible = true;
+}
+function handPos(arm, out){ return arm.hand.getWorldPosition(out); }
+function showEquipment(move, phase){
+  const eq = move ? move.eq : null;
+  const p = S.prefs || {eq:[]};
+  // المسرح يلف بالراحة لين تبان الحركة من جنب
+  const target = (move && move.view || 0) * D2R;
+  viewYaw += (target - viewYaw) * (reduceMotion ? 1 : .08);
+  stageG.rotation.y = viewYaw;
+  chair.visible = eq === 'chair';
+  if (chair.visible){
+    const z = move.chair;
+    chair.position.set(0, 0, z);
+    chair.rotation.y = z < 0 ? 0 : Math.PI; // الظهر ديما في الجنب البعيد
+  }
+  const bottles = eq === 'weights' || (move && move.eqOpt === 'weights' && p.eq.includes('weights'));
+  rig.lArm.bottle.visible = rig.rArm.bottle.visible = !!bottles;
+  stageG.updateMatrixWorld(true);
+  bandA.visible = bandB.visible = anchor.visible = false;
+  if (eq === 'band'){
+    const hl = handPos(rig.lArm, _a), hr = handPos(rig.rArm, _b);
+    if (move.band === 'hands') stretch(bandA, hl, hr);
+    else if (move.band === 'feet'){
+      const fl = rig.lLeg.foot.getWorldPosition(new THREE.Vector3()); fl.y = .02;
+      const fr = rig.rLeg.foot.getWorldPosition(new THREE.Vector3()); fr.y = .02;
+      stretch(bandA, fl, hl); stretch(bandB, fr, hr);
+    } else {
+      const an = stageG.localToWorld(new THREE.Vector3(0, 1.05, move.band === 'front' ? 1.05 : -.9));
+      anchor.position.copy(an); anchor.visible = true;
+      stretch(bandA, an, hl); stretch(bandB, an, hr);
+    }
+  }
+  rope.visible = eq === 'rope';
+  if (rope.visible){
+    const hl = handPos(rig.lArm, _a), hr = handPos(rig.rArm, _b);
+    const mid = hl.clone().add(hr).multiplyScalar(.5);
+    rope.position.copy(mid);
+    // نص الدايرة طرفينها في اليدين، ويدور: تحت الرجلين بالزبط وقت النطة
+    _q.setFromUnitVectors(_ax, _v.copy(hl).sub(hr).normalize());
+    _qx.setFromAxisAngle(_ax, Math.PI * 2 * phase);
+    rope.quaternion.copy(_q).multiply(_qx);
+    rope.scale.set(hl.distanceTo(hr) / 2, 1.0, 1.0);
+  }
 }
 
 function fitCamera(){
@@ -360,10 +546,16 @@ function fitCamera(){
   const half = Math.tan(camera.fov * D2R / 2);
   const dist = Math.max(1.08 / half, .95 / (half * camera.aspect));
   // الكاميرا مايلة شوية باش الحركات اللي لقدام (ركلة، بوكس، سكوات) يبانوا
-  const yaw = 24 * D2R;
-  camera.position.set(Math.sin(yaw) * dist, 1.25, Math.cos(yaw) * dist);
-  camera.lookAt(0, .86, 0);
+  camDist = dist;
+  aimCamera();
   camera.updateProjectionMatrix();
+}
+// لما يطلع على الكرسي، الكاميرا تطلع معاه وترجع لورا شوية باش راسه ما يطلعش برا
+let camDist = 4, camLift = 0;
+function aimCamera(){
+  const yaw = 24 * D2R, d = camDist * (1 + camLift * .35);
+  camera.position.set(Math.sin(yaw) * d, 1.25 + camLift, Math.cos(yaw) * d);
+  camera.lookAt(0, .86 + camLift * .8, 0);
 }
 
 if (THREE){
@@ -383,6 +575,9 @@ if (THREE){
     mats = {shirt:toon(), pants:toon(), skin:toon(), shoe:toon(), hair:toon(), eye:new THREE.MeshBasicMaterial({color:0x15110f}),
       blush:new THREE.MeshBasicMaterial({color:0xE58C7C, transparent:true, opacity:.55}), mouth:new THREE.MeshBasicMaterial({color:0x6E322B})};
     mats.hair.side = THREE.DoubleSide;
+    mats.chair = toon(); mats.band = toon(); mats.rope = toon(); mats.cap = toon();
+    mats.bottle = new THREE.MeshToonMaterial({gradientMap:gradMap, color:0xA9DDF0, transparent:true, opacity:.8});
+    mats.cap.color.set(0x2F6FB5);
     outlineMat = new THREE.ShaderMaterial({
       uniforms:{c:{value:new THREE.Color(0x101218)}, w:{value:.011}},
       vertexShader:'uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w; gl_Position = projectionMatrix * mv; }',
@@ -397,10 +592,14 @@ if (THREE){
     const g = c.getContext('2d'); const gr = g.createRadialGradient(64,64,4,64,64,64);
     gr.addColorStop(0,'rgba(0,0,0,.32)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0,0,128,128);
     shadow = new THREE.Mesh(new THREE.PlaneGeometry(.9,.6), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
-    shadow.rotation.x = -Math.PI/2; scene.add(shadow);
+    shadow.rotation.x = -Math.PI/2;
+    // المسرح: الشخصية والكرسي وظلها مع بعض، باش نلفوهم مع بعض
+    stageG = new THREE.Group(); scene.add(stageG); stageG.add(shadow);
     _v = new THREE.Vector3(); _down = new THREE.Vector3(0,-1,0); _up = new THREE.Vector3(0,1,0); _ax = new THREE.Vector3(1,0,0);
-    _q = new THREE.Quaternion(); _qx = new THREE.Quaternion(); _qi = new THREE.Quaternion();
+    _q = new THREE.Quaternion(); _qx = new THREE.Quaternion(); _qi = new THREE.Quaternion(); _pq = new THREE.Quaternion();
+    _a = new THREE.Vector3(); _b = new THREE.Vector3();
     setLook(look);
+    buildEquipment();
     new ResizeObserver(fitCamera).observe(stageEl);
     fitCamera();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncColors);
@@ -559,12 +758,14 @@ function rules(p){
   const older = p.age === '55', medical = p.heart || p.preg;
   const noImpact = p.nojump || older || medical || p.knee;
   const cap = (p.level === 'new' || older || medical) ? 2 : 3;
-  return {cap, noImpact, medical, ok: m => m.int <= cap && !(noImpact && m.impact) && !(p.knee && m.knee) && !(p.back && m.back)};
+  // الحركة تطلع بس لو عنده أداتها
+  return {cap, noImpact, medical, ok: m => m.int <= cap && !(noImpact && m.impact) && !(p.knee && m.knee) && !(p.back && m.back) && (!m.eq || p.eq.includes(m.eq))};
 }
 // الحركة اللي طلعت قبل تقل فرصتها بزاف، باش التمرين ما يتعاودش
 function pick(pool, ctx){
   let c = pool.filter(m => !ctx.recent.includes(m.id)); if (!c.length) c = pool;
-  const w = c.map(m => ((ctx.focus !== 'full' && m.mus.includes(ctx.focus)) ? 4 : 1) / (1 + 3 * (ctx.uses[m.id] || 0)));
+  // حركات الأدوات ياخذوا فرصة أكبر، لأنه حطها عنده باش يستعملها
+  const w = c.map(m => ((ctx.focus !== 'full' && m.mus.includes(ctx.focus)) ? 4 : 1) * (m.eq ? ctx.eqBoost || 1 : 1) / (1 + 3 * (ctx.uses[m.id] || 0)));
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < c.length; i++){ r -= w[i]; if (r <= 0) return c[i]; }
   return c[c.length - 1];
@@ -617,9 +818,9 @@ function buildPlan(track, prefs){
   const total = Math.max(16, timeBeat(track, track.duration) | 0);
   const half = 60 / per > 142; // الأغاني السريعة: كل خطوة تاخذ دقتين
   const r = rules(prefs);
-  const usable = MOVES.filter(r.ok);
+  const usable = MOVES.filter(m => r.ok(m) && !m.slow);
   const warmPool = usable.filter(m => m.warm), coolPool = usable.filter(m => m.cool);
-  const segs = [], ctx = {recent:[], uses:{}, focus:prefs.focus};
+  const segs = [], ctx = {recent:[], uses:{}, focus:prefs.focus, eqBoost:2};
   let b = 0, streak3 = 0;
   const push = (move, beats, phase) => {
     segs.push({start:b, beats, move, phase, cycle: move.cycle * (half ? 2 : 1)});
@@ -675,9 +876,9 @@ function buildStrength(track, prefs){
   const restS = clamp(30 - 3 * step, 15, 45), restBeats = Math.max(4, Math.round(restS / per / 2) * 2);
   const roundRest = Math.max(restBeats, Math.round(60 / per / 2) * 2);
   const usable = MOVES.filter(m => r.ok(m));
-  const warmPool = usable.filter(m => m.warm), coolPool = usable.filter(m => m.cool);
+  const warmPool = usable.filter(m => m.warm && !m.slow), coolPool = usable.filter(m => m.cool && !m.slow);
   const strPool = usable.filter(m => STR[m.id]);
-  const segs = [], ctx = {recent:[], uses:{}, focus:prefs.focus};
+  const segs = [], ctx = {recent:[], uses:{}, focus:prefs.focus, eqBoost:3};
   let b = 0;
   const push = seg => { segs.push({start:b, ...seg}); b += seg.beats; };
   const pushMove = (move, beats, phase) => {
@@ -755,7 +956,7 @@ function kcalUntil(t){
     const a = beatTime(track, s.start), z = Math.min(beatTime(track, s.start + s.beats), plan.endTime);
     const dt = clamp(Math.min(t, z) - a, 0, z - a);
     // الراحة بين المجموعات حوالي 1.5 MET، ومجموعات التقوية 3.5 MET (resistance training، 8-15 عدّة)
-    const met = s.phase === 'rest' ? 1.5 : s.str ? 3.5 : MET[s.move.int];
+    const met = s.phase === 'rest' ? 1.5 : s.str ? 3.5 : s.move.met || MET[s.move.int];
     k += met * rest * dt / 60;
   }
   return k;
@@ -773,7 +974,7 @@ function readPrefs(){
   const kg = +f.get('weight');
   return {focus:f.get('focus'), age:f.get('age'), level:f.get('level'), knee:!!f.get('knee'), back:!!f.get('back'),
     heart:!!f.get('heart'), preg:!!f.get('preg'), nojump:!!f.get('nojump'), music:f.get('music'), bpm:+f.get('bpm'), mins:+f.get('mins'),
-    sex:f.get('sex') === 'm' ? 'm' : 'f', out:f.get('out'), type:f.get('type') === 'strength' ? 'strength' : 'cardio', smins:+f.get('smins') || 15, kg: kg >= 30 && kg <= 200 ? kg : 0};
+    sex:f.get('sex') === 'm' ? 'm' : 'f', out:f.get('out'), type:f.get('type') === 'strength' ? 'strength' : 'cardio', smins:+f.get('smins') || 15, kg: kg >= 30 && kg <= 200 ? kg : 0, eq:f.getAll('eq')};
 }
 function savePrefs(){ try { localStorage.setItem('daqqa-prefs', JSON.stringify(readPrefs())); } catch (e) {} }
 function loadPrefs(){
@@ -783,6 +984,7 @@ function loadPrefs(){
       const el = form.querySelector(`input[name="${k}"][value="${p[k]}"]`); if (el) el.checked = true;
     }
     for (const k of ['knee','back','heart','preg','nojump']){ const el = form.querySelector(`input[name="${k}"]`); if (el) el.checked = !!p[k]; }
+    for (const el of form.querySelectorAll('input[name="eq"]')) el.checked = (p.eq || []).includes(el.value);
     if (p.kg) $('#weight').value = p.kg;
   } catch (e) {}
 }
@@ -883,6 +1085,13 @@ function renderPlan(){
   $('#planProg').hidden = !(pr.step || pr.note);
   $('#planProg').textContent = 'مستواك: ' + (pr.step > 0 ? '+' : '') + pr.step + '. ' + (pr.note || '');
   $('#planSafety').hidden = !plan.medical;
+  // أمان الأدوات اللي في التمرين هذا
+  const used = [...new Set(plan.segs.flatMap(x => [x.move.eq, hasEq(x.move, prefs) && x.move.eqOpt].filter(Boolean)))];
+  const box = $('#eqSafety'); box.hidden = !used.length;
+  box.textContent = used.map(e => EQ_SAFE[e]).join(' ');
+  // لما العدّات توصل الحد، نزيدوا الوزن مش العدّات
+  if (plan.strength && prefs.eq.includes('weights') && plan.reps >= 14) box.textContent += ' العدّات وصلت ' + plan.reps + '، وقت تعبّي الشيشة أكثر ولا تاخذ وزن أثقل.';
+  if (plan.strength && prefs.eq.includes('weights') && plan.reps >= 14) box.hidden = false;
   $('#bpmFix').hidden = track.kind !== 'song';
   const strip = $('#strip'); strip.innerHTML = '';
   const list = $('#moveList'); list.innerHTML = '';
@@ -894,14 +1103,14 @@ function renderPlan(){
       li.innerHTML = '<span class="t"></span><span class="nm"></span><span class="pill p2">تقوية</span>';
       li.children[0].textContent = fmt(beatTime(track, s.start));
       li.children[1].textContent = s.move.name;
-      const sm = document.createElement('small'); sm.textContent = s.sets + ' × ' + s.reps + ' عدّة · ' + s.move.mus.map(m => MUS[m]).join('، ');
+      const sm = document.createElement('small'); sm.textContent = s.sets + ' × ' + s.reps + ' عدّة · ' + s.move.mus.map(m => MUS[m]).join('، ') + eqTag(s.move);
       li.children[1].appendChild(sm); list.appendChild(li); continue;
     }
     const tag = s.phase === 'warm' ? 'تسخين · ' : s.phase === 'cool' ? 'تبريد · ' : '';
     li.innerHTML = '<span class="t"></span><span class="nm"></span><span class="pill p' + s.move.int + '"></span>';
     li.children[0].textContent = fmt(beatTime(track, s.start));
     li.children[1].textContent = s.move.name;
-    const sm = document.createElement('small'); sm.textContent = tag + s.move.mus.map(m => MUS[m]).join('، '); li.children[1].appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = tag + s.move.mus.map(m => MUS[m]).join('، ') + eqTag(s.move); li.children[1].appendChild(sm);
     li.children[2].textContent = LVL[s.move.int];
     list.appendChild(li);
   }
@@ -1048,6 +1257,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('#btnExit').click();
 });
 
+function eqTag(m){
+  const e = m.eq || (S.prefs && m.eqOpt && S.prefs.eq.includes(m.eqOpt) ? m.eqOpt : null);
+  return e ? ' · ' + EQ[e] : '';
+}
 function hudSeg(i){
   const s = S.plan.segs[i], n = S.plan.segs[i + 1];
   $('#hudName').textContent = s.move.name;
@@ -1084,6 +1297,7 @@ function frame(){
         : Math.max(0, Math.ceil(beatTime(S.track, s.start + s.beats) - t)) + '<small>ثانية راحة</small>';
       if (txt !== W.repTxt){ $('#reps').innerHTML = txt; W.repTxt = txt; }
     }
+    W.eqMove = s.move; W.eqPhase = s.move.eq === 'rope' ? (bc - s.start) / (s.cycle / s.move.cycle) + s.move.ropeOff : 0;
     pose = poseAt(s, bc);
     const into = bc - s.start;
     if (i > 0 && into < 1) pose = lerpPose(poseAt(segs[i - 1], bc), pose, ease(into));
@@ -1098,7 +1312,7 @@ function frame(){
     const kc = Math.floor(kcalUntil(t));
     if (kc !== W.kcalShown){ $('#hudKcal').textContent = kc + ' سعرة تقريباً'; W.kcalShown = kc; }
   } else if (W.phase === 'count'){
-    pose = poseAt(S.plan.segs[0], 0);
+    pose = poseAt(S.plan.segs[0], 0); W.eqMove = S.plan.segs[0].move; W.eqPhase = 0;
   } else {
     const onPlan = S.plan && !$('#plan').hidden;
     const seg = onPlan ? {...S.plan.segs[0], start:0} : previewSeg;
@@ -1106,16 +1320,21 @@ function frame(){
     const b = reduceMotion ? .5 : performance.now() / 1000 * bpm / 60;
     pose = poseAt(seg, b);
     beatPos = reduceMotion ? null : b;
+    W.eqMove = seg.move; W.eqPhase = seg.move.eq === 'rope' ? b / (seg.cycle / seg.move.cycle) + seg.move.ropeOff : 0;
   }
   if (!rig) return;
   if (beatPos !== null){
     const fr = ((beatPos % 1) + 1) % 1;
-    pose.dy -= .016 * (1 + Math.cos(2 * Math.PI * fr)) / 2;  // نطة صغيرة مع كل دقة
+    // نطة صغيرة مع كل دقة، إلا وهو قاعد ولا على الكرسي
+    if (!(W.eqMove && W.eqMove.eq === 'chair')) pose.dy -= .016 * (1 + Math.cos(2 * Math.PI * fr)) / 2;
     const strong = Math.floor(beatPos) % 8 === 0 ? 1 : .55;
     ring.scale.setScalar(1 + .12 * fr);
     ring.material.opacity = (1 - fr) * .8 * strong;
   } else ring.material.opacity = 0;
   applyPose(pose, beatPos);
+  showEquipment(W.eqMove, W.eqPhase);
+  const lift = clamp(pose.dy, 0, .5) * (W.eqMove && W.eqMove.eq === 'chair' ? 1 : 0);
+  if (Math.abs(lift - camLift) > .001){ camLift += (lift - camLift) * (reduceMotion ? 1 : .06); aimCamera(); }
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
@@ -1148,4 +1367,6 @@ $('#importFile').addEventListener('change', async e => {
 
 // مدخل صغير للاختبارات اللي نديروها بالمتصفح
 window.__daqqa = {MOVES, track:() => S.track, plan:() => S.plan, look:setLook,
+  snapEq(m, k, phase = 0){ if (!rig) return null; const pz = m.keys[k]; applyPose(pz, 0); for (let i = 0; i < 40; i++) showEquipment(m, phase); applyPose(pz, 0); showEquipment(m, phase);
+    camLift = m.eq === 'chair' ? clamp(pz.dy, 0, .5) : 0; aimCamera(); renderer.render(scene, camera); return renderer.domElement.toDataURL(); },
   snap(p){ if (!rig) return null; applyPose(p, 0); renderer.render(scene, camera); return renderer.domElement.toDataURL(); }};
