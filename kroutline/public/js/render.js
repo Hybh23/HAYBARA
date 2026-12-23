@@ -90,7 +90,7 @@ function opening(t, c, guest, heroDate) {
     return `
     <header class="gate majlis-gate" style="--blur:url('${img.closed}')">
       <div class="stage">
-        ${shot("open majlis-scene", img.open)}
+        <div class="shot open majlis-scene" style="background-image:url('${img.open}')" aria-hidden="true"></div>
         <div class="candle-glow l" aria-hidden="true"></div><div class="candle-glow r" aria-hidden="true"></div>
         ${stages.map((s) => `<div class="majlis-stage">${s}</div>`).join("")}
         <div class="majlis-dots" aria-hidden="true">${stages.map(() => "<i></i>").join("")}</div>
