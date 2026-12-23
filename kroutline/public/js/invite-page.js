@@ -77,7 +77,7 @@ function show(c) {
           n.textContent.split(/(\s+)/).forEach((part) => {
             if (!part.trim()) return frag.append(document.createTextNode(part));
             const s = document.createElement("span");
-            s.className = "w"; s.style.setProperty("--d", Math.min(idx++, 14) * 0.17 + "s");
+            s.className = "w"; s.style.setProperty("--d", Math.min(idx++, 14) * 0.09 + "s");
             s.textContent = part; frag.append(s);
           });
           node.replaceChild(frag, n);
@@ -94,12 +94,12 @@ function show(c) {
       });
       dots.forEach((d, i) => { d.classList.remove("on"); if (i === cur) { void d.offsetWidth; d.classList.add("on"); } });
     };
-    const startStages = () => { if (stageTimer) return; setTimeout(cycle, 500); stageTimer = setInterval(cycle, 7000); };
+    const startStages = () => { if (stageTimer) return; cycle(); stageTimer = setInterval(cycle, 3600); };
     if (opened) startStages();
     root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", startStages));
     let stageOpenedAt = 0;
     root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", () => { stageOpenedAt = Date.now(); }));
-    gate.addEventListener("click", () => { if (opened && stageTimer && Date.now() - stageOpenedAt > 1200) { cycle(); clearInterval(stageTimer); stageTimer = setInterval(cycle, 7000); } });
+    gate.addEventListener("click", () => { if (opened && stageTimer && Date.now() - stageOpenedAt > 1200) { cycle(); clearInterval(stageTimer); stageTimer = setInterval(cycle, 3600); } });
   }
 
   // العد التنازلي
