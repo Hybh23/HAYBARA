@@ -64,6 +64,44 @@ function show(c) {
     })
   );
 
+
+  // مجلس النجمة: المراحل تنكتب كلمة كلمة داخل القوس وتتبدل، والضغطة تقدّمها
+  const stages = root.querySelectorAll(".majlis-stage");
+  if (stages.length) {
+    const dots = root.querySelectorAll(".majlis-dots i");
+    stages.forEach((st) => {
+      let idx = 0;
+      const walk = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part.trim()) return frag.append(document.createTextNode(part));
+            const s = document.createElement("span");
+            s.className = "w"; s.style.setProperty("--d", Math.min(idx++, 14) * 0.17 + "s");
+            s.textContent = part; frag.append(s);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
+      });
+      walk(st);
+    });
+    let cur = -1, stageTimer = null;
+    const cycle = () => {
+      cur = (cur + 1) % stages.length;
+      stages.forEach((s, i) => {
+        s.classList.toggle("on", i === cur);
+        if (i === cur) { s.classList.remove("writing"); void s.offsetWidth; s.classList.add("writing"); }
+      });
+      dots.forEach((d, i) => { d.classList.remove("on"); if (i === cur) { void d.offsetWidth; d.classList.add("on"); } });
+    };
+    const startStages = () => { if (stageTimer) return; setTimeout(cycle, 500); stageTimer = setInterval(cycle, 7000); };
+    if (opened) startStages();
+    root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", startStages));
+    let stageOpenedAt = 0;
+    root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", () => { stageOpenedAt = Date.now(); }));
+    gate.addEventListener("click", () => { if (opened && stageTimer && Date.now() - stageOpenedAt > 1200) { cycle(); clearInterval(stageTimer); stageTimer = setInterval(cycle, 7000); } });
+  }
+
   // العد التنازلي
   if (target) {
     const cells = {};
@@ -199,14 +237,15 @@ function drawEffect(kind, c, t) {
   if (kind === "none") return;
   const palette = {
     petals: ["#F1C9CF", "#F7DDE0", "#FFFFFF", "#E5D4F0"],
+    "wine-petals": ["#711f2d", "#8a2a3a", "#f3e2c0"],
     gold: [edge.light, edge.color, "#FFF7E2"],
     stars: ["#FFFFFF", edge.light],
     confetti: [tone.base, tone.deep, edge.color, edge.light, "#FFFFFF"],
   }[kind];
-  const n = { petals: 12, gold: 18, stars: 26, confetti: 22 }[kind];
+  const n = { petals: 12, "wine-petals": 14, gold: 18, stars: 26, confetti: 22 }[kind];
   for (let i = 0; i < n; i++) {
     const p = document.createElement("i");
-    const size = { petals: 8 + (i % 4) * 2, gold: 3 + (i % 3) * 2, stars: 2 + (i % 2), confetti: 7 }[kind];
+    const size = { petals: 8 + (i % 4) * 2, "wine-petals": 20 + (i % 4) * 9, gold: 3 + (i % 3) * 2, stars: 2 + (i % 2), confetti: 7 }[kind];
     p.style.cssText = `left:${(i * 8.3 + 3) % 100}%;top:${kind === "stars" ? (i * 37) % 100 : 0}%;--s:${size}px;--c:${palette[i % palette.length]};--t:${11 + (i % 5) * 2}s;--d:${(i * 1.7) % 12}s;--sway:${(i % 2 ? 1 : -1) * (30 + i * 4)}px`;
     fx.append(p);
   }

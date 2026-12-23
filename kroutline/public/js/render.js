@@ -70,10 +70,35 @@ function opening(t, c, guest, heroDate) {
   const big = has(c.name) ? `<p class="pair"><span class="nm">${esc(c.name)}</span></p>` : "";
   const when = heroDate ? `<p class="when">${esc(heroDate)}</p>` : "";
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
-  const hit = `<button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button><p class="tap" aria-hidden="true">${esc(t.hint || "")}</p>`;
+  const hit = `<button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button>${t.hint ? `<p class="tap" aria-hidden="true">${esc(t.hint)}</p>` : ""}`;
   const shot = (cls, src, extra = "") => `<img class="shot ${cls}" src="${src}" alt="" ${extra}>`;
   const focus = t.focus ? ` style="transform-origin:${t.focus}"` : "";
 
+
+  if (t.opening === "majlis") {
+    const line = composeInvite(c);
+    const ev = (c.events || []).find((e) => has(e.date) || has(e.venue)) || {};
+    const verse = c.occasion === "henna"
+      ? "تستاهلي التخليلة<br>وتستاهلي الباشا اللي بتمشيله<br><br>وتستاهلي شنبير بشناقيله<br>وتستاهلي سوق الربع برحيله"
+      : "تستاهلي المجّارة<br>وتستاهلي تقعميزتك صدارة<br><br>والزّين حد الزين ريم القارة<br>وإنت صلاة الزين حوت عليك";
+    const stages = [
+      `<p class="majlis-occ">${esc(occ.phrase || "دعوة")}</p>${big}${when}`,
+      `<p class="majlis-verse">${verse}</p>`,
+      `<p class="majlis-line">${esc(line.lead)}</p>${has(line.name) ? `<p class="pair"><span class="nm">${esc(line.name)}</span></p>` : ""}<p class="majlis-line">${esc(line.tail)}</p>`,
+      `<p class="majlis-det">${heroDate ? esc(heroDate) + "<br>" : ""}${has(ev.venue) ? esc(ev.venue) + "<br>" : ""}${has(ev.time) ? esc(fmtTime(eventDate(ev))) : ""}</p>`,
+    ];
+    return `
+    <header class="gate majlis-gate" style="--blur:url('${img.closed}')">
+      <div class="stage">
+        ${shot("open majlis-scene", img.open)}
+        <div class="candle-glow l" aria-hidden="true"></div><div class="candle-glow r" aria-hidden="true"></div>
+        ${stages.map((s) => `<div class="majlis-stage">${s}</div>`).join("")}
+        <div class="majlis-dots" aria-hidden="true">${stages.map(() => "<i></i>").join("")}</div>
+        ${to}${hit}
+        <div class="names">${down}</div>
+      </div>
+    </header>`;
+  }
   if (["door", "bloom", "split", "card", "fade"].includes(t.opening)) {
     // البطاقة: الصورة الثانية في صندوق بنفس مقاسها، باش مكان الكتابة يقعد فوق البطاقة بالضبط
     const card = t.opening === "card" && t.card

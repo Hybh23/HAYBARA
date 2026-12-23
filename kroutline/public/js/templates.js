@@ -12,6 +12,21 @@ export const photo = (u, w = 1080) => (u && u.startsWith("https://images.unsplas
 const WEDDING = ["zifaf", "henna", "sahriya", "mahdar", "jiyab", "hammam"];
 export const TEMPLATES = [
   {
+    id: "majlis",
+    name: "مجلس النجمة",
+    price: 50,
+    for: ["henna", "zifaf", "sahriya", "mahdar", "jiyab", "hammam"],
+    style: "taqlidi",
+    opening: "majlis",
+    hint: "",
+    tag: "قوس محراب عنابي وكنبة وورد، والنص ينكتب داخل القوس",
+    images: { closed: "/img/majlis/scene.webp", open: "/img/majlis/scene.webp" },
+    tones: ["wine"],
+    effect: "wine-petals",
+    font: "ruqaa",
+    music: "libyan",
+  },
+  {
     id: "ghilaf",
     name: "الغلاف المربوط",
     price: 50,
@@ -774,6 +789,7 @@ export const findFont = (id, t) => FONTS.find((f) => f.id === id) || FONTS.find(
 // الحركة اللي في الخلفية بعد ما تنفتح الدعوة
 export const EFFECTS = [
   { id: "petals", label: "بتلات ورد" },
+  { id: "wine-petals", label: "بتلات عنابية" },
   { id: "gold", label: "لمعة ذهب" },
   { id: "stars", label: "نجوم" },
   { id: "confetti", label: "قصاصات ملونة" },
@@ -797,7 +813,7 @@ export const EVENT_PRESETS = ["ليلة الحنة", "السهرية", "ليلة
 // الموسيقى: الزبون يختار وحدة من هني، ولا يرفع أغنيته (music = "upload"، والملف في KV عند الـWorker).
 // نحطوا ملفات بلا حقوق في public/music/ ونزيدوها هني.
 export const MUSIC = [
-  // { id: "canon", name: "كانون (هادي)", file: "/music/canon.mp3" },
+  { id: "libyan", name: "لحن ليبي (عود وقانون ودربكة)", file: "/music/libyan.mp3" },
 ];
 // حد الأغنية المرفوعة: 4 ميجا (دقيقتين لثلاث بجودة عادية)، وتبدا من الثانية اللي يختارها
 export const MUSIC_MAX = 4 * 1024 * 1024;
@@ -831,7 +847,7 @@ export function sampleContent(templateId) {
     verse: true,
     dua: false,
     closing: "حضوركم يتم لنا الفرح والسرور",
-    music: "",
+    music: t?.music || "",
     musicStart: 0,
     // كل معزوم برابط فيه اسمه: يتحدد قبل الدفع بس، وبعد التأكيد ما يتبدلش
     guestsOn: false,
