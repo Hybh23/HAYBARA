@@ -227,6 +227,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}
         ${has(line.name) ? `<p class="big-name">${esc(line.name)}</p>` : ""}
         ${has(line.tail) ? `<p class="tail">${esc(line.tail)}</p>` : ""}
+        ${t.id === "majlis" && events[0]?.address ? `<p class="tail">في بيت العائلة الكائن في ${esc(events[0].address)}</p>` : ""}
         ${many ? "" : facts(events[0], 0)}
       </section>
 
