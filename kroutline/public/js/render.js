@@ -231,7 +231,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
       </section>
 
       ${target ? `
-      <section class="sec reveal">
+      <section class="sec reveal count-sec">
         <h2>${occ.family ? "باقي على فرحتنا" : "باقي على الموعد"}</h2>
         <div class="count" role="timer">
           <div><b data-u="d">0</b><span>يوم</span></div>
