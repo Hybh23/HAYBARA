@@ -82,7 +82,6 @@ function opening(t, c, guest, heroDate) {
       ? "تستاهلي التخليلة<br>وتستاهلي الباشا اللي بتمشيله<br><br>وتستاهلي شنبير بشناقيله<br>وتستاهلي سوق الربع برحيله"
       : "تستاهلي المجّارة<br>وتستاهلي تقعميزتك صدارة<br><br>والزّين حد الزين ريم القارة<br>وإنت صلاة الزين حوت عليك";
     const stages = [
-      `<p class="majlis-occ">${c.occasion === "henna" ? "حنة اللا" : esc(occ.phrase || "دعوة")}</p>${big}${when}`,
       `<p class="majlis-verse">${verse}</p>`,
       `<p class="majlis-line">${esc(line.lead)}</p>${has(line.name) ? `<p class="pair"><span class="nm">${esc(line.name)}</span></p>` : ""}<p class="majlis-line">${esc(line.tail)}</p>`,
       `<p class="majlis-det">${heroDate ? esc(heroDate) + "<br>" : ""}${has(ev.venue) ? esc(ev.venue) + "<br>" : ""}${has(ev.time) ? esc(fmtTime(eventDate(ev))) : ""}</p>`,
@@ -92,7 +91,7 @@ function opening(t, c, guest, heroDate) {
       <div class="stage">
         <div class="shot open majlis-scene" style="background-image:url('${img.open}')" aria-hidden="true"></div>
         <div class="candle-glow l" aria-hidden="true"></div><div class="candle-glow r" aria-hidden="true"></div>
-        <div class="majlis-cover"><p class="majlis-occ">${c.occasion === "henna" ? "حنة اللا" : esc(occ.phrase || "دعوة")}</p>${big}${when}<div class="majlis-seal" aria-hidden="true">${esc((c.name || "ل").trim().charAt(0))}</div></div>
+        <div class="majlis-cover"><p class="majlis-occ">${c.occasion === "henna" ? "حنة اللا" : esc(occ.phrase || "دعوة")}</p>${big}${when}</div>
         ${stages.map((s) => `<div class="majlis-stage">${s}</div>`).join("")}
         <div class="majlis-dots" aria-hidden="true">${stages.map(() => "<i></i>").join("")}</div>
         ${to}${hit}
@@ -264,15 +263,11 @@ export function renderInvite(root, c, { guest = "" } = {}) {
       </section>` : ""}
 
       ${t.id === "majlis" ? `
-      <section class="sec majlis-program reveal">
-        <h2>برنامج الليلة</h2>
+      <section class="sec reveal">
+        <h2>وزينونا بتجمل الفرحة والتهاني</h2>
         ${ORN}
-        <ol class="majlis-steps">
-          <li><b>الاستقبال</b><span>أهلاً وسهلاً بضيوفنا</span></li>
-          <li><b>نقش الحنة</b><span>الحنة على الكفوف، والفرحة في القلوب</span></li>
-          <li><b>العشاء</b><span>على شرف حضوركم</span></li>
-          <li><b>الزفة</b><span>وزينونا بتجمل الفرحة والتهاني</span></li>
-        </ol>
+        <p class="lead">حضوركم يتمّ لنا الفرح والسرور،<br>ويشرفنا أن تشاركونا ليلة حنّة ابنتنا ${esc(c.name || "")}</p>
+        <p class="dua">بارك الله لها وبارك عليها، وجمع بينها وبين زوجها في خير</p>
       </section>` : ""}
 
       <footer class="end reveal">

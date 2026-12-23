@@ -94,12 +94,12 @@ function show(c) {
       });
       dots.forEach((d, i) => { d.classList.remove("on"); if (i === cur) { void d.offsetWidth; d.classList.add("on"); } });
     };
-    const startStages = () => { if (stageTimer) return; cycle(); stageTimer = setInterval(cycle, 3600); };
+    const startStages = () => { if (stageTimer) return; cycle(); stageTimer = setInterval(cycle, 6000); };
     if (opened) startStages();
     root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", startStages));
     let stageOpenedAt = 0;
     root.querySelectorAll(".hit").forEach((b) => b.addEventListener("click", () => { stageOpenedAt = Date.now(); }));
-    gate.addEventListener("click", () => { if (opened && stageTimer && Date.now() - stageOpenedAt > 1200) { cycle(); clearInterval(stageTimer); stageTimer = setInterval(cycle, 3600); } });
+    gate.addEventListener("click", () => { if (opened && stageTimer && Date.now() - stageOpenedAt > 1200) { cycle(); clearInterval(stageTimer); stageTimer = setInterval(cycle, 6000); } });
   }
 
   // العد التنازلي

@@ -466,3 +466,10 @@ body[data-tpl="majlis"] .count div {
 }
 .majlis-steps b { display: block; font-family: var(--ruqaa); font-size: 24px; color: #711f2d; line-height: 1.4; }
 .majlis-steps span { font-size: 16px; color: var(--sub); }
+
+/* إصلاح الانزلاق يمين ويسار */
+html, body { overflow-x: hidden; max-width: 100%; }
+body[data-tpl="majlis"] .count { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+body[data-tpl="majlis"] .count div { min-width: 0; padding: 10px 2px; }
+body[data-tpl="majlis"] .count b { font-size: 26px; }
+.majlis-dots i.on::after { animation-duration: 5.8s; }
