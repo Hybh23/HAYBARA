@@ -527,3 +527,14 @@ body[data-tpl="majlis"] .cartouche span {
 body[data-tpl="majlis"] .cartouche { width: 100%; max-width: 100%; box-sizing: border-box; margin: 0 auto; }
 body[data-tpl="majlis"] .cartouche span { font-size: clamp(20px, 6vw, 27px); white-space: nowrap; }
 body[data-tpl="majlis"] .cartouche { background-size: contain; background-repeat: no-repeat; background-position: center; }
+body[data-tpl="majlis"] .sec.poster {
+  background-color: #fffaf2; background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 430px; background-position: top center;
+  padding-inline: 20px; overflow: hidden;
+}
+body[data-tpl="majlis"] .sec.poster > * { max-width: 100%; }
+body[data-tpl="majlis"] .cartouche { width: 94%; }
+body[data-tpl="majlis"] .invite-line { font-size: 21px; line-height: 1.9; padding-inline: 6px; text-align: center; }
+body[data-tpl="majlis"] .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+body[data-tpl="majlis"] .fact b { font-size: 17px; }
+body[data-tpl="majlis"] .fact span { font-size: 14px; }
