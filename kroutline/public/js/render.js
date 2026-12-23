@@ -230,7 +230,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${many ? "" : facts(events[0], 0)}
       </section>
 
-      ${target ? `
+      ${target && t.id !== "majlis" ? `
       <section class="sec reveal count-sec">
         <h2>${occ.family ? "باقي على فرحتنا" : "باقي على الموعد"}</h2>
         <div class="count" role="timer">
