@@ -153,7 +153,7 @@ function facts(e, i) {
   if (ok && has(e.time)) cells.push(`<div class="fact">${ICON.clock}<b>${esc(fmtTime(d))}</b></div>`);
   const btns = [];
   if (has(e.map) && /^https?:\/\//.test(e.map)) btns.push(`<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${ICON.pin}الموقع على الخريطة</a>`);
-  if (ok) btns.push(`<button class="btn ghost" type="button" data-ics="${i}">${ICON.cal}زيد للتقويم</button>`);
+  if (ok) btns.push(`<button class="btn ghost" type="button" data-ics="${i}">${ICON.cal}احفظي الموعد</button>`);
   if (!cells.length) return "";
   return `<div class="facts">${cells.join("")}</div>${btns.length ? `<div class="btns">${btns.join("")}</div>` : ""}`;
 }
@@ -265,7 +265,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
 
       ${t.id === "majlis" ? `
       <section class="sec reveal">
-        <h2>وزينونا بتجمل الفرحة والتهاني</h2>
+        <h2>بحضوركم تكتمل الفرحة</h2>
         ${ORN}
         <p class="lead">حضوركم يتمّ لنا الفرح والسرور،<br>ويشرفنا أن تشاركونا ليلة حنّة ابنتنا ${esc(c.name || "")}</p>
         <p class="dua">بارك الله لها وبارك عليها، وجمع بينها وبين زوجها في خير</p>

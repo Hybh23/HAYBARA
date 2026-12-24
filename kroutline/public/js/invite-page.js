@@ -147,7 +147,7 @@ function show(c) {
     tick();
   }
 
-  // زيد للتقويم
+  // احفظي الموعد
   root.querySelectorAll("[data-ics]").forEach((b) =>
     b.addEventListener("click", () => {
       const e = events[Number(b.dataset.ics)];
