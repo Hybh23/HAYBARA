@@ -99,6 +99,31 @@ function opening(t, c, guest, heroDate) {
       </div>
     </header>`;
   }
+  if (t.opening === "zarf") {
+    const line = composeInvite(c);
+    const ev = (c.events || []).find((e) => has(e.date) || has(e.venue)) || {};
+    const verse = c.occasion === "henna"
+      ? "تستاهلي التخليلة<br>وتستاهلي الباشا اللي بتمشيله<br><br>وتستاهلي شنبير بشناقيله<br>وتستاهلي سوق الربع برحيله"
+      : "تستاهلي المجّارة<br>وتستاهلي تقعميزتك صدارة<br><br>والزّين حد الزين ريم القارة<br>وإنت صلاة الزين حوت عليك";
+    const stages = [
+      `<p class="majlis-verse">${verse}</p>`,
+      `<p class="majlis-line">${esc(line.lead)}</p>${has(line.name) ? `<p class="pair"><span class="nm">${esc(line.name)}</span></p>` : ""}<p class="majlis-line">${esc(line.tail)}</p>`,
+      `<p class="majlis-det">${heroDate ? esc(heroDate) + "<br>" : ""}${has(ev.venue) ? esc(ev.venue) + "<br>" : ""}${has(ev.time) ? esc(fmtTime(eventDate(ev))) : ""}</p>`,
+    ];
+    return `
+    <header class="gate zarf-gate" style="--blur:url('${img.closed}')">
+      <div class="stage">
+        <div class="shot open zarf-scene" style="background-image:url('${img.open}')" aria-hidden="true"></div>
+        <div class="zarf-shimmer" aria-hidden="true"></div>
+        <div class="majlis-cover zarf-cover"><p class="majlis-occ">${c.occasion === "henna" ? "حنة اللا" : esc(occ.phrase || "دعوة")}</p>${big}${when}</div>
+        <div class="zarf-card">${stages.map((s) => `<div class="majlis-stage zarf-stage">${s}</div>`).join("")}</div>
+        <div class="zarf-pocket" style="background-image:url('${img.open}')" aria-hidden="true"></div>
+        <div class="majlis-dots zarf-dots" aria-hidden="true">${stages.map(() => "<i></i>").join("")}</div>
+        ${to}${hit}
+        <div class="names">${down}</div>
+      </div>
+    </header>`;
+  }
   if (["door", "bloom", "split", "card", "fade"].includes(t.opening)) {
     // البطاقة: الصورة الثانية في صندوق بنفس مقاسها، باش مكان الكتابة يقعد فوق البطاقة بالضبط
     const card = t.opening === "card" && t.card
@@ -227,11 +252,11 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}
         ${has(line.name) ? `<p class="big-name">${esc(line.name)}</p>` : ""}
         ${has(line.tail) ? `<p class="tail">${esc(line.tail)}</p>` : ""}
-        ${t.id === "majlis" && events[0]?.address ? `<p class="tail">في بيت العائلة الكائن في ${esc(events[0].address)}</p>` : ""}
+        ${["majlis","zarf"].includes(t.id) && events[0]?.address ? `<p class="tail">في بيت العائلة الكائن في ${esc(events[0].address)}</p>` : ""}
         ${many ? "" : facts(events[0], 0)}
       </section>
 
-      ${target && t.id !== "majlis" ? `
+      ${target && !["majlis","zarf"].includes(t.id) ? `
       <section class="sec reveal count-sec">
         <h2>${occ.family ? "باقي على فرحتنا" : "باقي على الموعد"}</h2>
         <div class="count" role="timer">
@@ -263,7 +288,7 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         <p class="ref">رواه أبو داود والترمذي</p>
       </section>` : ""}
 
-      ${t.id === "majlis" ? `
+      ${["majlis","zarf"].includes(t.id) ? `
       <section class="sec reveal">
         <h2>بحضوركم تكتمل الفرحة</h2>
         ${ORN}

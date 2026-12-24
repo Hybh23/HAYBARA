@@ -238,14 +238,15 @@ function drawEffect(kind, c, t) {
   const palette = {
     petals: ["#F1C9CF", "#F7DDE0", "#FFFFFF", "#E5D4F0"],
     "wine-petals": ["#711f2d", "#8a2a3a", "#f3e2c0"],
+    "pink-petals": ["#e8a7b8", "#f3c6d3", "#fff5f7"],
     gold: [edge.light, edge.color, "#FFF7E2"],
     stars: ["#FFFFFF", edge.light],
     confetti: [tone.base, tone.deep, edge.color, edge.light, "#FFFFFF"],
   }[kind];
-  const n = { petals: 12, "wine-petals": 14, gold: 18, stars: 26, confetti: 22 }[kind];
+  const n = { petals: 12, "wine-petals": 14, "pink-petals": 14, gold: 18, stars: 26, confetti: 22 }[kind];
   for (let i = 0; i < n; i++) {
     const p = document.createElement("i");
-    const size = { petals: 8 + (i % 4) * 2, "wine-petals": 20 + (i % 4) * 9, gold: 3 + (i % 3) * 2, stars: 2 + (i % 2), confetti: 7 }[kind];
+    const size = { petals: 8 + (i % 4) * 2, "wine-petals": 20 + (i % 4) * 9, "pink-petals": 18 + (i % 4) * 8, gold: 3 + (i % 3) * 2, stars: 2 + (i % 2), confetti: 7 }[kind];
     p.style.cssText = `left:${(i * 8.3 + 3) % 100}%;top:${kind === "stars" ? (i * 37) % 100 : 0}%;--s:${size}px;--c:${palette[i % palette.length]};--t:${11 + (i % 5) * 2}s;--d:${(i * 1.7) % 12}s;--sway:${(i % 2 ? 1 : -1) * (30 + i * 4)}px`;
     fx.append(p);
   }
