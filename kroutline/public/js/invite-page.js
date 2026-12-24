@@ -27,6 +27,16 @@ function demoContent(tpl) {
   const t = findTemplate(tpl);
   if (t?.for && !t.for.includes(c.occasion)) c.occasion = t.for[0];
   if (q.get("occasion")) c.occasion = q.get("occasion");
+  // روابط القوالب القصيرة (/majlis و/zarf): مثال كامل بأسماء، بلا [ ... ]
+  if (tpl === "majlis" || tpl === "zarf") {
+    c.occasion = "henna";
+    c.name = "شيماء";
+    c.host = "مازوز";
+    c.title = "أفراح عائلة مازوز";
+    c.events[0].venue = "المنزل";
+    c.events[0].address = "الدريبي";
+    c.closing = "بحضوركم تكتمل الفرحة";
+  }
   for (const k of ["tone", "font", "effect"]) if (q.get(k)) c[k] = q.get(k);
   if (q.get("edge")) c.frameEdge = q.get("edge");
   return placeholders(c, { demo: true });
@@ -297,9 +307,16 @@ async function start() {
     return;
   }
 
-  const tpl = findTemplate(q.get("demo")) ? q.get("demo") : "sitara";
-  mark("مثال: نحطوا أسماءكم مكان [ ... ]");
-  guest = "[اسم المعزوم]";
+  // الرابط القصير (/zarf ولا /majlis) الـWorker يجيب الصفحة داخليًا، فالعنوان يقعد بلا ?demo=
+  const fromPath = location.pathname.replace(/^\//, "");
+  const wanted = q.get("demo") || (["majlis", "zarf"].includes(fromPath) ? fromPath : null);
+  const tpl = findTemplate(wanted) ? wanted : "sitara";
+  if (tpl === "majlis" || tpl === "zarf") {
+    guest = "";
+  } else {
+    mark("مثال: نحطوا أسماءكم مكان [ ... ]");
+    guest = "[اسم المعزوم]";
+  }
   show(demoContent(tpl));
 }
 start();
