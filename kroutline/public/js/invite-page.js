@@ -294,7 +294,7 @@ async function start() {
     try { c = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
     // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
     const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
-    const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "sitara");
+    const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "majlis");
     pickGuest(first);
     show(first);
     // المحرر يبعت المحتوى الجديد مع كل كتابة
@@ -310,7 +310,7 @@ async function start() {
   // الرابط القصير (/zarf ولا /majlis) الـWorker يجيب الصفحة داخليًا، فالعنوان يقعد بلا ?demo=
   const fromPath = location.pathname.replace(/^\//, "");
   const wanted = q.get("demo") || (["majlis", "zarf"].includes(fromPath) ? fromPath : null);
-  const tpl = findTemplate(wanted) ? wanted : "sitara";
+  const tpl = findTemplate(wanted) ? wanted : "majlis";
   if (tpl === "majlis" || tpl === "zarf") {
     guest = "";
   } else {

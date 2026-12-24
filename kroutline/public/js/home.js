@@ -1,7 +1,7 @@
 // الرئيسية: نرسموا بطاقات القوالب من templates.js، باش السعر والاسم يتبدلوا من مكان واحد.
 // فوقهم فلترين: المناسبة (زفاف، حنة، تخرج...) والستايل (راقي، فخم، تقليدي...).
 // القالب اللي بأكثر من لون: دواير الألوان تحت صورته، والضغط على لون يبدل الصورة ورابط المعاينة.
-import { GALLERY as TEMPLATES, OCCASIONS, STYLES, TONES, fits, photo } from "./templates.js";
+import { GALLERY as TEMPLATES, OCCASIONS, TONES, fits, photo } from "./templates.js";
 
 const grid = document.getElementById("tpls");
 const filters = { occasion: "", style: "" };
@@ -11,7 +11,6 @@ const chip = (group, id, label) =>
 
 function drawFilters() {
   document.getElementById("f-occasion").innerHTML = chip("occasion", "", "كل المناسبات") + OCCASIONS.map((o) => chip("occasion", o.id, o.label)).join("");
-  document.getElementById("f-style").innerHTML = chip("style", "", "كل الستايلات") + STYLES.map((s) => chip("style", s.id, s.label)).join("");
 }
 
 function card(t) {
