@@ -22,7 +22,6 @@ function card(t) {
     <div class="cover" ${t.cover ? `style="background-image:url('${t.cover}')"` : ""}>${t.cover ? "" : '<span class="type">[الاسم]</span>'}</div>
     ${dots}
     <div class="meta"><h3>${t.name}</h3><span class="price"><span class="num">${t.price}</span> د.ل</span></div>
-    <p class="tag">${t.tag}</p>
     <div class="row">
       <a class="btn small ghost" data-demo href="/invite?demo=${t.id}">معاينة</a>
       <a class="btn small" data-pick href="/edit?tpl=${t.id}">اختار هذا</a>
