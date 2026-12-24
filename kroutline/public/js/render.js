@@ -70,10 +70,35 @@ function opening(t, c, guest, heroDate) {
   const big = has(c.name) ? `<p class="pair"><span class="nm">${esc(c.name)}</span></p>` : "";
   const when = heroDate ? `<p class="when">${esc(heroDate)}</p>` : "";
   const down = `<a class="down" href="#sec-start">مرّروا للأسفل<span aria-hidden="true">↓</span></a>`;
-  const hit = `<button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button><p class="tap" aria-hidden="true">${esc(t.hint || "")}</p>`;
+  const hit = `<button class="hit" type="button" aria-label="${esc(t.hint || "افتح الدعوة")}"></button>${t.hint ? `<p class="tap" aria-hidden="true">${esc(t.hint)}</p>` : ""}`;
   const shot = (cls, src, extra = "") => `<img class="shot ${cls}" src="${src}" alt="" ${extra}>`;
   const focus = t.focus ? ` style="transform-origin:${t.focus}"` : "";
 
+
+  if (t.opening === "majlis") {
+    const line = composeInvite(c);
+    const ev = (c.events || []).find((e) => has(e.date) || has(e.venue)) || {};
+    const verse = c.occasion === "henna"
+      ? "تستاهلي التخليلة<br>وتستاهلي الباشا اللي بتمشيله<br><br>وتستاهلي شنبير بشناقيله<br>وتستاهلي سوق الربع برحيله"
+      : "تستاهلي المجّارة<br>وتستاهلي تقعميزتك صدارة<br><br>والزّين حد الزين ريم القارة<br>وإنت صلاة الزين حوت عليك";
+    const stages = [
+      `<p class="majlis-verse">${verse}</p>`,
+      `<p class="majlis-line">${esc(line.lead)}</p>${has(line.name) ? `<p class="pair"><span class="nm">${esc(line.name)}</span></p>` : ""}<p class="majlis-line">${esc(line.tail)}</p>`,
+      `<p class="majlis-det">${heroDate ? esc(heroDate) + "<br>" : ""}${has(ev.venue) ? esc(ev.venue) + "<br>" : ""}${has(ev.time) ? esc(fmtTime(eventDate(ev))) : ""}</p>`,
+    ];
+    return `
+    <header class="gate majlis-gate" style="--blur:url('${img.closed}')">
+      <div class="stage">
+        <div class="shot open majlis-scene" style="background-image:url('${img.open}')" aria-hidden="true"></div>
+        <div class="candle-glow l" aria-hidden="true"></div><div class="candle-glow r" aria-hidden="true"></div>
+        <div class="majlis-cover"><p class="majlis-occ">${c.occasion === "henna" ? "حنة اللا" : esc(occ.phrase || "دعوة")}</p>${big}${when}</div>
+        ${stages.map((s) => `<div class="majlis-stage">${s}</div>`).join("")}
+        <div class="majlis-dots" aria-hidden="true">${stages.map(() => "<i></i>").join("")}</div>
+        ${to}${hit}
+        <div class="names">${down}</div>
+      </div>
+    </header>`;
+  }
   if (["door", "bloom", "split", "card", "fade"].includes(t.opening)) {
     // البطاقة: الصورة الثانية في صندوق بنفس مقاسها، باش مكان الكتابة يقعد فوق البطاقة بالضبط
     const card = t.opening === "card" && t.card
@@ -128,7 +153,7 @@ function facts(e, i) {
   if (ok && has(e.time)) cells.push(`<div class="fact">${ICON.clock}<b>${esc(fmtTime(d))}</b></div>`);
   const btns = [];
   if (has(e.map) && /^https?:\/\//.test(e.map)) btns.push(`<a class="btn" href="${esc(e.map)}" target="_blank" rel="noopener">${ICON.pin}الموقع على الخريطة</a>`);
-  if (ok) btns.push(`<button class="btn ghost" type="button" data-ics="${i}">${ICON.cal}زيد للتقويم</button>`);
+  if (ok) btns.push(`<button class="btn ghost" type="button" data-ics="${i}">${ICON.cal}احفظي الموعد</button>`);
   if (!cells.length) return "";
   return `<div class="facts">${cells.join("")}</div>${btns.length ? `<div class="btns">${btns.join("")}</div>` : ""}`;
 }
@@ -202,11 +227,12 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${has(line.lead) ? `<p class="invite-line">${esc(line.lead)}</p>` : ""}
         ${has(line.name) ? `<p class="big-name">${esc(line.name)}</p>` : ""}
         ${has(line.tail) ? `<p class="tail">${esc(line.tail)}</p>` : ""}
+        ${t.id === "majlis" && events[0]?.address ? `<p class="tail">في بيت العائلة الكائن في ${esc(events[0].address)}</p>` : ""}
         ${many ? "" : facts(events[0], 0)}
       </section>
 
-      ${target ? `
-      <section class="sec reveal">
+      ${target && t.id !== "majlis" ? `
+      <section class="sec reveal count-sec">
         <h2>${occ.family ? "باقي على فرحتنا" : "باقي على الموعد"}</h2>
         <div class="count" role="timer">
           <div><b data-u="d">0</b><span>يوم</span></div>
@@ -235,6 +261,14 @@ export function renderInvite(root, c, { guest = "" } = {}) {
         ${ORN}
         <p class="dua-text">«بارك الله لكما، وبارك عليكما، وجمع بينكما في خير»</p>
         <p class="ref">رواه أبو داود والترمذي</p>
+      </section>` : ""}
+
+      ${t.id === "majlis" ? `
+      <section class="sec reveal">
+        <h2>بحضوركم تكتمل الفرحة</h2>
+        ${ORN}
+        <p class="lead">حضوركم يتمّ لنا الفرح والسرور،<br>ويشرفنا أن تشاركونا ليلة حنّة ابنتنا ${esc(c.name || "")}</p>
+        <p class="dua">بارك الله لها وبارك عليها، وجمع بينها وبين زوجها في خير</p>
       </section>` : ""}
 
       <footer class="end reveal">
