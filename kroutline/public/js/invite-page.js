@@ -274,6 +274,7 @@ async function start() {
     }
     const data = await r.json();
     const c = data.content;
+    if (c.template === "swans") { location.replace(`/swans.html?i=${slug}${code ? `&code=${code}` : ""}`); return; }
     guest = data.guest || "";
     document.title = guest ? `دعوة إلى ${guest} | ${shortTitle(c)}` : shortTitle(c);
     return show(c);
@@ -292,6 +293,7 @@ async function start() {
     }
     let c = null;
     try { c = JSON.parse(localStorage.getItem(PREVIEW_KEY)); } catch { /* المسودة خربانة: نبداو بالمثال */ }
+    if (c?.template === "swans") { location.replace(`/swans.html?preview=1${back ? `&back=${encodeURIComponent(back)}` : ""}`); return; }
     // في المعاينة نوريوا أول اسم من القائمة، باش يشوف كيف تطلع «إلى: فلان»
     const pickGuest = (x) => (guest = x?.guestsOn && x.guests?.[0] ? x.guests[0] : "");
     const first = c && findTemplate(c.template) ? placeholders(c) : demoContent(q.get("tpl") || "majlis");
@@ -300,6 +302,7 @@ async function start() {
     // المحرر يبعت المحتوى الجديد مع كل كتابة
     window.addEventListener("message", (ev) => {
       if (ev.origin !== location.origin || ev.data?.type !== "kl-content") return;
+      if (ev.data.content?.template === "swans") { location.replace("/swans.html?preview=1"); return; }
       opened = ev.data.opened ?? opened;
       pickGuest(ev.data.content);
       show(placeholders(ev.data.content));
@@ -309,7 +312,8 @@ async function start() {
 
   // الرابط القصير (/zarf ولا /majlis) الـWorker يجيب الصفحة داخليًا، فالعنوان يقعد بلا ?demo=
   const fromPath = location.pathname.replace(/^\//, "");
-  const wanted = q.get("demo") || (["majlis", "zarf"].includes(fromPath) ? fromPath : null);
+  const wanted = q.get("demo") || (["majlis", "zarf", "swans"].includes(fromPath) ? fromPath : null);
+  if (wanted === "swans") { location.replace("/swans"); return; }
   const tpl = findTemplate(wanted) ? wanted : "majlis";
   if (tpl === "majlis" || tpl === "zarf") {
     guest = "";
