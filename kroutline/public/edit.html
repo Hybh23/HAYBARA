@@ -77,14 +77,28 @@
         <div class="sentence" aria-live="polite"><span class="hint">هكي تطلع:</span><p id="sentence"></p></div>
       </section>
 
-      <!-- الدعوة العادية: الزبون يكتب بروحه -->
+      <section class="panel" id="swans-panel" hidden>
+<h2>العروسين</h2>
+<div class="host-row">
+<label class="f">اسم العروسة<input type="text" name="bride" maxlength="80" placeholder="شيماء"></label>
+<label class="f">اسم العريس<input type="text" name="groom" maxlength="80" placeholder="محمد"></label>
+</div>
+<div class="host-row">
+<label class="f">اسم العروسة بالإنجليزي<input type="text" name="brideLatin" maxlength="40" dir="ltr" placeholder="SHAIMA"></label>
+<label class="f">اسم العريس بالإنجليزي<input type="text" name="groomLatin" maxlength="40" dir="ltr" placeholder="MOHAMED"></label>
+</div>
+<label class="f">نص الدعوة (كل سطر في سطر)<textarea name="inviteText" maxlength="400" rows="4"></textarea></label>
+<label class="f">صورة الحرفين (اختياري — تبدل رسمة المثال)<input type="file" id="monogram-file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="hint" id="monogram-info">المثال بحرفي ش وم. لو أسماءكم مختلفة، ارفعوا صورة حرفيكم بخلفية شفافة.</p>
+</section>
+<!-- الدعوة العادية: الزبون يكتب بروحه -->
       <section class="panel" id="free" hidden>
         <h2>نص الدعوة</h2>
         <label class="f">الاسم بالخط الكبير (اختياري)<input type="text" name="freeName" maxlength="80"></label>
         <label class="f">النص<textarea name="body" maxlength="400" rows="4" placeholder="يسعدنا دعوتكم لـ..."></textarea></label>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="title-panel">
         <h2>العنوان والمقدمة</h2>
         <label class="f">عنوان صغير فوق (اختياري)<input type="text" name="title" maxlength="80" placeholder="أفراح عائلة [ ... ]"></label>
         <div id="frame-opts" class="frame-opts">
@@ -103,7 +117,7 @@
         <label class="f" id="countdown-field">العد التنازلي لـ<select name="countdown" id="countdown"></select></label>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="notes-panel">
         <h2>تنبيهات</h2>
         <div class="checks" id="note-presets"></div>
         <label class="f">تنبيهات أخرى (كل وحدة في سطر)<textarea name="notes" rows="2"></textarea></label>

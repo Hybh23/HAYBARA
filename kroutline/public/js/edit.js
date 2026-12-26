@@ -101,6 +101,12 @@ function drawRelations() {
 // الخانات اللي تبان وتختفي على حسب نوع الدعوة
 function drawMode() {
   const occ = findOccasion(content.occasion);
+  const sw = content.template === "swans";
+  $("#swans-panel").hidden = !sw;
+  if (sw) { $("#composed").hidden = true; $("#free").hidden = true; $("#title-panel").hidden = true; $("#notes-panel").hidden = true; $("#marriage-opts").hidden = true;
+    document.querySelectorAll(".opt").forEach((o) => (o.hidden = true)); return; }
+  $("#title-panel").hidden = false; $("#notes-panel").hidden = false;
+  document.querySelectorAll(".opt").forEach((o) => (o.hidden = false));
   $("#composed").hidden = Boolean(occ.free);
   $("#free").hidden = !occ.free;
   $("#side-seg").hidden = !occ.family;
@@ -260,6 +266,8 @@ function fill() {
   F.hostType.innerHTML = HOSTS.map((h) => `<option value="${h.id}">${h.label}</option>`).join("");
   for (const k of ["host", "title", "intro", "body", "closing", "hostType"]) F[k].value = content[k] || "";
   F.name.value = F.freeName.value = content.name || "";
+  for (const k of ["bride", "groom", "brideLatin", "groomLatin", "inviteText"]) if (F[k]) F[k].value = content[k] || "";
+  if (content.monogram) $("#monogram-info").textContent = "صورة الحرفين متاعكم محفوظة. ارفعوا وحدة ثانية للتبديل.";
   F.side.value = content.side;
   F.gender.value = content.gender;
   F.verse.checked = Boolean(content.verse);
@@ -298,7 +306,7 @@ function read() {
     side: F.side.value || "bride",
     gender: F.gender.value || "f",
     relation: F.relation.value,
-    name: (occ.free ? F.freeName.value : F.name.value).trim(),
+    name: F.template.value === "swans" ? [F.bride?.value.trim(), F.groom?.value.trim()].filter(Boolean).join(" & ") : (occ.free ? F.freeName.value : F.name.value).trim(),
     intro: F.intro.value.trim(),
     body: F.body.value.trim(),
     verse: F.verse.checked,
@@ -308,6 +316,9 @@ function read() {
       ...lines(F.notes.value, LIMITS.text * 2),
     ].slice(0, LIMITS.notes),
     closing: F.closing.value.trim(),
+    bride: F.bride?.value.trim() || "", groom: F.groom?.value.trim() || "",
+    brideLatin: F.brideLatin?.value.trim() || "", groomLatin: F.groomLatin?.value.trim() || "",
+    inviteText: F.inviteText?.value.trim() || "", monogram: content.monogram || "",
     music: F.music.value === "none" ? "" : F.music.value,
     musicStart: Math.max(0, Math.min(900, Math.floor(Number(F.musicStart.value) || 0))),
     countdown: Number($("#countdown").value) || 0,
@@ -365,6 +376,7 @@ form.addEventListener("change", (e) => {
     content.effect = t.effect || "";
     drawTones();
     drawLook();
+    drawMode();
     read();
   }
   if (e.target.name === "music") {
@@ -399,6 +411,22 @@ $("#add-event").addEventListener("click", () => {
   changed();
 });
 
+// صورة الحرفين لظرف البجعتين: نصغروها ونحفظوها مع المحتوى
+$("#monogram-file")?.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return ($("#monogram-info").textContent = "الصورة هذي ما تقرتش. جرّبوا صورة ثانية.");
+  const scale = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  read();
+  content.monogram = cv.toDataURL("image/png");
+  $("#monogram-info").textContent = "صورة الحرفين متاعكم محفوظة. ارفعوا وحدة ثانية للتبديل.";
+  save(); post();
+});
+
 // المعاينة على الموبايل: صفحة كاملة، وفيها زر يرجعنا لنفس المحرر
 $("#open-preview").addEventListener("click", () => {
   read();
@@ -412,9 +440,10 @@ function valid() {
   read();
   const occ = findOccasion(content.occasion);
   let err = "";
-  if (occ.free && !content.body && !content.name) err = "اكتب نص الدعوة.";
-  else if (!occ.free && !content.name) err = "نحتاجوا اسم صاحب المناسبة.";
-  else if (!occ.free && !content.host) err = "نحتاجوا اسم صاحب الدعوة (العائلة ولا الشخص).";
+  if (content.template === "swans" && (!content.bride || !content.groom)) err = "نحتاجوا اسم العروسة واسم العريس.";
+  else if (occ.free && !content.body && !content.name) err = "اكتب نص الدعوة.";
+  else if (content.template !== "swans" && !occ.free && !content.name) err = "نحتاجوا اسم صاحب المناسبة.";
+  else if (content.template !== "swans" && !occ.free && !content.host) err = "نحتاجوا اسم صاحب الدعوة (العائلة ولا الشخص).";
   else if (content.guestsOn && !content.guests.length) err = "اخترت كل معزوم باسمه: اكتب الأسماء، ولا شيل العلامة.";
   $("#form-msg").textContent = err;
   return !err;
