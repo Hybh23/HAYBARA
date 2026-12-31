@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "daqqa/**",
     "invites/**",
     "kroutline/**",
+    // فيديو الإعلان: HTML وسكربت ريندر، مش جزء من الموقع
+    "promo-video/**",
   ]),
 ]);
 
